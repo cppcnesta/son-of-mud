@@ -9,12 +9,16 @@
 [ext_resource type="Script" uid="uid://170bxbdwtr2a" path="res://assets/scripts/world/SpawnPoint.cs" id="5_0pihk"]
 [ext_resource type="Texture2D" uid="uid://dwlcjhqnr02r5" path="res://assets/art/world/bg/s4/tex_bg_s4_11_far_04.png" id="5_26k62"]
 [ext_resource type="Script" uid="uid://gcj5me3gasqr" path="res://assets/scripts/narrative/world/StoryTrigger.cs" id="n_story"]
+[ext_resource type="PackedScene" path="res://assets/scenes/enemy/tammuz.tscn" id="e_tammuz"]
+[ext_resource type="PackedScene" path="res://assets/scenes/enemy/imdugud.tscn" id="e_imdugud"]
+[ext_resource type="Script" uid="uid://b541qn8838bqs" path="res://assets/scripts/world/ArenaLock.cs" id="e_lock"]
+[ext_resource type="Script" path="res://assets/scripts/world/BackgroundSwap.cs" id="bg_swap"]
 
 [sub_resource type="RectangleShape2D" id="Shape_Story_Summit"]
 size = Vector2(3456, 2592)
 
-[sub_resource type="RectangleShape2D" id="Shape_Story_FinalBoss"]
-size = Vector2(96, 160)
+[sub_resource type="RectangleShape2D" id="Shape_ArenaLock"]
+size = Vector2(64, 256)
 
 [node name="S4_11" type="Node2D" unique_id=1605703371]
 script = ExtResource("1_m1cox")
@@ -74,6 +78,13 @@ scale = Vector2(0.4564858, 0.5717326)
 texture = ExtResource("5_26k62")
 centered = false
 
+[node name="ImdugudSwap" type="Node" parent="Background"]
+script = ExtResource("bg_swap")
+SwapId = "imdugud"
+ShowWhenFlag = &"boss_final"
+Targets = Array[NodePath]([NodePath("../Far/Far01/Image"), NodePath("../Far/Far02/Image"), NodePath("../Far/Far03/Image"), NodePath("../Far/Far04/Image")])
+TexturePaths = PackedStringArray("res://assets/art/world/bg/s4/tex_bg_s4_11_imdugud_far_01.png", "res://assets/art/world/bg/s4/tex_bg_s4_11_imdugud_far_02.png", "res://assets/art/world/bg/s4/tex_bg_s4_11_imdugud_far_03.png", "res://assets/art/world/bg/s4/tex_bg_s4_11_imdugud_far_04.png")
+
 [node name="RoomInstance" parent="." unique_id=1246059462 instance=ExtResource("2_vd0rs")]
 
 [node name="Geometry" type="TileMapLayer" parent="." unique_id=20082982]
@@ -111,14 +122,27 @@ Once = true
 [node name="Shape" type="CollisionShape2D" parent="Objects/Story_Summit" unique_id=1838091014]
 shape = SubResource("Shape_Story_Summit")
 
-[node name="Story_FinalBoss" type="Area2D" parent="Objects" unique_id=1891773721]
-position = Vector2(1296, 1280)
-script = ExtResource("n_story")
-ScriptId = "h_tower"
-Label = "最终Boss"
-PromptText = "（占位）打倒最终 Boss"
-Once = true
+[node name="Tammuz" parent="Objects" node_paths=PackedStringArray("NextForm") instance=ExtResource("e_tammuz")]
+position = Vector2(1040, 1280)
+NextForm = NodePath("../Imdugud")
 
-[node name="Shape" type="CollisionShape2D" parent="Objects/Story_FinalBoss" unique_id=2025807328]
-position = Vector2(0, -80)
-shape = SubResource("Shape_Story_FinalBoss")
+[node name="Imdugud" parent="Objects" instance=ExtResource("e_imdugud")]
+z_index = -1
+position = Vector2(864, 1280)
+SummonPoints = Array[Vector2]([Vector2(304, 1280), Vector2(1424, 1280)])
+
+[node name="ArenaLock" type="StaticBody2D" parent="Objects"]
+position = Vector2(16, 1280)
+script = ExtResource("e_lock")
+BossId = &"final"
+
+[node name="Shape" type="CollisionShape2D" parent="Objects/ArenaLock"]
+position = Vector2(0, -128)
+shape = SubResource("Shape_ArenaLock")
+
+[node name="Placeholder" type="ColorRect" parent="Objects/ArenaLock"]
+offset_left = -16.0
+offset_top = -256.0
+offset_right = 32.0
+mouse_filter = 2
+color = Color(0.45, 0.3, 0.2, 0.9)

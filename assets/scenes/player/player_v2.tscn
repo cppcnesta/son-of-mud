@@ -1,4 +1,4 @@
-[gd_scene load_steps=33 format=3]
+[gd_scene load_steps=34 format=3]
 
 [ext_resource type="Script" path="res://assets/scripts/player/PlayerCharacter.cs" id="1"]
 [ext_resource type="Script" path="res://assets/scripts/player/FormController.cs" id="2"]
@@ -28,6 +28,7 @@
 [ext_resource type="Script" path="res://assets/scripts/player/states/DebugFlyState.cs" id="26"]
 [ext_resource type="Script" path="res://assets/scripts/player/PlayerInteractor.cs" id="27"]
 [ext_resource type="Script" path="res://assets/scripts/player/states/ThrowState.cs" id="28"]
+[ext_resource type="Script" path="res://assets/scripts/player/states/GrabbedState.cs" id="grabbed"]
 [ext_resource type="Resource" path="res://assets/data/player_v2/liver_throw.tres" id="29"]
 
 [sub_resource type="RectangleShape2D" id="body_shape"]
@@ -118,6 +119,9 @@ script = ExtResource("22")
 
 [node name="Stunned" type="Node" parent="StateMachine"]
 script = ExtResource("23")
+
+[node name="Grabbed" type="Node" parent="StateMachine"]
+script = ExtResource("grabbed")
 
 [node name="Dead" type="Node" parent="StateMachine"]
 script = ExtResource("24")

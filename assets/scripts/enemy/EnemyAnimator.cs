@@ -29,7 +29,7 @@ public partial class EnemyAnimator : Node
     /// <summary>源图像素 ÷ 游戏像素（和主角一样）：源图标准帧边长 = ArtCanvas × 它。</summary>
     public const float SourceScale = SpriteStrip.SourceScale;
 
-    /// <summary>会去找美术图的全部动作 → 是否循环（普通敌人 9 个 + 守坑人 10 个；守坑人「已击败」时节点隐藏，不需要图）。</summary>
+    /// <summary>会去找美术图的全部动作 → 是否循环（普通敌人 9 个 + 守坑人 10 个 + 最终 Boss 11 个；守坑人「已击败」时节点隐藏，不需要图）。</summary>
     public static readonly IReadOnlyDictionary<string, bool> Actions = new Dictionary<string, bool>
     {
         ["idle"] = true, ["patrol"] = true, ["chase"] = true,
@@ -39,6 +39,9 @@ public partial class EnemyAnimator : Node
         ["sweep_windup"] = false, ["sweep_strike"] = false, ["sweep_recover"] = false,
         ["tail_aim"] = true, ["tail_strike"] = false, ["tail_recover"] = false,
         ["staggered"] = true,
+        // 最终 Boss（塔姆图 / 伊姆杜，动画命名清单第三节）
+        ["rise"] = false, ["embrace_windup"] = false, ["embrace"] = false, ["embrace_hold"] = true, ["embrace_recover"] = false,
+        ["swipe_windup"] = false, ["swipe"] = false, ["swipe_recover"] = false, ["split"] = false, ["summon"] = false, ["defeat"] = false,
     };
 
     private const string FlashShaderCode = @"shader_type canvas_item;
@@ -113,14 +116,28 @@ void fragment() {
 
     private void OnStateChanged(StringName from, StringName to) => Refresh();
 
+    /// <summary>这个动作有美术图（状态按它选替补：没画的动作复用、停帧）。</summary>
+    public bool HasArt(string action)
+    {
+        SpriteFrames frames = Sprite != null && IsInstanceValid(Sprite) ? Sprite.SpriteFrames : null;
+        return frames != null && frames.HasAnimation(action) && frames.GetFrameCount(action) > 0;
+    }
+
     public override void _Process(double delta) => UpdateLook();
 
     /// <summary>按当前状态选动作：有图就播（缩放、脚底对齐、拉伸到动作时长），没图就隐藏 Sprite 让本体画色块。</summary>
     public void Refresh()
     {
         if (_body == null || !IsInstanceValid(_body) || Sprite == null || !IsInstanceValid(Sprite)) return;
-        string name = (_body.Machine?.Current as EnemyState)?.AnimName ?? "";
+        var state = _body.Machine?.Current as EnemyState;
+        string name = state?.AnimName ?? "";
         SpriteFrames frames = Sprite.SpriteFrames;
+        // 接着播：同一段动画跨两个状态时不从头重播
+        if (state is { AnimContinues: true } && name != "" && name == CurrentAnimation && CurrentIsArt && Sprite.Animation == name)
+        {
+            UpdateLook();
+            return;
+        }
         CurrentAnimation = name;
         CurrentIsArt = name != "" && frames != null && frames.HasAnimation(name) && frames.GetFrameCount(name) > 0;
         Sprite.Visible = CurrentIsArt;
@@ -128,8 +145,14 @@ void fragment() {
         {
             Sprite.Play(name);
             Sprite.SetFrameAndProgress(0, 0f);
-            float seconds = (_body.Machine.Current as EnemyState)?.AnimDuration ?? 0f;
+            float seconds = state?.AnimDuration ?? 0f;
             Sprite.SpeedScale = seconds > 0f ? SpriteStrip.SpeedScaleFor(frames, name, seconds) : 1f;
+            if (state is { AnimFreezeLast: true })
+            {
+                // 停帧：停在最后一帧
+                Sprite.SetFrameAndProgress(frames.GetFrameCount(name) - 1, 0f);
+                Sprite.Pause();
+            }
             bool toContent = _body.Data?.GroundToContent ?? false;
             Layout(Sprite, FrameHeight(frames, name), _body.Data?.ArtScale ?? 1f, toContent ? ContentBottom(frames, name) : 0f);
         }
@@ -145,7 +168,7 @@ void fragment() {
     private void UpdateLook()
     {
         if (_body == null || !IsInstanceValid(_body) || Sprite == null || !IsInstanceValid(Sprite)) return;
-        Sprite.FlipH = FlipFor(_body.Facing, _body.Data?.ArtFacesRight ?? false);
+        Sprite.FlipH = FlipFor(_body.ArtFacing, _body.Data?.ArtFacesRight ?? false);
         Sprite.Modulate = _body.StateTint(Colors.White);
         FlashMaterial?.SetShaderParameter("flash", _body.FlashAmount);
     }

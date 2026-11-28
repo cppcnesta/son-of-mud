@@ -8,6 +8,8 @@ namespace SonOfMud.Camera;
 /// 震屏：Events.CameraShakeRequested 由打击感服务（Feel/FeedbackService，经 Juicee）处理，它只晃镜头下的震动挂点 ShakeRig；
 /// 镜头每帧读挂点位置，按 Settings.MaxShakeOffset 截断长度后写到自己的 Offset（Offset 只有镜头自己写）。
 /// 玩家从 Events.PlayerSpawned 得到（只当 Node2D 用）。
+/// 固定取景：Events.CameraFrameRequested(frame) 让镜头不再跟随玩家，缩放到刚好装下 frame 并对准它的中心（最终 Boss 伊姆杜阶段）；
+/// frame 大小为 0 或换房时恢复跟随、恢复原来的缩放。
 /// </summary>
 [GlobalClass]
 public partial class RoomCamera : Camera2D
@@ -24,6 +26,7 @@ public partial class RoomCamera : Camera2D
         if (Events.Instance == null) return;
         Events.Instance.PlayerSpawned += SetTarget;
         Events.Instance.RoomEntered += OnRoomEntered;
+        Events.Instance.CameraFrameRequested += OnFrameRequested;
     }
 
     public override void _ExitTree()
@@ -31,6 +34,7 @@ public partial class RoomCamera : Camera2D
         if (Events.Instance == null) return;
         Events.Instance.PlayerSpawned -= SetTarget;
         Events.Instance.RoomEntered -= OnRoomEntered;
+        Events.Instance.CameraFrameRequested -= OnFrameRequested;
     }
 
     public override void _Ready()
@@ -52,14 +56,47 @@ public partial class RoomCamera : Camera2D
 
     private void OnRoomEntered(string roomId)
     {
+        ReleaseFrame();
         if (MetSysApi.Available) MetSysApi.CurrentRoom?.AdjustCameraLimits(this);
         SnapToTarget();
+    }
+
+    // ---------- 固定取景 ----------
+
+    /// <summary>正在固定取景（不跟随玩家）。</summary>
+    public bool Framed { get; private set; }
+    public Rect2 Frame { get; private set; }
+
+    private void OnFrameRequested(Rect2 frame)
+    {
+        if (frame.Size.X <= 0f || frame.Size.Y <= 0f)
+        {
+            ReleaseFrame();
+            SnapToTarget();
+            return;
+        }
+        Framed = true;
+        Frame = frame;
+        Vector2 view = GetViewportRect().Size;
+        float zoom = Mathf.Min(view.X / frame.Size.X, view.Y / frame.Size.Y);
+        Zoom = new Vector2(zoom, zoom);
+        GlobalPosition = frame.GetCenter();
+        ResetSmoothing();
+    }
+
+    private void ReleaseFrame()
+    {
+        if (!Framed) return;
+        Framed = false;
+        Frame = default;
+        Zoom = Settings.Zoom;
     }
 
     /// <summary>瞬间对准目标并清掉平滑的残余（换房后玩家坐标跳变，不能让镜头慢慢滑过去）。</summary>
     public void SnapToTarget()
     {
-        if (IsInstanceValid(Target)) GlobalPosition = Target.GlobalPosition;
+        if (Framed) GlobalPosition = Frame.GetCenter();
+        else if (IsInstanceValid(Target)) GlobalPosition = Target.GlobalPosition;
         ResetSmoothing();
     }
 
@@ -75,7 +112,8 @@ public partial class RoomCamera : Camera2D
 
     public override void _Process(double delta)
     {
-        if (IsInstanceValid(Target)) GlobalPosition = Target.GlobalPosition;
+        if (Framed) GlobalPosition = Frame.GetCenter();
+        else if (IsInstanceValid(Target)) GlobalPosition = Target.GlobalPosition;
         Vector2 shake = ShakeRig?.Position ?? Vector2.Zero;
         Offset = shake.LimitLength(Settings.MaxShakeOffset);
     }

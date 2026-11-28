@@ -135,18 +135,21 @@ public partial class EnemyBody : CharacterBody2D
         Home = GlobalPosition;
         SetSeeds(Seed, Seed == 0 ? 0 : Seed + 7919);
 
-        if (HurtBox != null)
-        {
-            HurtBox.EntityRoot ??= this;
-            HurtBox.Stats ??= Stats;
-            HurtBox.CollisionLayer = Layers.EnemyHurt;
-            HurtBox.CollisionMask = 0;
-            HurtBox.Damaged += OnHurtDamaged;
-            HurtBox.Killed += OnHurtKilled;
-        }
+        if (HurtBox != null) RegisterHurtBox(HurtBox);
         if (AttackHitBox != null) RegisterAttackHitBox(AttackHitBox);
         if (Machine != null) Machine.SetPhysicsProcess(false);
         Animator = EnemyAnimator.Attach(this);
+    }
+
+    /// <summary>登记一个受击框（同一个身体可以有几个，例如伊姆杜的手和心脏）：共用 Stats，受伤 / 打死都走同一套处理。</summary>
+    protected void RegisterHurtBox(HurtBox box)
+    {
+        box.EntityRoot ??= this;
+        box.Stats ??= Stats;
+        box.CollisionLayer = Layers.EnemyHurt;
+        box.CollisionMask = 0;
+        box.Damaged += OnHurtDamaged;
+        box.Killed += OnHurtKilled;
     }
 
     /// <summary>登记一个攻击判定框：设好碰撞层、把结算结果转给当前状态；flip 为 true 时记下形状的基准位置，出手时按朝向左右翻转。</summary>
@@ -430,6 +433,9 @@ public partial class EnemyBody : CharacterBody2D
     }
 
     // ---------- 外观 ----------
+
+    /// <summary>美术图按哪个朝向翻转（默认就是 Facing；固定在背景里的伊姆杜永远不翻）。</summary>
+    public virtual float ArtFacing => Facing;
 
     /// <summary>状态颜色：逃跑变浅、攻击前摇偏黄。色块用 Data.Tint 作底色，美术图用白色作底色（染在 Sprite 的 Modulate 上）。</summary>
     public virtual Color StateTint(Color baseColor)

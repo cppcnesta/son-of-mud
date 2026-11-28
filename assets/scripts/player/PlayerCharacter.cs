@@ -13,7 +13,7 @@ namespace SonOfMud.Player;
 /// → MoveAndSlide → 当前状态 AfterMove（落地、离地、贴墙判断）。HitBox 是子节点，在这之后查询。
 /// </summary>
 [GlobalClass]
-public partial class PlayerCharacter : CharacterBody2D
+public partial class PlayerCharacter : CharacterBody2D, IGrabbable
 {
     [Export] public PlayerRules Rules { get; set; }
     [Export] public FormController Forms { get; set; }
@@ -116,6 +116,7 @@ public partial class PlayerCharacter : CharacterBody2D
     {
         float dt = (float)delta;
         Timers.Tick(dt);
+        TickGrabInvulnerable(dt);
         Buffer.Tick(dt);
         Coyote.Tick(dt);
 
@@ -309,6 +310,8 @@ public partial class PlayerCharacter : CharacterBody2D
             return;
         }
         SoundBank.Play(SoundBank.PlayerHit);
+        // 被 Boss 抱住时照样掉血，但不会被打出抓取状态（放开由抓人的一方决定）
+        if (State is GrabbedState) return;
         if (State is StunnedState stunned)
         {
             // 眩晕中还能继续挨打（策划要的连环惩罚）：不打断眩晕，带眩晕的攻击取更长的剩余时间。
@@ -317,6 +320,45 @@ public partial class PlayerCharacter : CharacterBody2D
         }
         if (hit.StunSeconds > 0f) Machine.TransitionTo<StunnedState>(StateMsg.With(hit));
         else Machine.TransitionTo<HurtState>(StateMsg.With(hit));
+    }
+
+    // ---------- 被抓住（最终 Boss 的拥抱，Combat.IGrabbable） ----------
+
+    /// <summary>放开后的受伤无敌来源（HurtBox 按来源开关）。</summary>
+    public static readonly StringName GrabReleaseSource = "grab_release";
+
+    public bool IsGrabbed => State is GrabbedState;
+    public int MashPresses => (State as GrabbedState)?.MashPresses ?? 0;
+    /// <summary>放开后的无敌还剩多少秒。</summary>
+    public float GrabInvulnerableRemaining { get; private set; }
+
+    public bool TryGrab(Node grabber, Vector2 holdPoint)
+    {
+        if (grabber == null || Stats.IsDepleted || State is DeadState or LockedState or DebugFlyState) return false;
+        Machine.TransitionTo<GrabbedState>();
+        if (State is not GrabbedState grabbed) return false;
+        grabbed.Hold(grabber, holdPoint);
+        return true;
+    }
+
+    public void Release(Node grabber, Vector2 from, float knockback, float invulnerableSeconds)
+    {
+        if (State is not GrabbedState grabbed || grabbed.Grabber != grabber) return;
+        if (invulnerableSeconds > 0f)
+        {
+            GrabInvulnerableRemaining = invulnerableSeconds;
+            HurtBox.SetInvulnerable(GrabReleaseSource, true);
+        }
+        // 弹开：借受伤硬直的击退（不扣血）
+        var push = new Hit { SourcePosition = from, KnockbackForce = knockback, Source = grabber };
+        Machine.TransitionTo<HurtState>(StateMsg.With(push));
+    }
+
+    private void TickGrabInvulnerable(float delta)
+    {
+        if (GrabInvulnerableRemaining <= 0f) return;
+        GrabInvulnerableRemaining = Mathf.Max(0f, GrabInvulnerableRemaining - delta);
+        if (GrabInvulnerableRemaining <= 0f) HurtBox.SetInvulnerable(GrabReleaseSource, false);
     }
 
     private void OnBlocked(Hit hit)
@@ -458,7 +500,14 @@ public partial class PlayerCharacter : CharacterBody2D
         JumpProfile = null;
         Velocity = Vector2.Zero;
         Stats.Refill();
+        ClearGrabInvulnerable();
         Machine.TransitionTo<IdleState>();
+    }
+
+    private void ClearGrabInvulnerable()
+    {
+        GrabInvulnerableRemaining = 0f;
+        HurtBox.SetInvulnerable(GrabReleaseSource, false);
     }
 
     private void OnInputLockChanged(bool locked)
