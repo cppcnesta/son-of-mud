@@ -8,7 +8,8 @@ namespace SonOfMud.Player.States;
 /// 普通攻击（连招第 1、2 下）/ 空中下劈。由自己的计时器决定收招（规格第 5 节）：前摇 → 有效判定（开 HitBox）→
 /// 水形态站定后摇后回自由状态；泥形态进入 1.5 秒可移动的 AttackRecovery。打没打中都按时收招。
 /// - 连招（战斗策划表 3.2）：水第 1 下的站定后摇里（前 ComboWindow 秒）按攻击，立刻接第 2 下，剩下的后摇取消；
-///   泥的第 2 下由 AttackRecovery 在收势前 ComboWindow 秒里接。第 2 下播 attack_down，打完下一次又从第 1 下开始。
+///   泥的第 2 下由 AttackRecovery 在收势前 ComboWindow 秒里接。第 2 下播 attack2（攻击二段，水是泥的换色图；
+///   没有这段图时由动画替补表退回 attack_down），打完下一次又从第 1 下开始。
 ///   只在地面接；空中「下 + 攻击」的下劈不算连招。
 /// - 前摇里按方向键可以转身（下劈除外）；进入判定以后朝向锁住，判定框按进入判定那一刻的朝向放。
 /// - 攻击中按方向键以 AttackMoveMultiplier 倍移速走动（水 0.6，泥 0 = 站定），不改朝向。
@@ -41,7 +42,7 @@ public partial class AttackState : PlayerState
     private float Recovery => Second ? _profile.Attack2Recovery : _profile.AttackRecovery;
     private HitSpec Spec => Second && _profile.Attack2Spec != null ? _profile.Attack2Spec : _profile.AttackSpec;
 
-    public override string AnimName => _down || Second ? "attack_down" : "attack";
+    public override string AnimName => _down ? "attack_down" : Second ? "attack2" : "attack";
     public override string DisplayName => (Second ? "连招第 2 下" : "攻击") + Current switch
     {
         Phase.Windup => "前摇",
@@ -142,8 +143,8 @@ public partial class AttackState : PlayerState
         float multiplier = DamageMath.MaxMultiplier(P.Timers.Bonus.Current, downMultiplier);
         Hit hit = Hit.From(Spec, AttackId, P.GlobalPosition, multiplier, P);
         if (_down && _profile.DownAttackFeel != null) hit.Feel = _profile.DownAttackFeel;
-        // 下劈声：播下劈动画的两种（空中下劈、连招第 2 下）出刀就响，打没打中都一样
-        if (AnimName == "attack_down") SoundBank.Play(SoundBank.PlayerDownSlash);
+        // 下劈声：空中下劈、连招第 2 下出刀就响，打没打中都一样（第 2 下改播 attack2 后音效先照旧）
+        if (_down || Second) SoundBank.Play(SoundBank.PlayerDownSlash);
         P.AttackHitBox.Activate(hit);
     }
 }
