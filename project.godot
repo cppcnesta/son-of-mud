@@ -25,6 +25,7 @@ MetSys="*res://addons/MetroidvaniaSystem/Nodes/Singleton.tscn"
 Events="*res://assets/scripts/core/Events.cs"
 Juicee="*res://addons/juicee/core/juicee.gd"
 Feedback="*res://assets/scripts/feel/FeedbackService.cs"
+UiSounds="*res://assets/scripts/ui/UiClickSounds.cs"
 
 [display]
 
