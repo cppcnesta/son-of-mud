@@ -17,6 +17,7 @@
 [ext_resource type="Script" uid="uid://bkv2lvag413ju" path="res://assets/scripts/core/GateRequirement.cs" id="n_req"]
 [ext_resource type="Script" uid="uid://gcj5me3gasqr" path="res://assets/scripts/narrative/world/StoryTrigger.cs" id="n_story"]
 [ext_resource type="Script" uid="uid://bo6j7mpht131e" path="res://assets/scripts/narrative/world/TabletPickup.cs" id="n_tablet"]
+[ext_resource type="Script" uid="uid://bsud82dm1a24e" path="res://assets/scripts/narrative/world/FloodSluice.cs" id="n_flood"]
 
 [sub_resource type="Resource" id="Gate_S2_03_1"]
 script = ExtResource("n_req")
@@ -179,23 +180,17 @@ Once = true
 shape = SubResource("Shape_Story_Sluice")
 
 [node name="Story_SluiceOpen" type="Area2D" parent="Objects" unique_id=682248234]
-position = Vector2(1136, 888)
+position = Vector2(1606, 312)
 script = ExtResource("n_story")
 ScriptId = "t_site"
 Label = "水闸之后"
-PromptText = "（占位）打开水闸"
+PromptText = "钻进闸缝"
 Once = true
+HideFlag = &"flood_done"
 
 [node name="Shape" type="CollisionShape2D" parent="Objects/Story_SluiceOpen" unique_id=1604581874]
 position = Vector2(0, -80)
 shape = SubResource("Shape_Story_SluiceOpen")
-
-[node name="Placeholder" type="ColorRect" parent="Objects/Story_SluiceOpen" unique_id=807132865]
-offset_left = -29.0
-offset_top = -128.0
-offset_right = 29.0
-mouse_filter = 2
-color = Color(0.45, 0.38, 0.3, 1)
 
 [node name="Tablet_after_flood" type="Area2D" parent="Objects" unique_id=1078003820]
 position = Vector2(1232, 888)
@@ -211,3 +206,9 @@ shape = SubResource("Shape_Tablet_after_flood")
 scale = Vector2(0.121212, 0.121212)
 texture = ExtResource("art_tablet_temple")
 offset = Vector2(0, -198)
+
+[node name="FloodSluice" type="Node2D" parent="Objects"]
+script = ExtResource("n_flood")
+WaterSource = NodePath("../../Background/Far/Far02/Image")
+Tablet = NodePath("../Tablet_after_flood")
+Victims = Array[NodePath]([NodePath("../TempleGuard1"), NodePath("../Mason1"), NodePath("../Devout1")])
