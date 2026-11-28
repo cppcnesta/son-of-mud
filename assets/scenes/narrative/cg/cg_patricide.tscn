@@ -1,0 +1,593 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://assets/scripts/narrative/views/AnimatedCg.cs" id="s_cg"]
+[ext_resource type="Script" path="res://assets/scripts/narrative/data/CgSubtitle.cs" id="s_sub"]
+[ext_resource type="FontFile" path="res://assets/fonts/SiyinSong-Regular.otf" id="font"]
+[ext_resource type="Shader" path="res://assets/shaders/cg_grain.gdshader" id="sh_grain"]
+[ext_resource type="Texture2D" path="res://assets/art/cg/patricide/tex_cg_patricide_bg.png" id="t_bg"]
+[ext_resource type="Texture2D" path="res://assets/art/cg/patricide/tex_cg_patricide_rays.png" id="t_rays"]
+[ext_resource type="Texture2D" path="res://assets/art/cg/patricide/tex_cg_patricide_splat_r.png" id="t_splat_r"]
+[ext_resource type="Texture2D" path="res://assets/art/cg/patricide/tex_cg_patricide_splat_l.png" id="t_splat_l"]
+[ext_resource type="Texture2D" path="res://assets/art/cg/patricide/tex_cg_patricide_char_a.png" id="t_char_a"]
+[ext_resource type="Texture2D" path="res://assets/art/cg/patricide/tex_cg_patricide_char_b.png" id="t_char_b"]
+[ext_resource type="Texture2D" path="res://assets/art/cg/patricide/tex_cg_patricide_sparkle.png" id="t_sparkle"]
+
+[sub_resource type="ShaderMaterial" id="Mat_Grain"]
+shader = ExtResource("sh_grain")
+shader_parameter/amount = 0.09
+
+[sub_resource type="CanvasItemMaterial" id="Mat_Add"]
+blend_mode = 1
+
+[sub_resource type="Gradient" id="Vignette_Grad"]
+offsets = PackedFloat32Array(0, 0.55, 1)
+colors = PackedColorArray(0.03, 0, 0, 0, 0.03, 0, 0, 0, 0.03, 0, 0, 0.5)
+
+[sub_resource type="GradientTexture2D" id="Vignette_Tex"]
+gradient = SubResource("Vignette_Grad")
+width = 256
+height = 256
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1.2, 0.5)
+
+[sub_resource type="FontVariation" id="Italic"]
+base_font = ExtResource("font")
+variation_transform = Transform2D(1, 0, 0.22, 1, 0, 0)
+
+[sub_resource type="Resource" id="Sub_0"]
+script = ExtResource("s_sub")
+Speaker = "旁白"
+Text = "他的刀刺进父亲的心脏。父亲反抗了，但命运（石板）在他手里。"
+Start = 2.6
+End = 8
+
+[sub_resource type="Resource" id="Sub_1"]
+script = ExtResource("s_sub")
+Speaker = "伊姆杜"
+Text = "我的儿子。"
+Start = 8.5
+End = 11
+
+[sub_resource type="Resource" id="Sub_2"]
+script = ExtResource("s_sub")
+Speaker = "旁白"
+Text = "一颗星落下。这一次，落下的是祂自己。"
+Start = 11.6
+End = 16.6
+
+[sub_resource type="Resource" id="Sub_3"]
+script = ExtResource("s_sub")
+Speaker = "穆尔图库尔"
+Text = "父亲只称呼为我是祂的儿子两次。"
+Start = 17.2
+End = 21.2
+
+[sub_resource type="Resource" id="Sub_4"]
+script = ExtResource("s_sub")
+Speaker = "穆尔图库尔"
+Text = "一次时在我诞生时，一次是儿子的剑刺进心脏时"
+Start = 21.6
+End = 26.6
+
+[sub_resource type="Animation" id="Anim_Timeline"]
+resource_name = "play"
+length = 28.8
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Shake/Camera:scale")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 1.298, 1.3, 2.418, 2.42, 4.598, 4.6, 6.698, 6.7, 16.998, 17, 23.898, 23.9),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector2(3.4, 3.4), Vector2(3.4, 3.4), Vector2(3.4, 3.4), Vector2(3.4, 3.4), Vector2(2.3, 2.3), Vector2(2.3, 2.3), Vector2(2.7, 2.7), Vector2(2.7, 2.7), Vector2(1, 1), Vector2(1, 1), Vector2(2.6, 2.6), Vector2(2.6, 2.6), Vector2(2.4, 2.4)]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Shake/Camera:position")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 1.298, 1.3, 2.418, 2.42, 4.598, 4.6, 6.698, 6.7, 16.998, 17, 23.898, 23.9),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector2(391.68, 616.896), Vector2(391.68, 616.896), Vector2(-293.76, 550.8), Vector2(-293.76, 550.8), Vector2(132.48, 0), Vector2(132.48, 0), Vector2(-653.184, -332.424), Vector2(-653.184, -332.424), Vector2(0, 0), Vector2(0, 0), Vector2(329.472, 421.2), Vector2(329.472, 421.2), Vector2(138.24, 0)]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("Shake:position")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0, 2.42, 2.483, 2.567, 2.67, 2.84),
+"transitions": PackedFloat32Array(1, 0.5, 0.5, 0.5, 0.5, 0.5),
+"update": 0,
+"values": [Vector2(0, 0), Vector2(0, 0), Vector2(-9.2, 3.9), Vector2(6.9, -2.6), Vector2(-2.9, 1.3), Vector2(0, 0)]
+}
+tracks/3/type = "value"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("Wash:color")
+tracks/3/interp = 1
+tracks/3/loop_wrap = true
+tracks/3/keys = {
+"times": PackedFloat32Array(0, 13.8, 26.5),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 1,
+"values": [Color(0.702, 0.0784, 0.102, 1), Color(1, 0.9569, 0.8627, 1), Color(0.4314, 0.0431, 0.0431, 1)]
+}
+tracks/4/type = "value"
+tracks/4/imported = false
+tracks/4/enabled = true
+tracks/4/path = NodePath("Wash:modulate")
+tracks/4/interp = 1
+tracks/4/loop_wrap = true
+tracks/4/keys = {
+"times": PackedFloat32Array(0, 2.298, 2.3, 2.418, 2.42, 13.9, 14.08, 14.3, 15.9, 26.6, 28.3),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 2, 1, 0.5, 1, 2, 1),
+"update": 0,
+"values": [Color(1, 1, 1, 0), Color(1, 1, 1, 0), Color(1, 1, 1, 1), Color(1, 1, 1, 1), Color(1, 1, 1, 0), Color(1, 1, 1, 0), Color(1, 1, 1, 1), Color(1, 1, 1, 1), Color(1, 1, 1, 0), Color(1, 1, 1, 0), Color(1, 1, 1, 1)]
+}
+tracks/5/type = "value"
+tracks/5/imported = false
+tracks/5/enabled = true
+tracks/5/path = NodePath("Curtain:modulate")
+tracks/5/interp = 1
+tracks/5/loop_wrap = true
+tracks/5/keys = {
+"times": PackedFloat32Array(0, 8.098, 8.1, 11.2, 12.1),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1),
+"update": 0,
+"values": [Color(1, 1, 1, 0), Color(1, 1, 1, 0), Color(1, 1, 1, 1), Color(1, 1, 1, 1), Color(1, 1, 1, 0)]
+}
+tracks/6/type = "value"
+tracks/6/imported = false
+tracks/6/enabled = true
+tracks/6/path = NodePath("Shake/Camera/Scene/RaysPop:scale")
+tracks/6/interp = 1
+tracks/6/loop_wrap = true
+tracks/6/keys = {
+"times": PackedFloat32Array(0, 2.3, 2.6, 2.8),
+"transitions": PackedFloat32Array(1, 0.4, -2, 1),
+"update": 0,
+"values": [Vector2(0.3, 0.3), Vector2(0.3, 0.3), Vector2(1.06, 1.06), Vector2(1, 1)]
+}
+tracks/7/type = "value"
+tracks/7/imported = false
+tracks/7/enabled = true
+tracks/7/path = NodePath("Shake/Camera/Scene/RaysPop:modulate")
+tracks/7/interp = 1
+tracks/7/loop_wrap = true
+tracks/7/keys = {
+"times": PackedFloat32Array(0, 2.3, 2.6),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [Color(1, 1, 1, 0), Color(1, 1, 1, 0), Color(1, 1, 1, 1)]
+}
+tracks/8/type = "value"
+tracks/8/imported = false
+tracks/8/enabled = true
+tracks/8/path = NodePath("Shake/Camera/Scene/SplatRPop:scale")
+tracks/8/interp = 1
+tracks/8/loop_wrap = true
+tracks/8/keys = {
+"times": PackedFloat32Array(0, 2.3, 2.6, 2.8),
+"transitions": PackedFloat32Array(1, 0.4, -2, 1),
+"update": 0,
+"values": [Vector2(0.3, 0.3), Vector2(0.3, 0.3), Vector2(1.06, 1.06), Vector2(1, 1)]
+}
+tracks/9/type = "value"
+tracks/9/imported = false
+tracks/9/enabled = true
+tracks/9/path = NodePath("Shake/Camera/Scene/SplatRPop:modulate")
+tracks/9/interp = 1
+tracks/9/loop_wrap = true
+tracks/9/keys = {
+"times": PackedFloat32Array(0, 2.3, 2.6),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [Color(1, 1, 1, 0), Color(1, 1, 1, 0), Color(1, 1, 1, 1)]
+}
+tracks/10/type = "value"
+tracks/10/imported = false
+tracks/10/enabled = true
+tracks/10/path = NodePath("Shake/Camera/Scene/SplatLPop:scale")
+tracks/10/interp = 1
+tracks/10/loop_wrap = true
+tracks/10/keys = {
+"times": PackedFloat32Array(0, 2.3, 2.6, 2.8),
+"transitions": PackedFloat32Array(1, 0.4, -2, 1),
+"update": 0,
+"values": [Vector2(0.3, 0.3), Vector2(0.3, 0.3), Vector2(1.06, 1.06), Vector2(1, 1)]
+}
+tracks/11/type = "value"
+tracks/11/imported = false
+tracks/11/enabled = true
+tracks/11/path = NodePath("Shake/Camera/Scene/SplatLPop:modulate")
+tracks/11/interp = 1
+tracks/11/loop_wrap = true
+tracks/11/keys = {
+"times": PackedFloat32Array(0, 2.3, 2.6),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [Color(1, 1, 1, 0), Color(1, 1, 1, 0), Color(1, 1, 1, 1)]
+}
+tracks/12/type = "value"
+tracks/12/imported = false
+tracks/12/enabled = true
+tracks/12/path = NodePath("Shake/Camera/Scene/Sparkle:scale")
+tracks/12/interp = 1
+tracks/12/loop_wrap = true
+tracks/12/keys = {
+"times": PackedFloat32Array(0, 5.6, 6, 7.2),
+"transitions": PackedFloat32Array(1, 0.5, 0.6, 1),
+"update": 0,
+"values": [Vector2(0.2, 0.2), Vector2(0.2, 0.2), Vector2(1.1, 1.1), Vector2(0.6, 0.6)]
+}
+tracks/13/type = "value"
+tracks/13/imported = false
+tracks/13/enabled = true
+tracks/13/path = NodePath("Shake/Camera/Scene/Sparkle:rotation")
+tracks/13/interp = 1
+tracks/13/loop_wrap = true
+tracks/13/keys = {
+"times": PackedFloat32Array(0, 5.6, 6, 7.2),
+"transitions": PackedFloat32Array(1, 0.5, 0.6, 1),
+"update": 0,
+"values": [0, 0, 0.35, 0.87]
+}
+tracks/14/type = "value"
+tracks/14/imported = false
+tracks/14/enabled = true
+tracks/14/path = NodePath("Shake/Camera/Scene/Sparkle:modulate")
+tracks/14/interp = 1
+tracks/14/loop_wrap = true
+tracks/14/keys = {
+"times": PackedFloat32Array(0, 5.6, 6, 7.2),
+"transitions": PackedFloat32Array(1, 0.5, 0.6, 1),
+"update": 0,
+"values": [Color(1, 1, 1, 0), Color(1, 1, 1, 0), Color(1, 1, 1, 1), Color(1, 1, 1, 0)]
+}
+tracks/15/type = "value"
+tracks/15/imported = false
+tracks/15/enabled = true
+tracks/15/path = NodePath("Shake/Camera/Scene/CharA:modulate")
+tracks/15/interp = 1
+tracks/15/loop_wrap = true
+tracks/15/keys = {
+"times": PackedFloat32Array(0, 14.298, 14.3),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [Color(1, 1, 1, 1), Color(1, 1, 1, 1), Color(1, 1, 1, 0)]
+}
+tracks/16/type = "value"
+tracks/16/imported = false
+tracks/16/enabled = true
+tracks/16/path = NodePath("Shake/Camera/Scene/CharB:modulate")
+tracks/16/interp = 1
+tracks/16/loop_wrap = true
+tracks/16/keys = {
+"times": PackedFloat32Array(0, 14.298, 14.3),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [Color(1, 1, 1, 0), Color(1, 1, 1, 0), Color(1, 1, 1, 1)]
+}
+
+[sub_resource type="AnimationLibrary" id="Anim_Timeline_Lib"]
+_data = {
+&"play": SubResource("Anim_Timeline")
+}
+
+[sub_resource type="Animation" id="Anim_Rays"]
+resource_name = "loop"
+length = 3.4
+loop_mode = 1
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Shake/Camera/Scene/RaysPop/Rays:scale")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 1.7, 3.4),
+"transitions": PackedFloat32Array(-2, -2, 1),
+"update": 0,
+"values": [Vector2(1, 1), Vector2(1.05, 1.05), Vector2(1, 1)]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Shake/Camera/Scene/RaysPop/Rays:rotation")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 1.7, 3.4),
+"transitions": PackedFloat32Array(-2, -2, 1),
+"update": 0,
+"values": [0, 0.0175, 0]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("Shake/Camera/Scene/RaysPop/Rays:modulate")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0, 1.7, 3.4),
+"transitions": PackedFloat32Array(-2, -2, 1),
+"update": 0,
+"values": [Color(1, 1, 1, 1), Color(1, 1, 1, 0.85), Color(1, 1, 1, 1)]
+}
+
+[sub_resource type="AnimationLibrary" id="Anim_Rays_Lib"]
+_data = {
+&"loop": SubResource("Anim_Rays")
+}
+
+[node name="CgPatricide" type="Control" node_paths=PackedStringArray("Timeline", "Who", "Line")]
+process_mode = 3
+clip_contents = true
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("s_cg")
+Timeline = NodePath("Timeline")
+TimelineAnimation = "play"
+Subtitles = Array[ExtResource("s_sub")]([SubResource("Sub_0"), SubResource("Sub_1"), SubResource("Sub_2"), SubResource("Sub_3"), SubResource("Sub_4")])
+Who = NodePath("Subtitle/Who")
+Line = NodePath("Subtitle/Line")
+NarrationFont = SubResource("Italic")
+
+[node name="Shake" type="Control" parent="."]
+layout_mode = 0
+offset_left = 0
+offset_top = 0
+offset_right = 1152
+offset_bottom = 648
+mouse_filter = 2
+
+[node name="Camera" type="Control" parent="Shake"]
+layout_mode = 0
+offset_left = 0
+offset_top = 0
+offset_right = 1152
+offset_bottom = 648
+mouse_filter = 2
+pivot_offset = Vector2(576, 324)
+
+[node name="Scene" type="Control" parent="Shake/Camera"]
+layout_mode = 0
+offset_left = 0
+offset_top = 0
+offset_right = 1152
+offset_bottom = 648
+mouse_filter = 2
+
+[node name="Bg" type="TextureRect" parent="Shake/Camera/Scene"]
+layout_mode = 0
+offset_left = 0
+offset_top = 0
+offset_right = 1152
+offset_bottom = 648
+mouse_filter = 2
+texture = ExtResource("t_bg")
+expand_mode = 1
+
+[node name="RaysPop" type="Control" parent="Shake/Camera/Scene"]
+layout_mode = 0
+offset_left = 772.931
+offset_top = 249.8944
+offset_right = 1101.7657
+offset_bottom = 582.0599
+mouse_filter = 2
+pivot_offset = Vector2(164.4173, 166.0827)
+scale = Vector2(0.3, 0.3)
+modulate = Color(1, 1, 1, 0)
+
+[node name="Rays" type="TextureRect" parent="Shake/Camera/Scene/RaysPop"]
+layout_mode = 0
+offset_left = 0
+offset_top = 0
+offset_right = 328.8347
+offset_bottom = 332.1655
+mouse_filter = 2
+texture = ExtResource("t_rays")
+expand_mode = 1
+pivot_offset = Vector2(164.4173, 166.0827)
+
+[node name="SplatRPop" type="Control" parent="Shake/Camera/Scene"]
+layout_mode = 0
+offset_left = 694.3435
+offset_top = 240.0342
+offset_right = 1103.923
+offset_bottom = 600.5478
+mouse_filter = 2
+pivot_offset = Vector2(204.7897, 180.2568)
+scale = Vector2(0.3, 0.3)
+modulate = Color(1, 1, 1, 0)
+
+[node name="SplatR" type="TextureRect" parent="Shake/Camera/Scene/SplatRPop"]
+layout_mode = 0
+offset_left = 0
+offset_top = 0
+offset_right = 409.5795
+offset_bottom = 360.5136
+mouse_filter = 2
+texture = ExtResource("t_splat_r")
+expand_mode = 1
+pivot_offset = Vector2(204.7897, 180.2568)
+
+[node name="SplatLPop" type="Control" parent="Shake/Camera/Scene"]
+layout_mode = 0
+offset_left = 75.5056
+offset_top = 173.786
+offset_right = 360.5778
+offset_bottom = 472.0571
+mouse_filter = 2
+pivot_offset = Vector2(142.5361, 149.1355)
+scale = Vector2(0.3, 0.3)
+modulate = Color(1, 1, 1, 0)
+
+[node name="SplatL" type="TextureRect" parent="Shake/Camera/Scene/SplatLPop"]
+layout_mode = 0
+offset_left = 0
+offset_top = 0
+offset_right = 285.0722
+offset_bottom = 298.271
+mouse_filter = 2
+texture = ExtResource("t_splat_l")
+expand_mode = 1
+pivot_offset = Vector2(142.5361, 149.1355)
+
+[node name="CharA" type="TextureRect" parent="Shake/Camera/Scene"]
+layout_mode = 0
+offset_left = 153.1685
+offset_top = 0
+offset_right = 930.7223
+offset_bottom = 648
+mouse_filter = 2
+texture = ExtResource("t_char_a")
+expand_mode = 1
+
+[node name="CharB" type="TextureRect" parent="Shake/Camera/Scene"]
+layout_mode = 0
+offset_left = 153.1685
+offset_top = 0
+offset_right = 930.7223
+offset_bottom = 648
+mouse_filter = 2
+texture = ExtResource("t_char_b")
+expand_mode = 1
+modulate = Color(1, 1, 1, 0)
+
+[node name="Sparkle" type="TextureRect" parent="Shake/Camera/Scene"]
+layout_mode = 0
+offset_left = 777.6
+offset_top = 406.8
+offset_right = 858.24
+offset_bottom = 487.44
+mouse_filter = 2
+texture = ExtResource("t_sparkle")
+expand_mode = 1
+pivot_offset = Vector2(40.32, 40.32)
+material = SubResource("Mat_Add")
+modulate = Color(1, 1, 1, 0)
+
+[node name="Vignette" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = SubResource("Vignette_Tex")
+expand_mode = 1
+
+[node name="Wash" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+modulate = Color(1, 1, 1, 0)
+color = Color(1, 1, 1, 1)
+
+[node name="Curtain" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0, 0, 0, 1)
+
+[node name="BarTop" type="ColorRect" parent="."]
+layout_mode = 0
+offset_right = 1152
+offset_bottom = 83
+mouse_filter = 2
+color = Color(0, 0, 0, 1)
+
+[node name="BarBottom" type="ColorRect" parent="."]
+layout_mode = 0
+offset_top = 565
+offset_right = 1152
+offset_bottom = 648
+mouse_filter = 2
+color = Color(0, 0, 0, 1)
+
+[node name="Grain" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+material = SubResource("Mat_Grain")
+color = Color(1, 1, 1, 1)
+
+[node name="Subtitle" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 69.0
+offset_top = -80.0
+offset_right = -69.0
+offset_bottom = -2.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+
+[node name="Who" type="Label" parent="Subtitle"]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_bottom = 20
+grow_horizontal = 2
+theme_override_colors/font_color = Color(0.91, 0.76, 0.48, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.85)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 15
+horizontal_alignment = 1
+
+[node name="Line" type="Label" parent="Subtitle"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = 22
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_color = Color(0.95, 0.93, 0.91, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.9)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 20
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="Timeline" type="AnimationPlayer" parent="."]
+libraries = {
+&"": SubResource("Anim_Timeline_Lib")
+}
+
+[node name="RaysLoop" type="AnimationPlayer" parent="."]
+libraries = {
+&"": SubResource("Anim_Rays_Lib")
+}
+autoplay = "loop"

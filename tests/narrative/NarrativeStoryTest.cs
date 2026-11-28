@@ -53,14 +53,32 @@ public partial class NarrativeStoryTest : NarrativeFlowBase
         if (Narr.Tablet.IsOpen) return $"泥板「{Narr.Tablet.CurrentTitle}」";
         if (Narr.Choice.IsOpen) return "选项";
         string cg = Narr.Cg.IsShowing ? $"[{Narr.Cg.CurrentId}]" : "";
+        var anim = Narr.Cg.Animated;
+        if (anim != null && GodotObject.IsInstanceValid(anim) && anim.Playing)   // 动画 CG：记它的字幕（没有字幕的时候不记）
+            return anim.ShownIndex < 0 ? null : $"{cg}{(anim.Who.Text == "" ? "旁白" : anim.Who.Text)}：{anim.Line.Text}";
         return $"{cg}{(Narr.Dialog.NameVisible ? Narr.Dialog.CurrentName : "旁白")}：{Narr.Dialog.CurrentText}";
     }
 
-    /// <summary>按 E 看完正在播的剧情，记下每一句（选项打开时停下）。</summary>
+    private bool AnimatedCgPlaying => Narr.Cg.Animated != null && GodotObject.IsInstanceValid(Narr.Cg.Animated) && Narr.Cg.Animated.Playing;
+
+    /// <summary>按 E 看完正在播的剧情，记下每一句（选项打开时停下）。动画 CG 播的时候不按键，一帧一帧记它的字幕，播完再接着按。</summary>
     private async Task<List<string>> Play(int maxTaps = 80, System.Action observe = null)
     {
         var log = new List<string>();
-        await AdvanceUntil(() => !Narr.MainActive, maxTaps, () => { observe?.Invoke(); string s = Snap(); if (log.LastOrDefault() != s) log.Add(s); });
+        void Note() { observe?.Invoke(); string s = Snap(); if (s != null && log.LastOrDefault() != s) log.Add(s); }
+        int taps = 0;
+        for (int guard = 0; guard < 20000 && Narr.MainActive; guard++)
+        {
+            if (AnimatedCgPlaying) { Note(); await Frames(1); continue; }
+            if (Narr.Choice.IsOpen || taps >= maxTaps) break;
+            await WaitUntil(() => ReadyForKey() || AnimatedCgPlaying, 300);
+            if (!Narr.MainActive || Narr.Choice.IsOpen) break;
+            if (AnimatedCgPlaying) continue;
+            Note();
+            await KeyTap(Key.E);
+            await Frames(2);
+            taps++;
+        }
         if (!Narr.MainActive)
         {
             await WaitUntil(() => !PauseService.IsPaused, 60);
@@ -300,9 +318,13 @@ public partial class NarrativeStoryTest : NarrativeFlowBase
         GameSession.Progress.SetVar("boss_final", true);
         bool boss = await WaitUntil(() => Narr.MainActive && Narr.MainLabel == "最终Boss", 60);
         List<string> truth = await Play(120);
-        Check(boss && truth.FirstOrDefault() == "穆尔图库尔：我的儿子……" && truth.Contains("[patricide]伊姆杜：我的儿子。")
-              && truth.Any(l => l.StartsWith("[third_world]")) && truth.Any(l => l.StartsWith("[slumber]")) && truth.Contains("泥板「名字」") && Narr.Choice.IsOpen,
-            $"S4_11 打败最终 Boss（boss_final）：接上剧情，？？？改名为穆尔图库尔，CG6–8，泥板「名字」，停在结局选项（{Show(truth)}）");
+        // CG6–8 是动画 CG：台词是动画里的字幕（5 + 5 + 3 句），一张接一张从头播到尾
+        int Lines(string id) => truth.Count(l => l.StartsWith($"[{id}]"));
+        Check(boss && truth.FirstOrDefault() == "穆尔图库尔：我的儿子……"
+              && truth.Contains("[patricide]旁白：他的刀刺进父亲的心脏。父亲反抗了，但命运（石板）在他手里。") && truth.Contains("[patricide]伊姆杜：我的儿子。")
+              && Lines("patricide") == 5 && Lines("third_world") == 5 && truth.Contains("[third_world]穆尔图库尔：我创造了第三个世界。")
+              && Lines("slumber") == 3 && truth.Contains("[slumber]穆尔图库尔：我以为，又是他的手。") && truth.Contains("泥板「名字」") && Narr.Choice.IsOpen,
+            $"S4_11 打败最终 Boss（boss_final）：接上剧情，？？？改名为穆尔图库尔，CG6–8 动画字幕（{Lines("patricide")}/{Lines("third_world")}/{Lines("slumber")} 句），泥板「名字」，停在结局选项（{Show(truth)}）");
         await KeyTap(Key.E);
         List<string> wake = await Play();
         Check(wake.FirstOrDefault() == "穆尔图库尔：父亲？" && wake.Contains("泥板「星𒀭」") && !Narr.MainActive, $"结局选“醒来”：“父亲？”……，泥板「星」（{Show(wake)}）");
