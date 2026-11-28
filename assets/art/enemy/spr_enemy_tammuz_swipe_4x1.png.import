@@ -2,8 +2,8 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dpc5fp2a5x1l0"
-path.s3tc="res://.godot/imported/spr_enemy_tammuz_rise_4x3.png-c70c58f4658f0b084cb351fa44530db1.s3tc.ctex"
+uid="uid://5krdhafdjd45"
+path.s3tc="res://.godot/imported/spr_enemy_tammuz_swipe_4x1.png-50745af5960cdee6950537ad409335a4.s3tc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc"],
 "vram_texture": true
@@ -11,8 +11,8 @@ metadata={
 
 [deps]
 
-source_file="res://assets/art/enemy/spr_enemy_tammuz_rise_4x3.png"
-dest_files=["res://.godot/imported/spr_enemy_tammuz_rise_4x3.png-c70c58f4658f0b084cb351fa44530db1.s3tc.ctex"]
+source_file="res://assets/art/enemy/spr_enemy_tammuz_swipe_4x1.png"
+dest_files=["res://.godot/imported/spr_enemy_tammuz_swipe_4x1.png-50745af5960cdee6950537ad409335a4.s3tc.ctex"]
 
 [params]
 
