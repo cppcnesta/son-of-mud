@@ -27,8 +27,14 @@ public partial class ImdugudData : FinalBossData
     [Export] public string SummonSound { get; set; } = "Tammuz_Skill_SummonMinion_Spawn";
 
     [ExportGroup("登场和台词（剧本 h_tower.orph）")]
-    /// <summary>登场（塔姆图闪白最亮那一刻）以后多久弹出对话框；要等全屏闪白退完（默认闪白在登场后 0.84 秒退完）。</summary>
-    [Export] public float AppearDelay { get; set; } = 1f;
+    /// <summary>上场：和场景崩坏一起，从下面升上来、慢慢显出来，用这么久（秒）。</summary>
+    [Export] public float AppearRise { get; set; } = 1.2f;
+    /// <summary>上场时从多低的地方升上来（像素）。</summary>
+    [Export] public float AppearRiseDistance { get; set; } = 120f;
+    /// <summary>镜头移到固定取景用多久（秒）。</summary>
+    [Export] public float CameraMoveSeconds { get; set; } = 1f;
+    /// <summary>上场以后多久弹出对话框（等场景崩完、镜头到位）。</summary>
+    [Export] public float AppearDelay { get; set; } = 1.7f;
     [Export] public string StoryScript { get; set; } = "h_tower";
     /// <summary>出现时的对话框（游戏暂停）：「我的儿子。」</summary>
     [Export] public string AppearLabel { get; set; } = "伊姆杜·现身";

@@ -13,8 +13,9 @@ using SonOfMud.World;
 /// 最终 Boss（S4_11 终末之室）：从正式入口 main_game.tscn 开新游戏，真实玩家。只测这一个房间：
 /// 走进竞技场 → 塔姆图升起（入口门关、血条「塔姆图 160」）→ 美术图按各自的行列切好、朝左不镜像 →
 /// 出招选择（近 → 挥开手，远 → 拥抱）→ 拥抱抱住主角、连按 J 挣脱（弹开、无敌）→ 抱空后摇受伤 ×1.5 → 挥开手打中并击退 →
-/// 打到 0 血：裂开、全屏闪白，最亮时换成伊姆杜、换背景（伊姆杜那套背景还没交，保留原图）、镜头固定框住场地 →
-/// 对话框「我的儿子。」→ 血条换成「伊姆杜 200」→ 受击部位（站着打手、拥抱时都打不到、抱空和召唤时打心脏 ×1.5）→
+/// 挨打后 1 秒无敌（一闪一闪）→ 打到 0 血：裂开，第 5 格起旧场景崩坏成碎块掉下去、露出伊姆杜阶段的背景，伊姆杜跟着升上来，
+/// 镜头移到固定取景（新背景的地面对着主角脚下）→
+/// 对话框「我的儿子。」→ 血条换成「伊姆杜 200」→ 水闪避开头 0.15 秒无敌，卡准时机穿过伊姆杜的拥抱 → 受击部位（站着打手、拥抱时都打不到、抱空和召唤时打心脏 ×1.5）→
 /// 召唤虔诚泥人 + 塔庙泥卫 → 50% / 20% 两句字幕 → 打败：召唤物消失、闪白后写 boss_final、BossDefeated 一次、入口门打开、镜头恢复 →
 /// 接剧情「最终Boss」（改名、真相、泥板「名字」、结局选项）→ 再进房间：两个 Boss 都不在，背景是换过的。全程零报错。
 /// </summary>
@@ -25,7 +26,7 @@ public partial class FinalBossFlowTest : EnemyFlowBase
     private TammuzBoss _tammuz;
     private ImdugudBoss _imdugud;
     private ArenaLock _lock;
-    private BackgroundSwap _swap;
+    private BackgroundCollapse _swap;
     private BossBar _bar;
     private int _hitSeq;
 
@@ -49,7 +50,7 @@ public partial class FinalBossFlowTest : EnemyFlowBase
         _tammuz = InRoom<TammuzBoss>().FirstOrDefault();
         _imdugud = InRoom<ImdugudBoss>().FirstOrDefault();
         _lock = InRoom<ArenaLock>().FirstOrDefault();
-        _swap = InRoom<BackgroundSwap>().FirstOrDefault();
+        _swap = InRoom<BackgroundCollapse>().FirstOrDefault();
     }
 
     private Vector2 RoomOrigin => World.CurrentRoom.GlobalPosition;
@@ -119,6 +120,11 @@ public partial class FinalBossFlowTest : EnemyFlowBase
         bool swiped = await WaitUntil(() => _tammuz.State is SwipeRecoverState, 120);
         Check(swiped && Player.Stats.Health == hp - 20 && _tammuz.Machine.Get<SwipeState>().LastOutcome == HitOutcome.Damaged,
             $"挥开手：前摇 0.6 秒后横扫，打中扣 20（{hp} → {Player.Stats.Health}）");
+        Check(Player.HitInvulnerableRemaining > 0.6f && Player.HurtBox.IsInvulnerable && Player.Blinking
+              && Damage(Player.HurtBox, 10) == HitOutcome.Invulnerable && Player.Stats.Health == hp - 20,
+            $"挨打后 1 秒无敌（还剩 {Player.HitInvulnerableRemaining:F2} 秒），这时再打不掉血，主角一闪一闪");
+        await WaitUntil(() => !Player.HurtBox.IsInvulnerable, 90);
+        Check(Player.HitInvulnerableRemaining == 0f && Damage(Player.HurtBox, 1) == HitOutcome.Damaged, "1 秒后无敌解除，又能挨打");
         await WaitUntil(() => _tammuz.State is StandState, 120);
 
         await PlacePlayer(tx - 560f);
@@ -167,24 +173,39 @@ public partial class FinalBossFlowTest : EnemyFlowBase
         Damage(_tammuz.HurtBox, 999);
         Check(_tammuz.State is SplitState && _tammuz.Animator.CurrentAnimation == "split" && Defeats.Count == 0 && !GameSession.Progress.Flag("boss_final"),
             "塔姆图 0 血：裂开（播 split），不写 boss_final、不发 BossDefeated");
-        float peak = 0f;
-        bool swappedAtPeak = false;
-        int splitFrames = 0;
+        bool collapseAtFrame5 = false, imdugudWithCollapse = false;
+        int splitFrames = 0, pieces = 0;
+        float risingAlpha = -1f;
         while (_tammuz.State is SplitState && splitFrames < 240)
         {
-            var split = _tammuz.Machine.Get<SplitState>();
-            peak = Mathf.Max(peak, split.Flash);
-            if (_tammuz.Swapped && !swappedAtPeak) swappedAtPeak = split.Flash >= 0.99f && _tammuz.Animator.Sprite.Frame is >= 4 and <= 6;
+            if (_swap.Collapsing && pieces == 0)
+            {
+                pieces = _swap.PieceCount;
+                collapseAtFrame5 = _tammuz.Animator.Sprite.Frame == 4;
+                imdugudWithCollapse = _imdugud.Visible && _imdugud.State is AppearState;
+            }
+            if (pieces > 0 && risingAlpha < 0f && _swap.Elapsed > 0.3f) risingAlpha = _imdugud.Modulate.A;
             await Frames(1);
             splitFrames++;
         }
-        Check(peak >= 0.99f && swappedAtPeak && _tammuz.Swapped && !_tammuz.Visible && _tammuz.State is GoneState,
-            $"裂开：全屏闪白，最亮的那几格（第 5～7 格）换成伊姆杜，塔姆图隐藏（{splitFrames} 帧）");
-        Check(_swap.Applied && _swap.Swapped == 0 && _swap.Missing == 4, "换背景：伊姆杜那套背景还没交（4 张都缺），保留原来的 4 层远景");
-        Check(_imdugud.Visible && _imdugud.State is AppearState or StandState && Cam.Framed && Mathf.IsEqualApprox(Cam.Zoom.X, 1152f / 1728f),
-            $"伊姆杜登场：镜头固定框住整个场地（缩放 {Cam.Zoom.X:F3}）");
-        Check(!_imdugud.Animator.Sprite.FlipH && Mathf.IsEqualApprox(_imdugud.Animator.Sprite.Scale.X, 0.45f) && _imdugud.Animator.CurrentAnimation == "idle",
-            $"伊姆杜：一格 1920×2080，按 0.45 显示（约 864×936，从地面到房间顶部），播 idle，不翻转");
+        Check(collapseAtFrame5 && pieces == 4 * 9 * 6 && imdugudWithCollapse,
+            $"裂开播到第 5 格：旧场景（4 层远景）碎成 {pieces} 块开始掉，伊姆杜同时上场");
+        Check(risingAlpha is > 0f and < 1f, $"伊姆杜和崩坏一起慢慢显出来（崩了 0.3 秒时不透明度 {risingAlpha:F2}）");
+        Check(_tammuz.Swapped && !_tammuz.Visible && _tammuz.State is GoneState, $"塔姆图播完第 7 格后淡出、隐藏（裂开共 {splitFrames} 帧）");
+        var oldLayers = World.CurrentRoom.GetNode<CanvasItem>("Background/Far");
+        var newBg = World.CurrentRoom.GetNode<Sprite2D>("Background/Imdugud");
+        Check(_swap.Applied && !oldLayers.Visible && newBg.Visible && newBg.Texture.ResourcePath.EndsWith("tex_bg_s4_11_imdugud.png"),
+            "换背景：旧的 4 层远景隐藏，换成伊姆杜阶段的背景图");
+        bool settled = await WaitUntil(() => !_swap.Collapsing && Cam.FrameProgress >= 1f, 120);
+        Check(settled && _swap.Rubble == null && Cam.Framed && Mathf.IsEqualApprox(Cam.Zoom.X, 1152f / 1728f)
+              && Cam.GetScreenCenterPosition().DistanceTo(World.CurrentRoom.GlobalPosition + new Vector2(864f, 1033f)) < 2f,
+            $"碎块掉完清掉；镜头平滑移到固定取景（缩放 {Cam.Zoom.X:F3}，中心 {Cam.GetScreenCenterPosition() - World.CurrentRoom.GlobalPosition}）");
+        float floorInPicture = newBg.Position.Y + 814f * newBg.Scale.Y;
+        Check(Mathf.Abs(floorInPicture - 1280f) < 1.5f && Mathf.IsEqualApprox(newBg.Scale.X * 1920f, 1728f),
+            $"新背景铺满取景（1728 宽），图里地面的上沿对着主角脚下（{floorInPicture:F1}）");
+        Check(!_imdugud.Animator.Sprite.FlipH && Mathf.IsEqualApprox(_imdugud.Animator.Sprite.Scale.X, 0.35f) && _imdugud.Animator.CurrentAnimation == "idle"
+              && _imdugud.Modulate.A > 0.99f,
+            "伊姆杜：一格 1920×2080，按 0.35 显示（约 672×728，站在地面上、头在画面里），播 idle，不翻转");
 
         // 对话框「我的儿子。」
         bool dialog = await WaitUntil(() => Narr.MainActive, 180);
@@ -197,8 +218,25 @@ public partial class FinalBossFlowTest : EnemyFlowBase
         Check(fight && Encounters.Count == 2 && Encounters[1] == "final|伊姆杜|200" && _bar.DisplayName == "伊姆杜" && _bar.MaxHp == 200 && _lock.IsClosed,
             "对话播完：血条换成伊姆杜 200，开打，入口门还关着");
 
-        // 受击部位
+        // 水闪避：开头 0.15 秒无敌，卡准手合拢的时机穿过去
         await WaitUntil(() => _imdugud.State is StandState, 30);
+        await PlacePlayer(500f);
+        Player.Forms.SetForm(0);
+        Player.Timers.DodgeCooldown = 0f;
+        _imdugud.AttackGapRemaining = 99f;
+        _imdugud.Machine.TransitionTo<EmbraceWindupState>();
+        await WaitUntil(() => _imdugud.Machine.Get<EmbraceWindupState>().Remaining < 0.06f, 90);
+        await KeyTap(RealKeys.Dodge);
+        bool dodged = await WaitUntil(() => _imdugud.State is EmbraceRecoverState or EmbraceHoldState, 60);
+        Check(dodged && _imdugud.State is EmbraceRecoverState { Whiff: true } && !Player.IsGrabbed && _imdugud.Machine.Get<EmbraceState>().LastOutcome == HitOutcome.Invulnerable,
+            "水闪避：开头 0.15 秒无敌，卡准时机从合拢的两只手中间穿过去（抱空）");
+        Check(Player.Machine.Get<DodgeState>().InvulnerableRemaining == 0f && !Player.HurtBox.IsInvulnerable, "闪避的无敌 0.15 秒就结束");
+        Player.Forms.SetForm(1);
+        Check(Player.Forms.Current.DodgeInvulnerable == 0f, "泥闪避没有无敌");
+        await WaitUntil(() => _imdugud.State is StandState, 120);
+
+        // 受击部位
+        _imdugud.AttackGapRemaining = 0f;
         Check(_imdugud.HandsOpen && !_imdugud.HeartOpen && Damage(_imdugud.HeartHurtBox, 5) == HitOutcome.Ignored && Damage(_imdugud.HandsHurtBox, 5) == HitOutcome.Damaged,
             "伊姆杜站着：只能打手，心脏打不到");
         await PlacePlayer(600f);

@@ -8,7 +8,7 @@ namespace SonOfMud.Enemy.Bosses.Final;
 
 /// <summary>
 /// 最终 Boss 第二阶段：伊姆杜（战斗策划表 6.2，动画命名清单「最终 Boss 第二阶段」）。铺满画面、固定不动的巨人，图永远不翻转。
-/// Hidden（等塔姆图裂开时叫 <see cref="Activate"/>）→ Appear（镜头固定框住整个场地，闪白退下后弹对话框「我的儿子。」，
+/// Hidden（等塔姆图裂开时叫 <see cref="Activate"/>）→ Appear（和场景崩坏一起升上来、显出来，镜头移到固定取景，然后弹对话框「我的儿子。」，
 /// 之后发 BossEncounterStarted，血条换成伊姆杜的）→ Stand ⇄ 拥抱 / 挥开手 / 召唤（Summon）；血量归零 → Defeat（召唤物消失、闪白）→ Gone。
 /// - 出招选择：召唤冷却好了、场上召唤物少于 SummonMax → 召唤；否则拥抱和挥开手轮流（没好的跳过）。
 /// - 受击部位：手（HurtBox）和心脏（HeartHurtBox）两个受击框按状态开关：站着、挥开手 → 手 ×1；抱空后摇、召唤前摇 → 心脏 ×HeartMultiplier；
@@ -23,8 +23,11 @@ public partial class ImdugudBoss : FinalBossBody
 {
     public static readonly StringName HeartSource = "imdugud_heart";
 
-    /// <summary>伊姆杜阶段镜头固定框住的范围（父节点坐标）。</summary>
-    [Export] public Rect2 CameraFrame { get; set; } = new(0f, 340f, 1728f, 972f);
+    /// <summary>
+    /// 伊姆杜阶段镜头固定框住的范围（父节点坐标）。和新背景图一样大（1920×1080 缩到 0.9），
+    /// 图里地面的上沿（第 814 行）正好对着主角脚下（y 1280），所以取景超出房间底边。
+    /// </summary>
+    [Export] public Rect2 CameraFrame { get; set; } = new(0f, 547f, 1728f, 972f);
     /// <summary>召唤物出现的位置（父节点坐标，脚的位置），按 SummonScenes 的顺序各用一个。</summary>
     [Export] public Godot.Collections.Array<Vector2> SummonPoints { get; set; } = new();
 
@@ -185,11 +188,11 @@ public partial class ImdugudBoss : FinalBossBody
 
     // ---------- 镜头 ----------
 
-    public void FrameCamera(bool on)
+    public void FrameCamera(bool on, float seconds = 0f)
     {
         Vector2 origin = GetParent() is Node2D parent ? parent.GlobalPosition : Vector2.Zero;
         Rect2 frame = on ? new Rect2(CameraFrame.Position + origin, CameraFrame.Size) : new Rect2();
-        Events.Instance?.EmitSignal(Events.SignalName.CameraFrameRequested, frame);
+        Events.Instance?.EmitSignal(Events.SignalName.CameraFrameRequested, frame, seconds);
     }
 
     // ---------- 召唤 ----------

@@ -12,7 +12,8 @@
 [ext_resource type="PackedScene" path="res://assets/scenes/enemy/tammuz.tscn" id="e_tammuz"]
 [ext_resource type="PackedScene" path="res://assets/scenes/enemy/imdugud.tscn" id="e_imdugud"]
 [ext_resource type="Script" uid="uid://b541qn8838bqs" path="res://assets/scripts/world/ArenaLock.cs" id="e_lock"]
-[ext_resource type="Script" path="res://assets/scripts/world/BackgroundSwap.cs" id="bg_swap"]
+[ext_resource type="Script" path="res://assets/scripts/world/BackgroundCollapse.cs" id="bg_collapse"]
+[ext_resource type="Texture2D" path="res://assets/art/world/bg/s4/tex_bg_s4_11_imdugud.png" id="bg_imdugud"]
 
 [sub_resource type="RectangleShape2D" id="Shape_Story_Summit"]
 size = Vector2(3456, 2592)
@@ -78,12 +79,21 @@ scale = Vector2(0.4564858, 0.5717326)
 texture = ExtResource("5_26k62")
 centered = false
 
-[node name="ImdugudSwap" type="Node" parent="Background"]
-script = ExtResource("bg_swap")
+[node name="Imdugud" type="Sprite2D" parent="Background"]
+visible = false
+z_index = -110
+z_as_relative = false
+position = Vector2(0, 547)
+scale = Vector2(0.9, 0.9)
+texture = ExtResource("bg_imdugud")
+centered = false
+
+[node name="ImdugudCollapse" type="Node" parent="Background"]
+script = ExtResource("bg_collapse")
 SwapId = "imdugud"
 ShowWhenFlag = &"boss_final"
-Targets = Array[NodePath]([NodePath("../Far/Far01/Image"), NodePath("../Far/Far02/Image"), NodePath("../Far/Far03/Image"), NodePath("../Far/Far04/Image")])
-TexturePaths = PackedStringArray("res://assets/art/world/bg/s4/tex_bg_s4_11_imdugud_far_01.png", "res://assets/art/world/bg/s4/tex_bg_s4_11_imdugud_far_02.png", "res://assets/art/world/bg/s4/tex_bg_s4_11_imdugud_far_03.png", "res://assets/art/world/bg/s4/tex_bg_s4_11_imdugud_far_04.png")
+OldLayers = NodePath("../Far")
+NewBackground = NodePath("../Imdugud")
 
 [node name="RoomInstance" parent="." unique_id=1246059462 instance=ExtResource("2_vd0rs")]
 
@@ -127,7 +137,7 @@ position = Vector2(1040, 1280)
 NextForm = NodePath("../Imdugud")
 
 [node name="Imdugud" parent="Objects" instance=ExtResource("e_imdugud")]
-z_index = -1
+z_index = -2
 position = Vector2(864, 1280)
 SummonPoints = Array[Vector2]([Vector2(304, 1280), Vector2(1424, 1280)])
 

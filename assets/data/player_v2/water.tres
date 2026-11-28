@@ -15,6 +15,7 @@ MoveSpeed = 360.0
 DodgeSpeed = 760.0
 DodgeDuration = 0.28
 DodgeCooldown = 0.65
+DodgeInvulnerable = 0.15
 PenaltyDuration = 0.0
 PenaltyInitialMultiplier = 0.2
 RecoveryCurve = ExtResource("3")

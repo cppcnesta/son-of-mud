@@ -11,9 +11,9 @@ namespace SonOfMud.Enemy.Bosses.Final;
 /// / 挥开手（SwipeWindup → Swipe → SwipeRecover）；任何状态下血量归零 → Split（身体裂开 2 秒，无敌）→ Gone。
 /// - 出招选择：主角在 SwipeRange 以内且挥开手好了 → 挥开手；在 EmbraceRange 以内且拥抱好了 → 拥抱；否则站着。
 /// - 不移动；图本身画朝左（不镜像），主角跑到身后时转身。
-/// - 裂开：split 第 5～7 格闪白最亮时（SplitSwapAt）换成伊姆杜（<see cref="NextForm"/>.Activate）、换背景
-///   （发 Events.StoryEventRaised(换背景, imdugud)，房间里的 BackgroundSwap 接）。这时不写 boss_final、不发 BossDefeated：
-///   两个阶段是同一场战斗，打败伊姆杜才算赢。
+/// - 裂开：split 第 5 格开始（SplitCollapseAt，闪光最亮的第 5～7 格）旧场景崩坏、伊姆杜跟着上场（<see cref="NextForm"/>.Activate）
+///   （发 Events.StoryEventRaised(换背景, imdugud)，房间里的 BackgroundCollapse 接）；塔姆图播完第 7 格后淡出。
+///   这时不写 boss_final、不发 BossDefeated：两个阶段是同一场战斗，打败伊姆杜才算赢。
 /// </summary>
 [GlobalClass]
 public partial class TammuzBoss : FinalBossBody
@@ -24,11 +24,8 @@ public partial class TammuzBoss : FinalBossBody
     [Export] public ImdugudBoss NextForm { get; set; }
 
     public TammuzData Tammuz => Data as TammuzData;
-    /// <summary>已经换成伊姆杜。</summary>
+    /// <summary>已经换成伊姆杜（场景开始崩坏）。</summary>
     public bool Swapped { get; private set; }
-    /// <summary>全屏闪白（裂开时用；不在裂开时为 null）。</summary>
-    public ColorRect SplitFlash { get; private set; }
-    private CanvasLayer _flashLayer;
 
     public override void _Ready()
     {
@@ -73,42 +70,13 @@ public partial class TammuzBoss : FinalBossBody
         Machine.TransitionTo<SplitState>();
     }
 
-    /// <summary>闪白最亮时：塔姆图隐藏，伊姆杜登场，换背景。只做一次。</summary>
+    /// <summary>split 第 5 格：旧场景崩坏，伊姆杜跟着上场。只做一次。</summary>
     public void SwapToNextForm()
     {
         if (Swapped) return;
         Swapped = true;
         Finished = true; // 塔姆图这一段结束了；之后写 boss_final 的是伊姆杜，不再理会
-        SetPresent(false);
         Events.Instance?.EmitSignal(Events.SignalName.StoryEventRaised, Tammuz.BackgroundEvent, Tammuz.BackgroundId);
         NextForm?.Activate();
-    }
-
-    /// <summary>全屏闪白的亮度（0~1）。第一次用到时在房间里建一层（在 HUD 下面）。</summary>
-    public void SetSplitFlash(float alpha)
-    {
-        if (SplitFlash == null || !IsInstanceValid(SplitFlash))
-        {
-            if (alpha <= 0f || GetParent() is not Node parent) return;
-            _flashLayer = new CanvasLayer { Name = "SplitFlash", Layer = 5 };
-            SplitFlash = new ColorRect { Name = "White", Color = new Color(1f, 1f, 1f, 0f), MouseFilter = Control.MouseFilterEnum.Ignore };
-            SplitFlash.SetAnchorsPreset(Control.LayoutPreset.FullRect);
-            _flashLayer.AddChild(SplitFlash);
-            parent.AddChild(_flashLayer);
-        }
-        SplitFlash.Color = new Color(1f, 1f, 1f, Mathf.Clamp(alpha, 0f, 1f));
-    }
-
-    public void ClearSplitFlash()
-    {
-        if (_flashLayer != null && IsInstanceValid(_flashLayer)) _flashLayer.QueueFree();
-        _flashLayer = null;
-        SplitFlash = null;
-    }
-
-    public override void _ExitTree()
-    {
-        ClearSplitFlash();
-        base._ExitTree();
     }
 }

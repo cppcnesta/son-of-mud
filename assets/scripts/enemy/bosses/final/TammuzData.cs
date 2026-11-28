@@ -24,15 +24,13 @@ public partial class TammuzData : FinalBossData
     [ExportGroup("换阶段（split）")]
     /// <summary>身体裂开的总时长（无敌，不出招）。</summary>
     [Export] public float SplitSeconds { get; set; } = 2f;
-    /// <summary>全屏闪白开始变亮的时刻（split 第 5 格开始）。</summary>
-    [Export] public float SplitFlashIn { get; set; } = 0.89f;
-    /// <summary>换成伊姆杜、换背景的时刻（闪白最亮的第 6 格中间）。</summary>
-    [Export] public float SplitSwapAt { get; set; } = 1.22f;
-    /// <summary>闪白开始变暗的时刻（第 7 格结束）。</summary>
-    [Export] public float SplitFlashOut { get; set; } = 1.56f;
-    /// <summary>闪白从最亮退到没有用多久。</summary>
-    [Export] public float SplitFlashFade { get; set; } = 0.5f;
-    /// <summary>换背景：发 Events.StoryEventRaised(BackgroundEvent, BackgroundId)，房间里的 BackgroundSwap 接。</summary>
+    /// <summary>场景开始崩坏、伊姆杜开始上场的时刻（split 第 5 格开始，闪光最亮的第 5～7 格）。</summary>
+    [Export] public float SplitCollapseAt { get; set; } = 0.89f;
+    /// <summary>塔姆图开始变淡的时刻。</summary>
+    [Export] public float SplitFadeFrom { get; set; } = 1.33f;
+    /// <summary>塔姆图完全隐藏的时刻（第 7 格结束；后面两格画的是小号的伊姆杜，不播）。</summary>
+    [Export] public float SplitHideAt { get; set; } = 1.56f;
+    /// <summary>换背景：发 Events.StoryEventRaised(BackgroundEvent, BackgroundId)，房间里的 BackgroundCollapse 接（旧场景崩坏）。</summary>
     [Export] public string BackgroundEvent { get; set; } = "换背景";
     [Export] public string BackgroundId { get; set; } = "imdugud";
 }

@@ -117,6 +117,7 @@ public partial class PlayerCharacter : CharacterBody2D, IGrabbable
         float dt = (float)delta;
         Timers.Tick(dt);
         TickGrabInvulnerable(dt);
+        TickHitInvulnerable(dt);
         Buffer.Tick(dt);
         Coyote.Tick(dt);
 
@@ -310,8 +311,9 @@ public partial class PlayerCharacter : CharacterBody2D, IGrabbable
             return;
         }
         SoundBank.Play(SoundBank.PlayerHit);
-        // 被 Boss 抱住时照样掉血，但不会被打出抓取状态（放开由抓人的一方决定）
+        // 被 Boss 抱住时照样掉血，但不会被打出抓取状态（放开由抓人的一方决定），也不开挨打无敌
         if (State is GrabbedState) return;
+        StartHitInvulnerable();
         if (State is StunnedState stunned)
         {
             // 眩晕中还能继续挨打（策划要的连环惩罚）：不打断眩晕，带眩晕的攻击取更长的剩余时间。
@@ -337,6 +339,7 @@ public partial class PlayerCharacter : CharacterBody2D, IGrabbable
         if (grabber == null || Stats.IsDepleted || State is DeadState or LockedState or DebugFlyState) return false;
         Machine.TransitionTo<GrabbedState>();
         if (State is not GrabbedState grabbed) return false;
+        ClearHitInvulnerable(); // 抱住那一下开的挨打无敌取消：抱着每秒扣血（策划表：和 1 秒无敌错开）
         grabbed.Hold(grabber, holdPoint);
         return true;
     }
@@ -352,6 +355,36 @@ public partial class PlayerCharacter : CharacterBody2D, IGrabbable
         // 弹开：借受伤硬直的击退（不扣血）
         var push = new Hit { SourcePosition = from, KnockbackForce = knockback, Source = grabber };
         Machine.TransitionTo<HurtState>(StateMsg.With(push));
+    }
+
+    // ---------- 挨打无敌（战斗策划表 G3） ----------
+
+    /// <summary>挨打无敌的来源（HurtBox 按来源开关）。</summary>
+    public static readonly StringName HitInvulnerableSource = "hit";
+
+    /// <summary>挨打无敌还剩多少秒（游戏时间）。</summary>
+    public float HitInvulnerableRemaining { get; private set; }
+    /// <summary>正在受伤后的无敌里（挨打或被放开后）：主角一闪一闪。</summary>
+    public bool Blinking => HitInvulnerableRemaining > 0f || GrabInvulnerableRemaining > 0f;
+
+    private void StartHitInvulnerable()
+    {
+        if (Rules.HitInvulnerableSeconds <= 0f) return;
+        HitInvulnerableRemaining = Rules.HitInvulnerableSeconds;
+        HurtBox.SetInvulnerable(HitInvulnerableSource, true);
+    }
+
+    private void ClearHitInvulnerable()
+    {
+        HitInvulnerableRemaining = 0f;
+        HurtBox.SetInvulnerable(HitInvulnerableSource, false);
+    }
+
+    private void TickHitInvulnerable(float delta)
+    {
+        if (HitInvulnerableRemaining <= 0f) return;
+        HitInvulnerableRemaining = Mathf.Max(0f, HitInvulnerableRemaining - delta);
+        if (HitInvulnerableRemaining <= 0.000001f) ClearHitInvulnerable();
     }
 
     private void TickGrabInvulnerable(float delta)
@@ -508,6 +541,7 @@ public partial class PlayerCharacter : CharacterBody2D, IGrabbable
     {
         GrabInvulnerableRemaining = 0f;
         HurtBox.SetInvulnerable(GrabReleaseSource, false);
+        ClearHitInvulnerable();
     }
 
     private void OnInputLockChanged(bool locked)
@@ -538,6 +572,7 @@ public partial class PlayerCharacter : CharacterBody2D, IGrabbable
         GlobalPosition = position;
         Velocity = Vector2.Zero;
         Stats.Refill();
+        ClearGrabInvulnerable();
         Machine.TransitionTo<IdleState>();
     }
 }

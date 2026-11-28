@@ -94,8 +94,8 @@ public partial class Events : Node
     // 战斗反馈
     [Signal] public delegate void HitStopRequestedEventHandler(float seconds);
     [Signal] public delegate void CameraShakeRequestedEventHandler(float strength, float duration);
-    /// <summary>镜头固定框住 frame（全局坐标，缩放到刚好装下）；frame 大小为 0 表示恢复跟随玩家。换房时自动恢复。</summary>
-    [Signal] public delegate void CameraFrameRequestedEventHandler(Rect2 frame);
+    /// <summary>镜头用 seconds 秒移过去、固定框住 frame（全局坐标，缩放到刚好装下）；frame 大小为 0 表示恢复跟随玩家。换房时自动恢复。</summary>
+    [Signal] public delegate void CameraFrameRequestedEventHandler(Rect2 frame, float seconds);
     /// <summary>在 position 喷一团粒子，朝 direction 飞（打击感服务负责）。</summary>
     [Signal] public delegate void HitSparkRequestedEventHandler(Vector2 position, Vector2 direction, int amount, Color color, float speed);
     /// <summary>从 streams（AudioStream）里随机挑一个播，音高随机浮动（打击感服务负责）。</summary>
