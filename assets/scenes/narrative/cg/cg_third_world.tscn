@@ -1,0 +1,735 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://assets/scripts/narrative/views/AnimatedCg.cs" id="s_cg"]
+[ext_resource type="Script" path="res://assets/scripts/narrative/data/CgSubtitle.cs" id="s_sub"]
+[ext_resource type="FontFile" path="res://assets/fonts/SiyinSong-Regular.otf" id="font"]
+[ext_resource type="Shader" path="res://assets/shaders/cg_grain.gdshader" id="sh_grain"]
+[ext_resource type="Texture2D" path="res://assets/art/cg/third_world/tex_cg_third_world_base.png" id="t_base"]
+[ext_resource type="Texture2D" path="res://assets/art/cg/third_world/tex_cg_third_world_blood.png" id="t_blood"]
+[ext_resource type="Texture2D" path="res://assets/art/cg/third_world/tex_cg_third_world_ripple.png" id="t_ripple"]
+[ext_resource type="Texture2D" path="res://assets/art/cg/third_world/tex_cg_third_world_ripple.png" id="t_ripple"]
+
+[sub_resource type="ShaderMaterial" id="Mat_Grain"]
+shader = ExtResource("sh_grain")
+shader_parameter/amount = 0.09
+
+[sub_resource type="CanvasItemMaterial" id="Mat_Add"]
+blend_mode = 1
+
+[sub_resource type="Gradient" id="Vignette_Grad"]
+offsets = PackedFloat32Array(0, 0.55, 1)
+colors = PackedColorArray(0.03, 0, 0, 0, 0.03, 0, 0, 0, 0.03, 0, 0, 0.5)
+
+[sub_resource type="GradientTexture2D" id="Vignette_Tex"]
+gradient = SubResource("Vignette_Grad")
+width = 256
+height = 256
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1.2, 0.5)
+
+[sub_resource type="FontVariation" id="Italic"]
+base_font = ExtResource("font")
+variation_transform = Transform2D(1, 0, 0.22, 1, 0, 0)
+
+[sub_resource type="Gradient" id="Haze_Tex_Grad"]
+offsets = PackedFloat32Array(0, 0.7, 1)
+colors = PackedColorArray(0.67, 0.9, 0.75, 1, 0.67, 0.9, 0.75, 0.3, 0.67, 0.9, 0.75, 0)
+
+[sub_resource type="GradientTexture2D" id="Haze_Tex"]
+gradient = SubResource("Haze_Tex_Grad")
+width = 128
+height = 128
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
+[sub_resource type="Gradient" id="Sky_Grad"]
+offsets = PackedFloat32Array(0, 0.45, 1)
+colors = PackedColorArray(1, 0.59, 0.67, 0.5, 0.47, 0.94, 0.67, 0.3, 0.47, 0.94, 0.67, 0)
+
+[sub_resource type="GradientTexture2D" id="Sky_Tex"]
+gradient = SubResource("Sky_Grad")
+width = 8
+height = 128
+fill_from = Vector2(0, 0)
+fill_to = Vector2(0, 1)
+
+[sub_resource type="Gradient" id="Heart_Tex_Grad"]
+offsets = PackedFloat32Array(0, 0.29, 0.65, 1)
+colors = PackedColorArray(1, 0.35, 0.27, 0.9, 1, 0.16, 0.16, 0.45, 1, 0.16, 0.16, 0.12, 1, 0.16, 0.16, 0)
+
+[sub_resource type="GradientTexture2D" id="Heart_Tex"]
+gradient = SubResource("Heart_Tex_Grad")
+width = 128
+height = 128
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
+[sub_resource type="Gradient" id="Dot_Tex_Grad"]
+offsets = PackedFloat32Array(0, 1)
+colors = PackedColorArray(1, 0.96, 0.92, 1, 1, 0.4, 0.3, 0)
+
+[sub_resource type="GradientTexture2D" id="Dot_Tex"]
+gradient = SubResource("Dot_Tex_Grad")
+width = 32
+height = 32
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
+[sub_resource type="Gradient" id="Rise_Ramp"]
+offsets = PackedFloat32Array(0, 1)
+colors = PackedColorArray(1, 1, 1, 0.9, 1, 1, 1, 0)
+
+[sub_resource type="Resource" id="Sub_0"]
+script = ExtResource("s_sub")
+Speaker = "穆尔图库尔"
+Text = "我用他的骨头堆成山。"
+Start = 1.4
+End = 5.6
+
+[sub_resource type="Resource" id="Sub_1"]
+script = ExtResource("s_sub")
+Speaker = "穆尔图库尔"
+Text = "我用他的血管引出了两条河。"
+Start = 6
+End = 10.6
+
+[sub_resource type="Resource" id="Sub_2"]
+script = ExtResource("s_sub")
+Speaker = "穆尔图库尔"
+Text = "我把他的肝铺成平原。"
+Start = 11
+End = 14.8
+
+[sub_resource type="Resource" id="Sub_3"]
+script = ExtResource("s_sub")
+Speaker = "穆尔图库尔"
+Text = "我把他的心脏放在最高的地方。"
+Start = 15.2
+End = 19.8
+
+[sub_resource type="Resource" id="Sub_4"]
+script = ExtResource("s_sub")
+Speaker = "穆尔图库尔"
+Text = "我创造了第三个世界。"
+Start = 20.6
+End = 24.6
+
+[sub_resource type="Animation" id="Anim_Timeline"]
+resource_name = "play"
+length = 26.2
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Shake/Camera:scale")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 3.398, 3.4, 5.798, 5.8, 8.398, 8.4, 10.798, 10.8, 15, 19.4, 20.198, 20.2, 20.9, 23.9),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, -2.2, 1, 1, 1, -2.5, 1),
+"update": 0,
+"values": [Vector2(2.2, 2.2), Vector2(2.2, 2.2), Vector2(2.2, 2.2), Vector2(2.2, 2.2), Vector2(2.4, 2.4), Vector2(2.4, 2.4), Vector2(2.4, 2.4), Vector2(2.4, 2.4), Vector2(1.45, 1.45), Vector2(1.45, 1.45), Vector2(1.45, 1.45), Vector2(1.45, 1.45), Vector2(1, 1), Vector2(1, 1), Vector2(1, 1)]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Shake/Camera:position")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 3.398, 3.4, 5.798, 5.8, 8.398, 8.4, 10.798, 10.8, 15, 19.4, 20.198, 20.2, 20.9, 23.9),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, -2.2, 1, 1, 1, -2.5, 1),
+"update": 0,
+"values": [Vector2(691.2, 242.352), Vector2(691.2, 242.352), Vector2(-691.2, 199.584), Vector2(-691.2, 199.584), Vector2(0, 357.696), Vector2(0, 357.696), Vector2(0, -536.544), Vector2(0, -536.544), Vector2(0, -228.744), Vector2(0, -228.744), Vector2(0, 228.744), Vector2(0, 228.744), Vector2(0, 64.8), Vector2(0, 64.8), Vector2(0, 0)]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("BarTop:position")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0, 20.9, 23.9),
+"transitions": PackedFloat32Array(1, -2.5, 1),
+"update": 0,
+"values": [Vector2(0, 0), Vector2(0, 0), Vector2(0, -83)]
+}
+tracks/3/type = "value"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("BarBottom:position")
+tracks/3/interp = 1
+tracks/3/loop_wrap = true
+tracks/3/keys = {
+"times": PackedFloat32Array(0, 20.9, 23.9),
+"transitions": PackedFloat32Array(1, -2.5, 1),
+"update": 0,
+"values": [Vector2(0, 565), Vector2(0, 565), Vector2(0, 648)]
+}
+tracks/4/type = "value"
+tracks/4/imported = false
+tracks/4/enabled = true
+tracks/4/path = NodePath("Shake/Camera/Scene/BloodMask:size")
+tracks/4/interp = 1
+tracks/4/loop_wrap = true
+tracks/4/keys = {
+"times": PackedFloat32Array(0, 5.8, 8.4),
+"transitions": PackedFloat32Array(1, -2, 1),
+"update": 0,
+"values": [Vector2(497.7207, 0), Vector2(497.7207, 0), Vector2(497.7207, 648)]
+}
+tracks/5/type = "value"
+tracks/5/imported = false
+tracks/5/enabled = true
+tracks/5/path = NodePath("Shake/Camera/Scene/Ripples:modulate")
+tracks/5/interp = 1
+tracks/5/loop_wrap = true
+tracks/5/keys = {
+"times": PackedFloat32Array(0, 8.398, 8.4),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [Color(1, 1, 1, 0), Color(1, 1, 1, 0), Color(1, 1, 1, 1)]
+}
+tracks/6/type = "value"
+tracks/6/imported = false
+tracks/6/enabled = true
+tracks/6/path = NodePath("Shake/Camera/Scene/HeartWrap:modulate")
+tracks/6/interp = 1
+tracks/6/loop_wrap = true
+tracks/6/keys = {
+"times": PackedFloat32Array(0, 19.198, 19.2),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [Color(1, 1, 1, 0), Color(1, 1, 1, 0), Color(1, 1, 1, 1)]
+}
+tracks/7/type = "value"
+tracks/7/imported = false
+tracks/7/enabled = true
+tracks/7/path = NodePath("Shake/Camera/Scene/Rise:emitting")
+tracks/7/interp = 1
+tracks/7/loop_wrap = true
+tracks/7/keys = {
+"times": PackedFloat32Array(0, 19.2),
+"transitions": PackedFloat32Array(1, 1),
+"update": 1,
+"values": [false, true]
+}
+tracks/8/type = "value"
+tracks/8/imported = false
+tracks/8/enabled = true
+tracks/8/path = NodePath("HeartLoop:speed_scale")
+tracks/8/interp = 1
+tracks/8/loop_wrap = true
+tracks/8/keys = {
+"times": PackedFloat32Array(0, 20.9),
+"transitions": PackedFloat32Array(1, 1),
+"update": 1,
+"values": [0.7692, 0.5882]
+}
+tracks/9/type = "value"
+tracks/9/imported = false
+tracks/9/enabled = true
+tracks/9/path = NodePath("Curtain:color")
+tracks/9/interp = 1
+tracks/9/loop_wrap = true
+tracks/9/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [Color(0.4314, 0.0431, 0.0431, 1)]
+}
+tracks/10/type = "value"
+tracks/10/imported = false
+tracks/10/enabled = true
+tracks/10/path = NodePath("Curtain:modulate")
+tracks/10/interp = 1
+tracks/10/loop_wrap = true
+tracks/10/keys = {
+"times": PackedFloat32Array(0, 1.8),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [Color(1, 1, 1, 1), Color(1, 1, 1, 0)]
+}
+tracks/11/type = "value"
+tracks/11/imported = false
+tracks/11/enabled = true
+tracks/11/path = NodePath("Wash:color")
+tracks/11/interp = 1
+tracks/11/loop_wrap = true
+tracks/11/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [Color(0.9843, 0.9137, 0.902, 1)]
+}
+tracks/12/type = "value"
+tracks/12/imported = false
+tracks/12/enabled = true
+tracks/12/path = NodePath("Wash:modulate")
+tracks/12/interp = 1
+tracks/12/loop_wrap = true
+tracks/12/keys = {
+"times": PackedFloat32Array(0, 24.6, 26.1),
+"transitions": PackedFloat32Array(1, 2, 1),
+"update": 0,
+"values": [Color(1, 1, 1, 0), Color(1, 1, 1, 0), Color(1, 1, 1, 1)]
+}
+
+[sub_resource type="AnimationLibrary" id="Anim_Timeline_Lib"]
+_data = {
+&"play": SubResource("Anim_Timeline")
+}
+
+[sub_resource type="Animation" id="Anim_Heart"]
+resource_name = "loop"
+length = 1
+loop_mode = 1
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Shake/Camera/Scene/HeartWrap/Heart:scale")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.1, 0.22, 0.32, 0.6, 1),
+"transitions": PackedFloat32Array(0.5, 0.5, 0.5, 0.5, 0.5, 0.5),
+"update": 0,
+"values": [Vector2(0.8, 0.8), Vector2(1.05, 1.05), Vector2(0.9, 0.9), Vector2(1, 1), Vector2(0.82, 0.82), Vector2(0.82, 0.82)]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Shake/Camera/Scene/HeartWrap/Heart:modulate")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.1, 0.22, 0.32, 0.6, 1),
+"transitions": PackedFloat32Array(0.5, 0.5, 0.5, 0.5, 0.5, 0.5),
+"update": 0,
+"values": [Color(1, 1, 1, 0.25), Color(1, 1, 1, 0.95), Color(1, 1, 1, 0.4), Color(1, 1, 1, 0.8), Color(1, 1, 1, 0.2), Color(1, 1, 1, 0.2)]
+}
+
+[sub_resource type="AnimationLibrary" id="Anim_Heart_Lib"]
+_data = {
+&"loop": SubResource("Anim_Heart")
+}
+
+[sub_resource type="Animation" id="Anim_Sky"]
+resource_name = "loop"
+length = 7
+loop_mode = 1
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Shake/Camera/Scene/Sky:modulate")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 3.5, 7),
+"transitions": PackedFloat32Array(-2, -2, 1),
+"update": 0,
+"values": [Color(1, 1, 1, 0.12), Color(1, 1, 1, 0.4), Color(1, 1, 1, 0.12)]
+}
+
+[sub_resource type="AnimationLibrary" id="Anim_Sky_Lib"]
+_data = {
+&"loop": SubResource("Anim_Sky")
+}
+
+[sub_resource type="Animation" id="Anim_Haze"]
+resource_name = "loop"
+length = 22
+loop_mode = 2
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Shake/Camera/Scene/Haze:position")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 22),
+"transitions": PackedFloat32Array(-2, 1),
+"update": 0,
+"values": [Vector2(-156.7, 90.7), Vector2(-73.7, 90.7)]
+}
+
+[sub_resource type="AnimationLibrary" id="Anim_Haze_Lib"]
+_data = {
+&"loop": SubResource("Anim_Haze")
+}
+
+[sub_resource type="Animation" id="Anim_Ripple"]
+resource_name = "loop"
+length = 2.6
+loop_mode = 1
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Shake/Camera/Scene/Ripples/Ring1:scale")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 2.6),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [Vector2(0.1379, 0.1379), Vector2(1, 1)]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Shake/Camera/Scene/Ripples/Ring1:modulate")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 2.6),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [Color(1, 1, 1, 0.6), Color(1, 1, 1, 0)]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("Shake/Camera/Scene/Ripples/Ring2:scale")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0, 1.299, 1.3, 2.6),
+"transitions": PackedFloat32Array(1, 1, 1, 1),
+"update": 0,
+"values": [Vector2(0.569, 0.569), Vector2(0.9991, 0.9991), Vector2(0.1379, 0.1379), Vector2(0.569, 0.569)]
+}
+tracks/3/type = "value"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("Shake/Camera/Scene/Ripples/Ring2:modulate")
+tracks/3/interp = 1
+tracks/3/loop_wrap = true
+tracks/3/keys = {
+"times": PackedFloat32Array(0, 1.299, 1.3, 2.6),
+"transitions": PackedFloat32Array(1, 1, 1, 1),
+"update": 0,
+"values": [Color(1, 1, 1, 0.3), Color(1, 1, 1, 0.0006), Color(1, 1, 1, 0.6), Color(1, 1, 1, 0.3)]
+}
+
+[sub_resource type="AnimationLibrary" id="Anim_Ripple_Lib"]
+_data = {
+&"loop": SubResource("Anim_Ripple")
+}
+
+[node name="CgThirdWorld" type="Control" node_paths=PackedStringArray("Timeline", "Who", "Line")]
+process_mode = 3
+clip_contents = true
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("s_cg")
+Timeline = NodePath("Timeline")
+TimelineAnimation = "play"
+Subtitles = Array[ExtResource("s_sub")]([SubResource("Sub_0"), SubResource("Sub_1"), SubResource("Sub_2"), SubResource("Sub_3"), SubResource("Sub_4")])
+Who = NodePath("Subtitle/Who")
+Line = NodePath("Subtitle/Line")
+NarrationFont = SubResource("Italic")
+
+[node name="Shake" type="Control" parent="."]
+layout_mode = 0
+offset_left = 0
+offset_top = 0
+offset_right = 1152
+offset_bottom = 648
+mouse_filter = 2
+
+[node name="Camera" type="Control" parent="Shake"]
+layout_mode = 0
+offset_left = 0
+offset_top = 0
+offset_right = 1152
+offset_bottom = 648
+mouse_filter = 2
+pivot_offset = Vector2(576, 324)
+
+[node name="Scene" type="Control" parent="Shake/Camera"]
+layout_mode = 0
+offset_left = 0
+offset_top = 0
+offset_right = 1152
+offset_bottom = 648
+mouse_filter = 2
+
+[node name="Base" type="TextureRect" parent="Shake/Camera/Scene"]
+layout_mode = 0
+offset_left = 0
+offset_top = 0
+offset_right = 1152
+offset_bottom = 648
+mouse_filter = 2
+texture = ExtResource("t_base")
+expand_mode = 1
+
+[node name="Haze" type="Control" parent="Shake/Camera/Scene"]
+layout_mode = 0
+offset_left = -115.2
+offset_top = 90.7
+offset_right = 1267.2
+offset_bottom = 311
+mouse_filter = 2
+
+[node name="HazeA" type="TextureRect" parent="Shake/Camera/Scene/Haze"]
+layout_mode = 0
+offset_left = -138.2
+offset_top = 22.1
+offset_right = 691.2
+offset_bottom = 198.3
+mouse_filter = 2
+texture = SubResource("Haze_Tex")
+expand_mode = 1
+material = SubResource("Mat_Add")
+modulate = Color(1, 1, 1, 0.11)
+
+[node name="HazeB" type="TextureRect" parent="Shake/Camera/Scene/Haze"]
+layout_mode = 0
+offset_left = 608.3
+offset_top = 52.9
+offset_right = 1327.1
+offset_bottom = 211.5
+mouse_filter = 2
+texture = SubResource("Haze_Tex")
+expand_mode = 1
+material = SubResource("Mat_Add")
+modulate = Color(1, 1, 1, 0.09)
+
+[node name="BloodMask" type="Control" parent="Shake/Camera/Scene"]
+layout_mode = 0
+offset_left = 294.0096
+offset_top = 0
+offset_right = 791.7303
+offset_bottom = 0
+mouse_filter = 2
+clip_contents = true
+
+[node name="Blood" type="TextureRect" parent="Shake/Camera/Scene/BloodMask"]
+layout_mode = 0
+offset_left = 0
+offset_top = 0
+offset_right = 497.7207
+offset_bottom = 648
+mouse_filter = 2
+texture = ExtResource("t_blood")
+expand_mode = 1
+
+[node name="Sky" type="TextureRect" parent="Shake/Camera/Scene"]
+layout_mode = 0
+offset_left = 0
+offset_top = 0
+offset_right = 1152
+offset_bottom = 155.52
+mouse_filter = 2
+texture = SubResource("Sky_Tex")
+expand_mode = 1
+material = SubResource("Mat_Add")
+modulate = Color(1, 1, 1, 0.12)
+
+[node name="Ripples" type="Control" parent="Shake/Camera/Scene"]
+layout_mode = 0
+offset_left = 0
+offset_top = 0
+offset_right = 1152
+offset_bottom = 648
+mouse_filter = 2
+modulate = Color(1, 1, 1, 0)
+
+[node name="Ring1" type="TextureRect" parent="Shake/Camera/Scene/Ripples"]
+layout_mode = 0
+offset_left = 497.664
+offset_top = 564.4915
+offset_right = 631.296
+offset_bottom = 601.9085
+mouse_filter = 2
+texture = ExtResource("t_ripple")
+expand_mode = 1
+pivot_offset = Vector2(66.816, 18.7085)
+scale = Vector2(0.14, 0.14)
+
+[node name="Ring2" type="TextureRect" parent="Shake/Camera/Scene/Ripples"]
+layout_mode = 0
+offset_left = 497.664
+offset_top = 564.4915
+offset_right = 631.296
+offset_bottom = 601.9085
+mouse_filter = 2
+texture = ExtResource("t_ripple")
+expand_mode = 1
+pivot_offset = Vector2(66.816, 18.7085)
+scale = Vector2(0.14, 0.14)
+
+[node name="HeartWrap" type="Control" parent="Shake/Camera/Scene"]
+layout_mode = 0
+offset_left = 0
+offset_top = 0
+offset_right = 1152
+offset_bottom = 648
+mouse_filter = 2
+modulate = Color(1, 1, 1, 0)
+
+[node name="Heart" type="TextureRect" parent="Shake/Camera/Scene/HeartWrap"]
+layout_mode = 0
+offset_left = 403.2
+offset_top = -75.6
+offset_right = 748.8
+offset_bottom = 270
+mouse_filter = 2
+texture = SubResource("Heart_Tex")
+expand_mode = 1
+pivot_offset = Vector2(172.8, 172.8)
+material = SubResource("Mat_Add")
+scale = Vector2(0.82, 0.82)
+
+[node name="Rise" type="CPUParticles2D" parent="Shake/Camera/Scene"]
+position = Vector2(576, 84.24)
+material = SubResource("Mat_Add")
+emitting = false
+amount = 3
+lifetime = 1.6
+texture = SubResource("Dot_Tex")
+direction = Vector2(0, -1)
+spread = 0.0
+gravity = Vector2(0, 0)
+initial_velocity_min = 61.0
+initial_velocity_max = 61.0
+scale_amount_min = 0.5
+scale_amount_max = 0.5
+color_ramp = SubResource("Rise_Ramp")
+
+[node name="Vignette" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = SubResource("Vignette_Tex")
+expand_mode = 1
+
+[node name="Wash" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+modulate = Color(1, 1, 1, 0)
+color = Color(1, 1, 1, 1)
+
+[node name="Curtain" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0, 0, 0, 1)
+
+[node name="BarTop" type="ColorRect" parent="."]
+layout_mode = 0
+offset_right = 1152
+offset_bottom = 83
+mouse_filter = 2
+color = Color(0, 0, 0, 1)
+
+[node name="BarBottom" type="ColorRect" parent="."]
+layout_mode = 0
+offset_top = 565
+offset_right = 1152
+offset_bottom = 648
+mouse_filter = 2
+color = Color(0, 0, 0, 1)
+
+[node name="Grain" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+material = SubResource("Mat_Grain")
+color = Color(1, 1, 1, 1)
+
+[node name="Subtitle" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 69.0
+offset_top = -80.0
+offset_right = -69.0
+offset_bottom = -2.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+
+[node name="Who" type="Label" parent="Subtitle"]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_bottom = 20
+grow_horizontal = 2
+theme_override_colors/font_color = Color(0.91, 0.76, 0.48, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.85)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 15
+horizontal_alignment = 1
+
+[node name="Line" type="Label" parent="Subtitle"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = 22
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_color = Color(0.95, 0.93, 0.91, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.9)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 20
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="Timeline" type="AnimationPlayer" parent="."]
+libraries = {
+&"": SubResource("Anim_Timeline_Lib")
+}
+
+[node name="HeartLoop" type="AnimationPlayer" parent="."]
+libraries = {
+&"": SubResource("Anim_Heart_Lib")
+}
+autoplay = "loop"
+
+[node name="SkyLoop" type="AnimationPlayer" parent="."]
+libraries = {
+&"": SubResource("Anim_Sky_Lib")
+}
+autoplay = "loop"
+
+[node name="HazeLoop" type="AnimationPlayer" parent="."]
+libraries = {
+&"": SubResource("Anim_Haze_Lib")
+}
+autoplay = "loop"
+
+[node name="RippleLoop" type="AnimationPlayer" parent="."]
+libraries = {
+&"": SubResource("Anim_Ripple_Lib")
+}
+autoplay = "loop"

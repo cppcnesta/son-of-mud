@@ -1,0 +1,1149 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://assets/scripts/narrative/views/AnimatedCg.cs" id="s_cg"]
+[ext_resource type="Script" path="res://assets/scripts/narrative/data/CgSubtitle.cs" id="s_sub"]
+[ext_resource type="FontFile" path="res://assets/fonts/SiyinSong-Regular.otf" id="font"]
+[ext_resource type="Shader" path="res://assets/shaders/cg_grain.gdshader" id="sh_grain"]
+[ext_resource type="Shader" path="res://assets/shaders/cg_blur.gdshader" id="sh_blur"]
+[ext_resource type="Texture2D" path="res://assets/art/cg/slumber/tex_cg_slumber_sun.png" id="t_sun"]
+[ext_resource type="Texture2D" path="res://assets/art/cg/slumber/tex_cg_slumber_hands.png" id="t_hands"]
+[ext_resource type="Texture2D" path="res://assets/art/cg/slumber/tex_cg_slumber_wall.png" id="t_wall"]
+[ext_resource type="Texture2D" path="res://assets/art/cg/slumber/tex_cg_slumber_figure.png" id="t_figure"]
+[ext_resource type="Texture2D" path="res://assets/art/cg/slumber/tex_cg_slumber_glow.png" id="t_glow"]
+[ext_resource type="Texture2D" path="res://assets/art/cg/slumber/tex_cg_slumber_crack.png" id="t_crack"]
+[ext_resource type="Texture2D" path="res://assets/art/cg/slumber/tex_cg_slumber_ghost.png" id="t_ghost"]
+[ext_resource type="Texture2D" path="res://assets/art/cg/slumber/tex_cg_slumber_shadow.png" id="t_shadow"]
+[ext_resource type="Texture2D" path="res://assets/art/cg/slumber/tex_cg_slumber_sun.png" id="t_sun"]
+[ext_resource type="Texture2D" path="res://assets/art/cg/slumber/tex_cg_slumber_hands.png" id="t_hands"]
+[ext_resource type="Texture2D" path="res://assets/art/cg/slumber/tex_cg_slumber_wall.png" id="t_wall"]
+[ext_resource type="Texture2D" path="res://assets/art/cg/slumber/tex_cg_slumber_figure.png" id="t_figure"]
+[ext_resource type="Texture2D" path="res://assets/art/cg/slumber/tex_cg_slumber_glow.png" id="t_glow"]
+[ext_resource type="Texture2D" path="res://assets/art/cg/slumber/tex_cg_slumber_crack.png" id="t_crack"]
+[ext_resource type="Texture2D" path="res://assets/art/cg/slumber/tex_cg_slumber_ghost.png" id="t_ghost"]
+[ext_resource type="Texture2D" path="res://assets/art/cg/slumber/tex_cg_slumber_shadow.png" id="t_shadow"]
+
+[sub_resource type="ShaderMaterial" id="Mat_Grain"]
+shader = ExtResource("sh_grain")
+shader_parameter/amount = 0.09
+
+[sub_resource type="CanvasItemMaterial" id="Mat_Add"]
+blend_mode = 1
+
+[sub_resource type="Gradient" id="Vignette_Grad"]
+offsets = PackedFloat32Array(0, 0.55, 1)
+colors = PackedColorArray(0.03, 0, 0, 0, 0.03, 0, 0, 0, 0.03, 0, 0, 0.5)
+
+[sub_resource type="GradientTexture2D" id="Vignette_Tex"]
+gradient = SubResource("Vignette_Grad")
+width = 256
+height = 256
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1.2, 0.5)
+
+[sub_resource type="FontVariation" id="Italic"]
+base_font = ExtResource("font")
+variation_transform = Transform2D(1, 0, 0.22, 1, 0, 0)
+
+[sub_resource type="Gradient" id="SunDim_Tex_Grad"]
+offsets = PackedFloat32Array(0, 0.85, 1)
+colors = PackedColorArray(0.06, 0.02, 0.06, 0.33, 0.08, 0.04, 0.08, 0.3, 0.08, 0.04, 0.08, 0)
+
+[sub_resource type="GradientTexture2D" id="SunDim_Tex"]
+gradient = SubResource("SunDim_Tex_Grad")
+width = 128
+height = 128
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
+[sub_resource type="Gradient" id="SunGlow_Tex_Grad"]
+offsets = PackedFloat32Array(0, 0.57, 0.96, 1)
+colors = PackedColorArray(1, 0.91, 0.59, 0.55, 1, 0.82, 0.35, 0.2, 1, 0.82, 0.35, 0, 1, 0.82, 0.35, 0)
+
+[sub_resource type="GradientTexture2D" id="SunGlow_Tex"]
+gradient = SubResource("SunGlow_Tex_Grad")
+width = 128
+height = 128
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
+[sub_resource type="Gradient" id="Mud_Tex_Grad"]
+offsets = PackedFloat32Array(0, 0.8, 1)
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture2D" id="Mud_Tex"]
+gradient = SubResource("Mud_Tex_Grad")
+width = 16
+height = 16
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
+[sub_resource type="Gradient" id="Chip_Grad"]
+offsets = PackedFloat32Array(0, 1)
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 1)
+
+[sub_resource type="GradientTexture2D" id="Chip_Tex"]
+gradient = SubResource("Chip_Grad")
+width = 8
+height = 6
+
+[sub_resource type="Gradient" id="Mud_Ramp"]
+offsets = PackedFloat32Array(0, 0.25, 1)
+colors = PackedColorArray(1, 1, 1, 0, 1, 1, 1, 0.71, 1, 1, 1, 0)
+
+[sub_resource type="Gradient" id="Chip_Ramp"]
+offsets = PackedFloat32Array(0, 1)
+colors = PackedColorArray(1, 1, 1, 0.9, 1, 1, 1, 0)
+
+[sub_resource type="ShaderMaterial" id="Mat_BackCamA"]
+shader = ExtResource("sh_blur")
+shader_parameter/radius = 0.0
+
+[sub_resource type="ShaderMaterial" id="Mat_BodyCamA"]
+shader = ExtResource("sh_blur")
+shader_parameter/radius = 0.0
+
+[sub_resource type="ShaderMaterial" id="Mat_BackCamB"]
+shader = ExtResource("sh_blur")
+shader_parameter/radius = 0.0
+
+[sub_resource type="ShaderMaterial" id="Mat_BodyCamB"]
+shader = ExtResource("sh_blur")
+shader_parameter/radius = 0.0
+
+[sub_resource type="Resource" id="Sub_0"]
+script = ExtResource("s_sub")
+Speaker = "旁白"
+Text = "他走回泥坑。很多年后，泥人们来到坑边。它们用手捧着河泥，一点一点补好他碎裂的身体。"
+Start = 1.6
+End = 9
+
+[sub_resource type="Resource" id="Sub_1"]
+script = ExtResource("s_sub")
+Speaker = "穆尔图库尔"
+Text = "我的身体再一次破碎了，那一刻没能成为永恒。"
+Start = 9.6
+End = 14.2
+
+[sub_resource type="Resource" id="Sub_2"]
+script = ExtResource("s_sub")
+Speaker = "穆尔图库尔"
+Text = "我以为，又是他的手。"
+Start = 15
+End = 19.4
+
+[sub_resource type="Animation" id="Anim_Timeline"]
+resource_name = "play"
+length = 24
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("CamA:scale")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 13.998, 14),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [Vector2(2.1, 2.1), Vector2(2.1, 2.1), Vector2(1.7, 1.7)]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("CamA:position")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 13.998, 14),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [Vector2(96.768, 163.296), Vector2(96.768, 163.296), Vector2(332.928, 110.16)]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("Fade/CamB:scale")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector2(1, 1)]
+}
+tracks/3/type = "value"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("Fade/CamB:position")
+tracks/3/interp = 1
+tracks/3/loop_wrap = true
+tracks/3/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector2(0, 0)]
+}
+tracks/4/type = "value"
+tracks/4/imported = false
+tracks/4/enabled = true
+tracks/4/path = NodePath("Fade:self_modulate")
+tracks/4/interp = 1
+tracks/4/loop_wrap = true
+tracks/4/keys = {
+"times": PackedFloat32Array(0, 4.4, 7.6, 14, 16, 19.8, 22.2),
+"transitions": PackedFloat32Array(1, -2, 1, -2, 1, -2, 1),
+"update": 0,
+"values": [Color(1, 1, 1, 0), Color(1, 1, 1, 0), Color(1, 1, 1, 1), Color(1, 1, 1, 1), Color(1, 1, 1, 0), Color(1, 1, 1, 0), Color(1, 1, 1, 1)]
+}
+tracks/5/type = "value"
+tracks/5/imported = false
+tracks/5/enabled = true
+tracks/5/path = NodePath("CamA/Scene/SunDim:modulate")
+tracks/5/interp = 1
+tracks/5/loop_wrap = true
+tracks/5/keys = {
+"times": PackedFloat32Array(0, 4.4, 8),
+"transitions": PackedFloat32Array(1, -2, 1),
+"update": 0,
+"values": [Color(1, 1, 1, 1), Color(1, 1, 1, 1), Color(1, 1, 1, 0)]
+}
+tracks/6/type = "value"
+tracks/6/imported = false
+tracks/6/enabled = true
+tracks/6/path = NodePath("CamA/Scene/SunGlow:modulate")
+tracks/6/interp = 1
+tracks/6/loop_wrap = true
+tracks/6/keys = {
+"times": PackedFloat32Array(0, 4.4, 8.6, 21, 23.6),
+"transitions": PackedFloat32Array(1, -2, 1, 1, 1),
+"update": 0,
+"values": [Color(1, 1, 1, 0), Color(1, 1, 1, 0), Color(1, 1, 1, 1), Color(1, 1, 1, 1), Color(1, 1, 1, 0)]
+}
+tracks/7/type = "value"
+tracks/7/imported = false
+tracks/7/enabled = true
+tracks/7/path = NodePath("CamA/Scene/HandsWrap:position")
+tracks/7/interp = 1
+tracks/7/loop_wrap = true
+tracks/7/keys = {
+"times": PackedFloat32Array(0, 6.2, 12.2),
+"transitions": PackedFloat32Array(1, 0.35, 1),
+"update": 0,
+"values": [Vector2(103.68, 0), Vector2(103.68, 0), Vector2(0, 0)]
+}
+tracks/8/type = "value"
+tracks/8/imported = false
+tracks/8/enabled = true
+tracks/8/path = NodePath("CamA/Scene/HandsWrap:modulate")
+tracks/8/interp = 1
+tracks/8/loop_wrap = true
+tracks/8/keys = {
+"times": PackedFloat32Array(0, 6.2, 9.7),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [Color(1, 1, 1, 0), Color(1, 1, 1, 0), Color(1, 1, 1, 1)]
+}
+tracks/9/type = "value"
+tracks/9/imported = false
+tracks/9/enabled = true
+tracks/9/path = NodePath("CamA/Scene/Mud0:emitting")
+tracks/9/interp = 1
+tracks/9/loop_wrap = true
+tracks/9/keys = {
+"times": PackedFloat32Array(0, 8.6, 23.8),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 1,
+"values": [false, true, false]
+}
+tracks/10/type = "value"
+tracks/10/imported = false
+tracks/10/enabled = true
+tracks/10/path = NodePath("CamA/Scene/Mud1:emitting")
+tracks/10/interp = 1
+tracks/10/loop_wrap = true
+tracks/10/keys = {
+"times": PackedFloat32Array(0, 8.6, 23.8),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 1,
+"values": [false, true, false]
+}
+tracks/11/type = "value"
+tracks/11/imported = false
+tracks/11/enabled = true
+tracks/11/path = NodePath("CamA/Scene/Mud2:emitting")
+tracks/11/interp = 1
+tracks/11/loop_wrap = true
+tracks/11/keys = {
+"times": PackedFloat32Array(0, 8.6, 23.8),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 1,
+"values": [false, true, false]
+}
+tracks/12/type = "value"
+tracks/12/imported = false
+tracks/12/enabled = true
+tracks/12/path = NodePath("CamA/Scene/Chips:emitting")
+tracks/12/interp = 1
+tracks/12/loop_wrap = true
+tracks/12/keys = {
+"times": PackedFloat32Array(0, 9.8, 14),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 1,
+"values": [false, true, false]
+}
+tracks/13/type = "value"
+tracks/13/imported = false
+tracks/13/enabled = true
+tracks/13/path = NodePath("Fade/CamB/Scene/SunDim:modulate")
+tracks/13/interp = 1
+tracks/13/loop_wrap = true
+tracks/13/keys = {
+"times": PackedFloat32Array(0, 4.4, 8),
+"transitions": PackedFloat32Array(1, -2, 1),
+"update": 0,
+"values": [Color(1, 1, 1, 1), Color(1, 1, 1, 1), Color(1, 1, 1, 0)]
+}
+tracks/14/type = "value"
+tracks/14/imported = false
+tracks/14/enabled = true
+tracks/14/path = NodePath("Fade/CamB/Scene/SunGlow:modulate")
+tracks/14/interp = 1
+tracks/14/loop_wrap = true
+tracks/14/keys = {
+"times": PackedFloat32Array(0, 4.4, 8.6, 21, 23.6),
+"transitions": PackedFloat32Array(1, -2, 1, 1, 1),
+"update": 0,
+"values": [Color(1, 1, 1, 0), Color(1, 1, 1, 0), Color(1, 1, 1, 1), Color(1, 1, 1, 1), Color(1, 1, 1, 0)]
+}
+tracks/15/type = "value"
+tracks/15/imported = false
+tracks/15/enabled = true
+tracks/15/path = NodePath("Fade/CamB/Scene/HandsWrap:position")
+tracks/15/interp = 1
+tracks/15/loop_wrap = true
+tracks/15/keys = {
+"times": PackedFloat32Array(0, 6.2, 12.2),
+"transitions": PackedFloat32Array(1, 0.35, 1),
+"update": 0,
+"values": [Vector2(103.68, 0), Vector2(103.68, 0), Vector2(0, 0)]
+}
+tracks/16/type = "value"
+tracks/16/imported = false
+tracks/16/enabled = true
+tracks/16/path = NodePath("Fade/CamB/Scene/HandsWrap:modulate")
+tracks/16/interp = 1
+tracks/16/loop_wrap = true
+tracks/16/keys = {
+"times": PackedFloat32Array(0, 6.2, 9.7),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [Color(1, 1, 1, 0), Color(1, 1, 1, 0), Color(1, 1, 1, 1)]
+}
+tracks/17/type = "value"
+tracks/17/imported = false
+tracks/17/enabled = true
+tracks/17/path = NodePath("Fade/CamB/Scene/Mud0:emitting")
+tracks/17/interp = 1
+tracks/17/loop_wrap = true
+tracks/17/keys = {
+"times": PackedFloat32Array(0, 8.6, 23.8),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 1,
+"values": [false, true, false]
+}
+tracks/18/type = "value"
+tracks/18/imported = false
+tracks/18/enabled = true
+tracks/18/path = NodePath("Fade/CamB/Scene/Mud1:emitting")
+tracks/18/interp = 1
+tracks/18/loop_wrap = true
+tracks/18/keys = {
+"times": PackedFloat32Array(0, 8.6, 23.8),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 1,
+"values": [false, true, false]
+}
+tracks/19/type = "value"
+tracks/19/imported = false
+tracks/19/enabled = true
+tracks/19/path = NodePath("Fade/CamB/Scene/Mud2:emitting")
+tracks/19/interp = 1
+tracks/19/loop_wrap = true
+tracks/19/keys = {
+"times": PackedFloat32Array(0, 8.6, 23.8),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 1,
+"values": [false, true, false]
+}
+tracks/20/type = "value"
+tracks/20/imported = false
+tracks/20/enabled = true
+tracks/20/path = NodePath("Fade/CamB/Scene/Chips:emitting")
+tracks/20/interp = 1
+tracks/20/loop_wrap = true
+tracks/20/keys = {
+"times": PackedFloat32Array(0, 9.8, 14),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 1,
+"values": [false, true, false]
+}
+tracks/21/type = "value"
+tracks/21/imported = false
+tracks/21/enabled = true
+tracks/21/path = NodePath("CamA/Scene/Wall:material:shader_parameter/radius")
+tracks/21/interp = 1
+tracks/21/loop_wrap = true
+tracks/21/keys = {
+"times": PackedFloat32Array(0, 13.998, 14, 15.4, 18.4),
+"transitions": PackedFloat32Array(1, 1, 1, -2, 1),
+"update": 0,
+"values": [0, 0, 11, 11, 0]
+}
+tracks/22/type = "value"
+tracks/22/imported = false
+tracks/22/enabled = true
+tracks/22/path = NodePath("CamA/Scene/Body/Figure:material:shader_parameter/radius")
+tracks/22/interp = 1
+tracks/22/loop_wrap = true
+tracks/22/keys = {
+"times": PackedFloat32Array(0, 15.4, 18.4),
+"transitions": PackedFloat32Array(1, -2, 1),
+"update": 0,
+"values": [0, 0, 9]
+}
+tracks/23/type = "value"
+tracks/23/imported = false
+tracks/23/enabled = true
+tracks/23/path = NodePath("CamA/Scene/Ghost:modulate")
+tracks/23/interp = 1
+tracks/23/loop_wrap = true
+tracks/23/keys = {
+"times": PackedFloat32Array(0, 15.4, 18.8),
+"transitions": PackedFloat32Array(1, -2, 1),
+"update": 0,
+"values": [Color(1, 1, 1, 0), Color(1, 1, 1, 0), Color(1, 1, 1, 1)]
+}
+tracks/24/type = "value"
+tracks/24/imported = false
+tracks/24/enabled = true
+tracks/24/path = NodePath("Fade/CamB/Scene/Ghost:modulate")
+tracks/24/interp = 1
+tracks/24/loop_wrap = true
+tracks/24/keys = {
+"times": PackedFloat32Array(0, 19.698, 19.7),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [Color(1, 1, 1, 0), Color(1, 1, 1, 0), Color(1, 1, 1, 1)]
+}
+tracks/25/type = "value"
+tracks/25/imported = false
+tracks/25/enabled = true
+tracks/25/path = NodePath("Curtain:color")
+tracks/25/interp = 1
+tracks/25/loop_wrap = true
+tracks/25/keys = {
+"times": PackedFloat32Array(0, 20.9),
+"transitions": PackedFloat32Array(1, 1),
+"update": 1,
+"values": [Color(0.9843, 0.9137, 0.902, 1), Color(0, 0, 0, 1)]
+}
+tracks/26/type = "value"
+tracks/26/imported = false
+tracks/26/enabled = true
+tracks/26/path = NodePath("Curtain:modulate")
+tracks/26/interp = 1
+tracks/26/loop_wrap = true
+tracks/26/keys = {
+"times": PackedFloat32Array(0, 2.4, 21, 23.8),
+"transitions": PackedFloat32Array(1, 1, 2, 1),
+"update": 0,
+"values": [Color(1, 1, 1, 1), Color(1, 1, 1, 0), Color(1, 1, 1, 0), Color(1, 1, 1, 1)]
+}
+
+[sub_resource type="AnimationLibrary" id="Anim_Timeline_Lib"]
+_data = {
+&"play": SubResource("Anim_Timeline")
+}
+
+[sub_resource type="Animation" id="Anim_BobCamA"]
+resource_name = "loop"
+length = 6
+loop_mode = 1
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("CamA/Scene/HandsWrap/Hands:position")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 3, 6),
+"transitions": PackedFloat32Array(-2, -2, 1),
+"update": 0,
+"values": [Vector2(706.3628, 0), Vector2(704.9628, 3.9), Vector2(706.3628, 0)]
+}
+
+[sub_resource type="AnimationLibrary" id="Anim_BobCamA_Lib"]
+_data = {
+&"loop": SubResource("Anim_BobCamA")
+}
+
+[sub_resource type="Animation" id="Anim_BreatheCamA"]
+resource_name = "loop"
+length = 5.5
+loop_mode = 1
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("CamA/Scene/Body:scale")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 2.75, 5.5),
+"transitions": PackedFloat32Array(-2, -2, 1),
+"update": 0,
+"values": [Vector2(1, 1), Vector2(1.005, 1.005), Vector2(1, 1)]
+}
+
+[sub_resource type="AnimationLibrary" id="Anim_BreatheCamA_Lib"]
+_data = {
+&"loop": SubResource("Anim_BreatheCamA")
+}
+
+[sub_resource type="Animation" id="Anim_BobCamB"]
+resource_name = "loop"
+length = 6
+loop_mode = 1
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Fade/CamB/Scene/HandsWrap/Hands:position")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 3, 6),
+"transitions": PackedFloat32Array(-2, -2, 1),
+"update": 0,
+"values": [Vector2(706.3628, 0), Vector2(704.9628, 3.9), Vector2(706.3628, 0)]
+}
+
+[sub_resource type="AnimationLibrary" id="Anim_BobCamB_Lib"]
+_data = {
+&"loop": SubResource("Anim_BobCamB")
+}
+
+[sub_resource type="Animation" id="Anim_BreatheCamB"]
+resource_name = "loop"
+length = 5.5
+loop_mode = 1
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Fade/CamB/Scene/Body:scale")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 2.75, 5.5),
+"transitions": PackedFloat32Array(-2, -2, 1),
+"update": 0,
+"values": [Vector2(1, 1), Vector2(1.005, 1.005), Vector2(1, 1)]
+}
+
+[sub_resource type="AnimationLibrary" id="Anim_BreatheCamB_Lib"]
+_data = {
+&"loop": SubResource("Anim_BreatheCamB")
+}
+
+[node name="CgSlumber" type="Control" node_paths=PackedStringArray("Timeline", "Who", "Line")]
+process_mode = 3
+clip_contents = true
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("s_cg")
+Timeline = NodePath("Timeline")
+TimelineAnimation = "play"
+Subtitles = Array[ExtResource("s_sub")]([SubResource("Sub_0"), SubResource("Sub_1"), SubResource("Sub_2")])
+Who = NodePath("Subtitle/Who")
+Line = NodePath("Subtitle/Line")
+NarrationFont = SubResource("Italic")
+
+[node name="Bg" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(1, 0.9216, 0.9216, 1)
+
+[node name="CamA" type="Control" parent="."]
+layout_mode = 0
+offset_left = 0
+offset_top = 0
+offset_right = 1152
+offset_bottom = 648
+mouse_filter = 2
+pivot_offset = Vector2(576, 324)
+
+[node name="Scene" type="Control" parent="CamA"]
+layout_mode = 0
+offset_left = 0
+offset_top = 0
+offset_right = 1152
+offset_bottom = 648
+mouse_filter = 2
+
+[node name="BgFill" type="ColorRect" parent="CamA/Scene"]
+layout_mode = 0
+offset_right = 1152
+offset_bottom = 648
+mouse_filter = 2
+color = Color(1, 0.9216, 0.9216, 1)
+
+[node name="Sun" type="TextureRect" parent="CamA/Scene"]
+layout_mode = 0
+offset_left = 188.3018
+offset_top = 0
+offset_right = 849.3612
+offset_bottom = 648
+mouse_filter = 2
+texture = ExtResource("t_sun")
+expand_mode = 1
+material = SubResource("Mat_BackCamA")
+
+[node name="SunDim" type="TextureRect" parent="CamA/Scene"]
+layout_mode = 0
+offset_left = 187.4912
+offset_top = -7.3401
+offset_right = 849.2471
+offset_bottom = 654.4157
+mouse_filter = 2
+texture = SubResource("SunDim_Tex")
+expand_mode = 1
+
+[node name="SunGlow" type="TextureRect" parent="CamA/Scene"]
+layout_mode = 0
+offset_left = 108.8668
+offset_top = -85.9646
+offset_right = 927.8716
+offset_bottom = 733.0402
+mouse_filter = 2
+texture = SubResource("SunGlow_Tex")
+expand_mode = 1
+material = SubResource("Mat_Add")
+modulate = Color(1, 1, 1, 0)
+
+[node name="HandsWrap" type="Control" parent="CamA/Scene"]
+layout_mode = 0
+offset_left = 0
+offset_top = 0
+offset_right = 1152
+offset_bottom = 648
+mouse_filter = 2
+position = Vector2(103.68, 0)
+modulate = Color(1, 1, 1, 0)
+
+[node name="Hands" type="TextureRect" parent="CamA/Scene/HandsWrap"]
+layout_mode = 0
+offset_left = 706.3628
+offset_top = 0
+offset_right = 1152
+offset_bottom = 648
+mouse_filter = 2
+texture = ExtResource("t_hands")
+expand_mode = 1
+material = SubResource("Mat_BackCamA")
+
+[node name="Wall" type="TextureRect" parent="CamA/Scene"]
+layout_mode = 0
+offset_left = 0
+offset_top = 0
+offset_right = 433.618
+offset_bottom = 648
+mouse_filter = 2
+texture = ExtResource("t_wall")
+expand_mode = 1
+material = SubResource("Mat_BackCamA")
+
+[node name="Body" type="Control" parent="CamA/Scene"]
+layout_mode = 0
+offset_left = 0
+offset_top = 0
+offset_right = 1152
+offset_bottom = 648
+mouse_filter = 2
+pivot_offset = Vector2(529.92, 648)
+
+[node name="Figure" type="TextureRect" parent="CamA/Scene/Body"]
+layout_mode = 0
+offset_left = 341.7785
+offset_top = 0
+offset_right = 718.6902
+offset_bottom = 648
+mouse_filter = 2
+texture = ExtResource("t_figure")
+expand_mode = 1
+material = SubResource("Mat_BodyCamA")
+
+[node name="Glow" type="TextureRect" parent="CamA/Scene/Body"]
+layout_mode = 0
+offset_left = 412.0449
+offset_top = 31.4294
+offset_right = 718.6902
+offset_bottom = 648
+mouse_filter = 2
+texture = ExtResource("t_glow")
+expand_mode = 1
+material = SubResource("Mat_BodyCamA")
+
+[node name="Crack" type="TextureRect" parent="CamA/Scene"]
+layout_mode = 0
+offset_left = 172.8925
+offset_top = 0
+offset_right = 617.9133
+offset_bottom = 648
+mouse_filter = 2
+texture = ExtResource("t_crack")
+expand_mode = 1
+material = SubResource("Mat_BackCamA")
+
+[node name="Ghost" type="TextureRect" parent="CamA/Scene"]
+layout_mode = 0
+offset_left = 20.3403
+offset_top = 25.883
+offset_right = 578.4655
+offset_bottom = 648
+mouse_filter = 2
+texture = ExtResource("t_ghost")
+expand_mode = 1
+material = SubResource("Mat_BackCamA")
+modulate = Color(1, 1, 1, 0)
+
+[node name="Shadow" type="TextureRect" parent="CamA/Scene"]
+layout_mode = 0
+offset_left = 0
+offset_top = 325.3866
+offset_right = 322.3628
+offset_bottom = 648
+mouse_filter = 2
+texture = ExtResource("t_shadow")
+expand_mode = 1
+material = SubResource("Mat_BackCamA")
+
+[node name="Mud0" type="CPUParticles2D" parent="CamA/Scene"]
+position = Vector2(921.6, 97.2)
+emitting = false
+amount = 4
+lifetime = 2.6
+texture = SubResource("Mud_Tex")
+direction = Vector2(-1, 0)
+spread = 0.0
+gravity = Vector2(0, 0)
+initial_velocity_min = 62.0308
+initial_velocity_max = 62.0308
+scale_amount_min = 0.45
+scale_amount_max = 0.7
+color = Color(0.47, 0.36, 0.07, 1)
+color_ramp = SubResource("Mud_Ramp")
+
+[node name="Mud1" type="CPUParticles2D" parent="CamA/Scene"]
+position = Vector2(898.56, 317.52)
+emitting = false
+amount = 4
+lifetime = 2.6
+texture = SubResource("Mud_Tex")
+direction = Vector2(-1, 0)
+spread = 0.0
+gravity = Vector2(0, 0)
+initial_velocity_min = 26.5846
+initial_velocity_max = 26.5846
+scale_amount_min = 0.45
+scale_amount_max = 0.7
+color = Color(0.47, 0.36, 0.07, 1)
+color_ramp = SubResource("Mud_Ramp")
+
+[node name="Mud2" type="CPUParticles2D" parent="CamA/Scene"]
+position = Vector2(921.6, 557.28)
+emitting = false
+amount = 4
+lifetime = 2.6
+texture = SubResource("Mud_Tex")
+direction = Vector2(-1, 0)
+spread = 0.0
+gravity = Vector2(0, 0)
+initial_velocity_min = 75.3231
+initial_velocity_max = 75.3231
+scale_amount_min = 0.45
+scale_amount_max = 0.7
+color = Color(0.47, 0.36, 0.07, 1)
+color_ramp = SubResource("Mud_Ramp")
+
+[node name="Chips" type="CPUParticles2D" parent="CamA/Scene"]
+position = Vector2(408.96, 259.2)
+emitting = false
+amount = 26
+lifetime = 2.6
+texture = SubResource("Chip_Tex")
+emission_shape = 3
+emission_rect_extents = Vector2(28.8, 226.8)
+direction = Vector2(0, 1)
+spread = 20.0
+gravity = Vector2(0, 130)
+initial_velocity_min = 0.0
+initial_velocity_max = 6.0
+angular_velocity_min = -172.0
+angular_velocity_max = 172.0
+angle_min = -180.0
+angle_max = 180.0
+scale_amount_min = 0.55
+scale_amount_max = 1.45
+color = Color(0.36, 0.24, 0.16, 1)
+color_ramp = SubResource("Chip_Ramp")
+
+[node name="Fade" type="CanvasGroup" parent="."]
+self_modulate = Color(1, 1, 1, 0)
+
+[node name="CamB" type="Control" parent="Fade"]
+layout_mode = 0
+offset_left = 0
+offset_top = 0
+offset_right = 1152
+offset_bottom = 648
+mouse_filter = 2
+pivot_offset = Vector2(576, 324)
+
+[node name="Scene" type="Control" parent="Fade/CamB"]
+layout_mode = 0
+offset_left = 0
+offset_top = 0
+offset_right = 1152
+offset_bottom = 648
+mouse_filter = 2
+
+[node name="BgFill" type="ColorRect" parent="Fade/CamB/Scene"]
+layout_mode = 0
+offset_right = 1152
+offset_bottom = 648
+mouse_filter = 2
+color = Color(1, 0.9216, 0.9216, 1)
+
+[node name="Sun" type="TextureRect" parent="Fade/CamB/Scene"]
+layout_mode = 0
+offset_left = 188.3018
+offset_top = 0
+offset_right = 849.3612
+offset_bottom = 648
+mouse_filter = 2
+texture = ExtResource("t_sun")
+expand_mode = 1
+material = SubResource("Mat_BackCamB")
+
+[node name="SunDim" type="TextureRect" parent="Fade/CamB/Scene"]
+layout_mode = 0
+offset_left = 187.4912
+offset_top = -7.3401
+offset_right = 849.2471
+offset_bottom = 654.4157
+mouse_filter = 2
+texture = SubResource("SunDim_Tex")
+expand_mode = 1
+
+[node name="SunGlow" type="TextureRect" parent="Fade/CamB/Scene"]
+layout_mode = 0
+offset_left = 108.8668
+offset_top = -85.9646
+offset_right = 927.8716
+offset_bottom = 733.0402
+mouse_filter = 2
+texture = SubResource("SunGlow_Tex")
+expand_mode = 1
+material = SubResource("Mat_Add")
+modulate = Color(1, 1, 1, 0)
+
+[node name="HandsWrap" type="Control" parent="Fade/CamB/Scene"]
+layout_mode = 0
+offset_left = 0
+offset_top = 0
+offset_right = 1152
+offset_bottom = 648
+mouse_filter = 2
+position = Vector2(103.68, 0)
+modulate = Color(1, 1, 1, 0)
+
+[node name="Hands" type="TextureRect" parent="Fade/CamB/Scene/HandsWrap"]
+layout_mode = 0
+offset_left = 706.3628
+offset_top = 0
+offset_right = 1152
+offset_bottom = 648
+mouse_filter = 2
+texture = ExtResource("t_hands")
+expand_mode = 1
+material = SubResource("Mat_BackCamB")
+
+[node name="Wall" type="TextureRect" parent="Fade/CamB/Scene"]
+layout_mode = 0
+offset_left = 0
+offset_top = 0
+offset_right = 433.618
+offset_bottom = 648
+mouse_filter = 2
+texture = ExtResource("t_wall")
+expand_mode = 1
+material = SubResource("Mat_BackCamB")
+
+[node name="Body" type="Control" parent="Fade/CamB/Scene"]
+layout_mode = 0
+offset_left = 0
+offset_top = 0
+offset_right = 1152
+offset_bottom = 648
+mouse_filter = 2
+pivot_offset = Vector2(529.92, 648)
+
+[node name="Figure" type="TextureRect" parent="Fade/CamB/Scene/Body"]
+layout_mode = 0
+offset_left = 341.7785
+offset_top = 0
+offset_right = 718.6902
+offset_bottom = 648
+mouse_filter = 2
+texture = ExtResource("t_figure")
+expand_mode = 1
+material = SubResource("Mat_BodyCamB")
+
+[node name="Glow" type="TextureRect" parent="Fade/CamB/Scene/Body"]
+layout_mode = 0
+offset_left = 412.0449
+offset_top = 31.4294
+offset_right = 718.6902
+offset_bottom = 648
+mouse_filter = 2
+texture = ExtResource("t_glow")
+expand_mode = 1
+material = SubResource("Mat_BodyCamB")
+
+[node name="Crack" type="TextureRect" parent="Fade/CamB/Scene"]
+layout_mode = 0
+offset_left = 172.8925
+offset_top = 0
+offset_right = 617.9133
+offset_bottom = 648
+mouse_filter = 2
+texture = ExtResource("t_crack")
+expand_mode = 1
+material = SubResource("Mat_BackCamB")
+
+[node name="Ghost" type="TextureRect" parent="Fade/CamB/Scene"]
+layout_mode = 0
+offset_left = 20.3403
+offset_top = 25.883
+offset_right = 578.4655
+offset_bottom = 648
+mouse_filter = 2
+texture = ExtResource("t_ghost")
+expand_mode = 1
+material = SubResource("Mat_BackCamB")
+modulate = Color(1, 1, 1, 0)
+
+[node name="Shadow" type="TextureRect" parent="Fade/CamB/Scene"]
+layout_mode = 0
+offset_left = 0
+offset_top = 325.3866
+offset_right = 322.3628
+offset_bottom = 648
+mouse_filter = 2
+texture = ExtResource("t_shadow")
+expand_mode = 1
+material = SubResource("Mat_BackCamB")
+
+[node name="Mud0" type="CPUParticles2D" parent="Fade/CamB/Scene"]
+position = Vector2(921.6, 97.2)
+emitting = false
+amount = 4
+lifetime = 2.6
+texture = SubResource("Mud_Tex")
+direction = Vector2(-1, 0)
+spread = 0.0
+gravity = Vector2(0, 0)
+initial_velocity_min = 62.0308
+initial_velocity_max = 62.0308
+scale_amount_min = 0.45
+scale_amount_max = 0.7
+color = Color(0.47, 0.36, 0.07, 1)
+color_ramp = SubResource("Mud_Ramp")
+
+[node name="Mud1" type="CPUParticles2D" parent="Fade/CamB/Scene"]
+position = Vector2(898.56, 317.52)
+emitting = false
+amount = 4
+lifetime = 2.6
+texture = SubResource("Mud_Tex")
+direction = Vector2(-1, 0)
+spread = 0.0
+gravity = Vector2(0, 0)
+initial_velocity_min = 26.5846
+initial_velocity_max = 26.5846
+scale_amount_min = 0.45
+scale_amount_max = 0.7
+color = Color(0.47, 0.36, 0.07, 1)
+color_ramp = SubResource("Mud_Ramp")
+
+[node name="Mud2" type="CPUParticles2D" parent="Fade/CamB/Scene"]
+position = Vector2(921.6, 557.28)
+emitting = false
+amount = 4
+lifetime = 2.6
+texture = SubResource("Mud_Tex")
+direction = Vector2(-1, 0)
+spread = 0.0
+gravity = Vector2(0, 0)
+initial_velocity_min = 75.3231
+initial_velocity_max = 75.3231
+scale_amount_min = 0.45
+scale_amount_max = 0.7
+color = Color(0.47, 0.36, 0.07, 1)
+color_ramp = SubResource("Mud_Ramp")
+
+[node name="Chips" type="CPUParticles2D" parent="Fade/CamB/Scene"]
+position = Vector2(408.96, 259.2)
+emitting = false
+amount = 26
+lifetime = 2.6
+texture = SubResource("Chip_Tex")
+emission_shape = 3
+emission_rect_extents = Vector2(28.8, 226.8)
+direction = Vector2(0, 1)
+spread = 20.0
+gravity = Vector2(0, 130)
+initial_velocity_min = 0.0
+initial_velocity_max = 6.0
+angular_velocity_min = -172.0
+angular_velocity_max = 172.0
+angle_min = -180.0
+angle_max = 180.0
+scale_amount_min = 0.55
+scale_amount_max = 1.45
+color = Color(0.36, 0.24, 0.16, 1)
+color_ramp = SubResource("Chip_Ramp")
+
+[node name="Vignette" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = SubResource("Vignette_Tex")
+expand_mode = 1
+
+[node name="Wash" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+modulate = Color(1, 1, 1, 0)
+color = Color(1, 1, 1, 1)
+
+[node name="Curtain" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0, 0, 0, 1)
+
+[node name="Grain" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+material = SubResource("Mat_Grain")
+color = Color(1, 1, 1, 1)
+
+[node name="Subtitle" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 69.0
+offset_top = -150.0
+offset_right = -69.0
+offset_bottom = -39.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+
+[node name="Who" type="Label" parent="Subtitle"]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_bottom = 26
+grow_horizontal = 2
+theme_override_colors/font_color = Color(0.91, 0.76, 0.48, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.85)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 17
+horizontal_alignment = 1
+
+[node name="Line" type="Label" parent="Subtitle"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = 28
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_color = Color(0.95, 0.93, 0.91, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.9)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 21
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="Timeline" type="AnimationPlayer" parent="."]
+libraries = {
+&"": SubResource("Anim_Timeline_Lib")
+}
+
+[node name="BobCamA" type="AnimationPlayer" parent="."]
+libraries = {
+&"": SubResource("Anim_BobCamA_Lib")
+}
+autoplay = "loop"
+
+[node name="BreatheCamA" type="AnimationPlayer" parent="."]
+libraries = {
+&"": SubResource("Anim_BreatheCamA_Lib")
+}
+autoplay = "loop"
+
+[node name="BobCamB" type="AnimationPlayer" parent="."]
+libraries = {
+&"": SubResource("Anim_BobCamB_Lib")
+}
+autoplay = "loop"
+
+[node name="BreatheCamB" type="AnimationPlayer" parent="."]
+libraries = {
+&"": SubResource("Anim_BreatheCamB_Lib")
+}
+autoplay = "loop"
