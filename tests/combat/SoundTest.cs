@@ -10,14 +10,16 @@ using SonOfMud.Enemy.Bosses.Keeper.States;
 using AttackWindupState = SonOfMud.Enemy.States.AttackWindupState;
 using SonOfMud.Player;
 using SonOfMud.Player.States;
+using SonOfMud.UI;
 
 /// <summary>
 /// 音效（《NZZ音效对照表》）：
-/// ① SoundBank 按文件名分组（含导出后的 .import / .remap 名字），仓库里交付的 5 组版本数对，没交付的 8 组不响、不报错；
+/// ① SoundBank 按文件名分组（含导出后的 .import / .remap 名字），仓库里交付的 17 组（对照表 13 组 + 界面按键 + 塔姆图 3 组）版本数对，没有文件的组不响、不报错；
 /// ② 随机：只把挑中的一个交给 SoundRequested，同一组不连着两次一样，所有版本都会出现；
 /// ③ 各个时机（换成测试音效文件夹，13 组都有文件）：脚步（按走过的距离，停下 / 贴墙 / 空中 / 直接改位置都不算）、
 ///    起跳、蹬墙跳、闪避、格挡成功、扔泥肝、下劈、主角受击 / 死亡、小怪受击（近战、泥肝、G5 没被打断）/ 死亡、
 ///    守坑人横扫 / 尾刺 / 死亡；不受伤（无敌、重复判定）不响；致死的一下只响一个。
+/// ④ 界面按键音：任何按钮按下（键盘确认 / 点击，暂停中也算）随机响一个 UI_Click，被禁用、标了 ui_silent 的不响。
 /// </summary>
 public partial class SoundTest : LabSuiteBase
 {
@@ -40,6 +42,7 @@ public partial class SoundTest : LabSuiteBase
         {
             GroupChecks();
             RandomChecks();
+            await UiClickChecks();
             await LoadLab(LabPath);
             foreach (string name in new[] { "Mason", "Prayer", "PrayerCity", "TempleGuard" })
                 Lab.GetNodeOrNull(name)?.Free();
@@ -102,21 +105,90 @@ public partial class SoundTest : LabSuiteBase
             [SoundBank.BossSweep] = 1, [SoundBank.BossTailStab] = 1, [SoundBank.BossDeath] = 1,
             [SoundBank.PlayerFootstep] = 4, [SoundBank.PlayerJump] = 3, [SoundBank.PlayerDodge] = 3, [SoundBank.PlayerBlock] = 3,
             [SoundBank.PlayerDeath] = 1, [SoundBank.PlayerRangedAttack] = 1, [SoundBank.PlayerDownSlash] = 1, [SoundBank.PlayerHit] = 1,
+            [SoundBank.UiClick] = 2,
+            [SoundBank.TammuzCrushHeart] = 1, [SoundBank.TammuzHug] = 1, [SoundBank.TammuzSummon] = 1,
         };
         Dictionary<string, string[]> real = Group();
         bool counts = real.Count == expected.Count && expected.All(e => SoundBank.Variants(e.Key).Count == e.Value);
         bool loadable = expected.Keys.SelectMany(SoundBank.Variants).All(p => ResourceLoader.Exists(p) && GD.Load<AudioStream>(p) != null);
-        Check(counts && loadable, $"仓库里的音效：对照表 13 组都有、版本数对得上（{string.Join("；", real.Select(g => g.Key + "×" + g.Value.Length))}），都能载入");
-        // 按类别分子文件夹：主角 / 小怪 / Boss01
+        Check(counts && loadable, $"仓库里的音效：17 组都有、版本数对得上（{string.Join("；", real.Select(g => g.Key + "×" + g.Value.Length))}），都能载入");
+        // 按类别分子文件夹：主角 / 小怪 / Boss01 / 塔姆图 / 界面
         string Folder(string group) => SoundBank.Variants(group).Select(p => p[(SoundBank.Directory.Length + 1)..].Split('/')[0]).Distinct().Single();
-        bool sorted = expected.Keys.All(g => Folder(g) == (g.StartsWith("Player_") ? "player" : g.StartsWith("Minion_") ? "minion" : "boss01"));
-        Check(sorted, "音效按类别放在子文件夹里（player / minion / boss01），子文件夹里的也能找到");
+        string FolderFor(string g) => g.StartsWith("Player_") ? "player" : g.StartsWith("Minion_") ? "minion" : g.StartsWith("Tammuz_") ? "tammuz" : g.StartsWith("UI_") ? "ui" : "boss01";
+        bool sorted = expected.Keys.All(g => Folder(g) == FolderFor(g));
+        Check(sorted, "音效按类别放在子文件夹里（player / minion / boss01 / tammuz / ui），子文件夹里的也能找到");
 
         int mark = Mark, requests = _requestSizes.Count;
         bool silent = !SoundBank.Has("Not_A_Sound") && !SoundBank.Play("Not_A_Sound") && !SoundBank.Play("") && !SoundBank.Play(null);
         Check(silent && Mark == mark && _requestSizes.Count == requests, "没有文件的组（和空组名）：什么都不播、不报错");
         bool fallback = SoundBank.PlayFirst("Not_A_Sound", SoundBank.MinionHit) && Since(mark).SequenceEqual(new[] { SoundBank.MinionHit });
         Check(fallback, "PlayFirst：前一组没有文件时用后一组，只播一个");
+    }
+
+    // ---------- ④ 界面按键音 ----------
+
+    private async Task UiClickChecks()
+    {
+        Check(UiClickSounds.Instance != null && UiClickSounds.Instance.ProcessMode == ProcessModeEnum.Always, "界面按键音服务（自动加载 UiSounds）在，暂停中也运行");
+        var box = new VBoxContainer { Name = "UiClickProbe" };
+        var button = new Button { Name = "Probe", Text = "测试", FocusMode = Control.FocusModeEnum.All };
+        var silent = new Button { Name = "Silent", Text = "不响", FocusMode = Control.FocusModeEnum.All };
+        silent.SetMeta(UiClickSounds.SilentMeta, true);
+        box.AddChild(button);
+        box.AddChild(silent);
+        AddChild(box);
+        await Frames(1);
+
+        int mark = Mark;
+        await Confirm(button);
+        await Confirm(button);
+        bool twoPicks = _playedStreams.Count >= mark + 2 && _playedStreams[^1] != _playedStreams[^2];
+        Check(Since(mark).SequenceEqual(new[] { SoundBank.UiClick, SoundBank.UiClick }) && twoPicks,
+            $"按钮按下（键盘确认）：每次响一个按键音，两个版本轮着不连着一样（播过 {Show(Since(mark))}）");
+
+        mark = Mark;
+        button.EmitSignal(BaseButton.SignalName.Pressed);
+        Check(Since(mark).SequenceEqual(new[] { SoundBank.UiClick }), "按钮被点（Pressed）：响一个按键音");
+
+        mark = Mark;
+        button.Disabled = true;
+        await Confirm(button);
+        button.Disabled = false;
+        await Confirm(silent);
+        Check(Since(mark).Count == 0, $"被禁用的按钮、标了 ui_silent 的按钮按下不响（播过 {Show(Since(mark))}）");
+
+        // 暂停中（暂停菜单的按钮也是这样）：按钮设成暂停中也处理输入
+        mark = Mark;
+        box.ProcessMode = ProcessModeEnum.Always;
+        GetTree().Paused = true;
+        button.EmitSignal(BaseButton.SignalName.Pressed);
+        await Frames(1);
+        GetTree().Paused = false;
+        Check(Since(mark).SequenceEqual(new[] { SoundBank.UiClick }), "暂停中按按钮：照样响按键音");
+
+        // 后加进场景的按钮（换界面、开面板时新建的）也自动接上；同一个按钮挪位置不会响两次
+        var late = new Button { Name = "Late" };
+        AddChild(late);
+        box.RemoveChild(button);
+        AddChild(button);
+        await Frames(1);
+        mark = Mark;
+        late.EmitSignal(BaseButton.SignalName.Pressed);
+        button.EmitSignal(BaseButton.SignalName.Pressed);
+        Check(Since(mark).Count(g => g == SoundBank.UiClick) == 2, $"后加的按钮也响，挪过位置的按钮只响一次（播过 {Show(Since(mark))}）");
+        box.Free();
+        late.Free();
+        button.Free();
+    }
+
+    private async Task Confirm(BaseButton button)
+    {
+        button.GrabFocus();
+        await Frames(1);
+        Input.ParseInputEvent(new InputEventAction { Action = "ui_accept", Pressed = true });
+        await Frames(1);
+        Input.ParseInputEvent(new InputEventAction { Action = "ui_accept", Pressed = false });
+        await Frames(1);
     }
 
     // ---------- ② 随机 ----------

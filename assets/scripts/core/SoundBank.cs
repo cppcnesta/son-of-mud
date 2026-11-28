@@ -31,6 +31,12 @@ public static class SoundBank
     public const string PlayerDownSlash = "Player_Attack_DownSlash";
     public const string PlayerBlock = "Player_Block";
     public const string PlayerHit = "Player_Hit";
+    /// <summary>界面按键（所有按钮按下时，见 UiClickSounds）。</summary>
+    public const string UiClick = "UI_Click";
+    // 最终 Boss 塔姆图（Boss 还没做，文件和组先备好）：心脏重击打中、拥抱发动、召唤小怪
+    public const string TammuzCrushHeart = "Tammuz_Skill_CrushHeart_Impact";
+    public const string TammuzHug = "Tammuz_Skill_Hug_Activate";
+    public const string TammuzSummon = "Tammuz_Skill_SummonMinion_Spawn";
 
     private static readonly Regex FilePattern = new(@"^SFX_(.+)_(\d+)\.(wav|ogg|mp3)$", RegexOptions.Compiled);
     private static readonly string[] NoFiles = Array.Empty<string>();
