@@ -32,6 +32,11 @@ public partial class PlayerRules : KeptResource
     [Export] public int LifeBreadBonus { get; set; } = 70;
     /// <summary>受伤硬直。没有受伤无敌帧（规格第 9 节候选：不给，靠按实体去重防止同一次攻击连续扣血）。</summary>
     [Export] public float HurtDuration { get; set; } = 0.18f;
+    /// <summary>
+    /// 每次真正掉血后的无敌时长（战斗策划表 G3）：普通受伤、带眩晕的攻击、眩晕中又挨打都算。按游戏时间计（顿帧时也停）。
+    /// 期间主角一闪一闪。被 Boss 抱住时不开（抱着每秒扣血的规则和它错开）。
+    /// </summary>
+    [Export] public float HitInvulnerableSeconds { get; set; } = 1f;
     /// <summary>受伤 / 眩晕时击退速度每秒衰减的比例。</summary>
     [Export] public float KnockbackDamping { get; set; } = 4f;
 

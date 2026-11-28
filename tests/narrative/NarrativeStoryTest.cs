@@ -10,7 +10,7 @@ using SonOfMud.World;
 /// <summary>
 /// 地图二～四的剧情触发（计划_剧本按新版更新）：正式入口开新游戏，真实按键。
 /// 每个房间放到默认出生点：走进去自动触发的剧情当场播；按 E 的雕像、壁画、伊吉、泥板、占位触发走过去按 E 播；
-/// 占位的“水闸之后”“龙蛇·倒下”“裂痕”设好开门变量（门真的打开）；最终 Boss 的占位接真相、泥板「名字」、结局选项；
+/// 占位的“水闸之后”“龙蛇·倒下”“裂痕”设好开门变量（门真的打开）；打败最终 Boss（boss_final）接真相、泥板「名字」、结局选项；
 /// “醒来”显示泥板「星」，“回去睡”重开。全程零报错。
 /// </summary>
 public partial class NarrativeStoryTest : NarrativeFlowBase
@@ -294,11 +294,15 @@ public partial class NarrativeStoryTest : NarrativeFlowBase
         List<string> summit = await Play();
         Check(summit.LastOrDefault() == "？？？：你来拯救我了，又一次，我的儿子。", $"S4_11 走进终末之室自动播（{Show(summit)}）");
         Check(Obj("Tablet_name") == null && Obj("Tablet_star") == null, "S4_11 地上没有泥板「名字」「星」（改由结局剧情显示）");
-        bool boss = await Use("Story_FinalBoss", "（占位）打倒最终 Boss");
+        // 最终 Boss 的战斗由 enemy 套件的 final_boss_flow 真打；这里只测剧情：写 boss_final（Boss 认的「设变量代替打 Boss」），
+        // 伊姆杜退场并接上「最终Boss」这段剧情。
+        Check(Obj("Story_FinalBoss") == null && Obj("Tammuz") != null && Obj("Imdugud") != null, "S4_11 按 E 的占位已经换成真正的 Boss（塔姆图、伊姆杜）");
+        GameSession.Progress.SetVar("boss_final", true);
+        bool boss = await WaitUntil(() => Narr.MainActive && Narr.MainLabel == "最终Boss", 60);
         List<string> truth = await Play(120);
-        Check(boss && truth.Contains("伊姆杜：我的儿子，救救我。") && truth.Contains("穆尔图库尔：我的儿子……") && truth.Contains("[patricide]伊姆杜：我的儿子。")
+        Check(boss && truth.FirstOrDefault() == "穆尔图库尔：我的儿子……" && truth.Contains("[patricide]伊姆杜：我的儿子。")
               && truth.Any(l => l.StartsWith("[third_world]")) && truth.Any(l => l.StartsWith("[slumber]")) && truth.Contains("泥板「名字」") && Narr.Choice.IsOpen,
-            $"S4_11 占位“打倒最终 Boss”：？？？改名为穆尔图库尔，CG6–8，泥板「名字」，停在结局选项（{truth.Count} 句）");
+            $"S4_11 打败最终 Boss（boss_final）：接上剧情，？？？改名为穆尔图库尔，CG6–8，泥板「名字」，停在结局选项（{Show(truth)}）");
         await KeyTap(Key.E);
         List<string> wake = await Play();
         Check(wake.FirstOrDefault() == "穆尔图库尔：父亲？" && wake.Contains("泥板「星𒀭」") && !Narr.MainActive, $"结局选“醒来”：“父亲？”……，泥板「星」（{Show(wake)}）");

@@ -130,6 +130,9 @@ public partial class PlayerAnimator : Node
     {
         if (_player == null || !IsInstanceValid(_player) || Sprite == null || !IsInstanceValid(Sprite)) return;
         Sprite.FlipH = _player.Facing < 0f;
+        // 受伤后的无敌（G3、被放开后）：一闪一闪（按剩余时间算，顿帧、暂停时跟着停）
+        float blink = _player.HitInvulnerableRemaining + _player.GrabInvulnerableRemaining;
+        Sprite.SelfModulate = new Color(1f, 1f, 1f, _player.Blinking && Mathf.PosMod(blink, 0.12f) < 0.06f ? 0.3f : 1f);
         string current = Sprite.Animation.ToString();
         // 攀墙用上升拼的：贴墙不动时停在第一帧，动了再播
         if (_player.Machine.Current is WallClimbState && FallbackOf(current) != "")

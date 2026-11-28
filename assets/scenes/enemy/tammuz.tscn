@@ -1,0 +1,124 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://assets/scripts/enemy/bosses/final/TammuzBoss.cs" id="1"]
+[ext_resource type="Resource" path="res://assets/data/enemy/final/tammuz.tres" id="2"]
+[ext_resource type="Script" path="res://assets/scripts/combat/Stats.cs" id="3"]
+[ext_resource type="Script" path="res://assets/scripts/combat/HurtBox.cs" id="4"]
+[ext_resource type="Script" path="res://assets/scripts/combat/HitBox.cs" id="5"]
+[ext_resource type="Script" path="res://assets/scripts/core/StateMachine.cs" id="6"]
+[ext_resource type="Script" path="res://assets/scripts/enemy/EnemySprite.cs" id="enemy_sprite"]
+[ext_resource type="Script" path="res://assets/scripts/enemy/bosses/final/states/HiddenState.cs" id="s0"]
+[ext_resource type="Script" path="res://assets/scripts/enemy/bosses/final/states/RiseState.cs" id="s1"]
+[ext_resource type="Script" path="res://assets/scripts/enemy/bosses/final/states/StandState.cs" id="s2"]
+[ext_resource type="Script" path="res://assets/scripts/enemy/bosses/final/states/EmbraceWindupState.cs" id="s3"]
+[ext_resource type="Script" path="res://assets/scripts/enemy/bosses/final/states/EmbraceState.cs" id="s4"]
+[ext_resource type="Script" path="res://assets/scripts/enemy/bosses/final/states/EmbraceHoldState.cs" id="s5"]
+[ext_resource type="Script" path="res://assets/scripts/enemy/bosses/final/states/EmbraceRecoverState.cs" id="s6"]
+[ext_resource type="Script" path="res://assets/scripts/enemy/bosses/final/states/SwipeWindupState.cs" id="s7"]
+[ext_resource type="Script" path="res://assets/scripts/enemy/bosses/final/states/SwipeState.cs" id="s8"]
+[ext_resource type="Script" path="res://assets/scripts/enemy/bosses/final/states/SwipeRecoverState.cs" id="s9"]
+[ext_resource type="Script" path="res://assets/scripts/enemy/bosses/final/states/SplitState.cs" id="s10"]
+[ext_resource type="Script" path="res://assets/scripts/enemy/bosses/final/states/GoneState.cs" id="s11"]
+
+[sub_resource type="RectangleShape2D" id="body"]
+size = Vector2(200, 80)
+
+[sub_resource type="RectangleShape2D" id="hurt"]
+size = Vector2(360, 480)
+
+[sub_resource type="RectangleShape2D" id="swipe"]
+resource_local_to_scene = true
+size = Vector2(440, 300)
+
+[sub_resource type="RectangleShape2D" id="embrace"]
+resource_local_to_scene = true
+size = Vector2(820, 420)
+
+[node name="Tammuz" type="CharacterBody2D"]
+collision_layer = 4
+collision_mask = 1
+script = ExtResource("1")
+Data = ExtResource("2")
+BossId = &"final"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, -40)
+shape = SubResource("body")
+
+[node name="Sprite" type="AnimatedSprite2D" parent="."]
+script = ExtResource("enemy_sprite")
+
+[node name="Stats" type="Node" parent="."]
+script = ExtResource("3")
+
+[node name="HurtBox" type="Area2D" parent="."]
+collision_layer = 16
+collision_mask = 0
+monitoring = false
+script = ExtResource("4")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="HurtBox"]
+position = Vector2(0, -240)
+shape = SubResource("hurt")
+
+[node name="HitBox" type="Area2D" parent="."]
+collision_layer = 64
+collision_mask = 8
+monitoring = false
+monitorable = false
+script = ExtResource("5")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="HitBox"]
+position = Vector2(240, -150)
+shape = SubResource("swipe")
+
+[node name="EmbraceHitBox" type="Area2D" parent="."]
+collision_layer = 64
+collision_mask = 8
+monitoring = false
+monitorable = false
+script = ExtResource("5")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="EmbraceHitBox"]
+position = Vector2(410, -210)
+shape = SubResource("embrace")
+
+[node name="StateMachine" type="Node" parent="." node_paths=PackedStringArray("Initial")]
+script = ExtResource("6")
+Initial = NodePath("Hidden")
+
+[node name="Hidden" type="Node" parent="StateMachine"]
+script = ExtResource("s0")
+
+[node name="Rise" type="Node" parent="StateMachine"]
+script = ExtResource("s1")
+
+[node name="Stand" type="Node" parent="StateMachine"]
+script = ExtResource("s2")
+
+[node name="EmbraceWindup" type="Node" parent="StateMachine"]
+script = ExtResource("s3")
+
+[node name="Embrace" type="Node" parent="StateMachine"]
+script = ExtResource("s4")
+
+[node name="EmbraceHold" type="Node" parent="StateMachine"]
+script = ExtResource("s5")
+
+[node name="EmbraceRecover" type="Node" parent="StateMachine"]
+script = ExtResource("s6")
+
+[node name="SwipeWindup" type="Node" parent="StateMachine"]
+script = ExtResource("s7")
+
+[node name="Swipe" type="Node" parent="StateMachine"]
+script = ExtResource("s8")
+
+[node name="SwipeRecover" type="Node" parent="StateMachine"]
+script = ExtResource("s9")
+
+[node name="Split" type="Node" parent="StateMachine"]
+script = ExtResource("s10")
+
+[node name="Gone" type="Node" parent="StateMachine"]
+script = ExtResource("s11")

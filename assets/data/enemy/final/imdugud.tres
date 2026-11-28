@@ -1,0 +1,62 @@
+[gd_resource type="Resource" script_class="ImdugudData" format=3]
+
+[ext_resource type="Script" path="res://assets/scripts/enemy/bosses/final/ImdugudData.cs" id="1"]
+[ext_resource type="Resource" path="res://assets/data/enemy/final/embrace.tres" id="2"]
+[ext_resource type="Resource" path="res://assets/data/enemy/final/hold.tres" id="3"]
+[ext_resource type="Resource" path="res://assets/data/enemy/final/swipe.tres" id="4"]
+[ext_resource type="PackedScene" path="res://assets/scenes/enemy/devout.tscn" id="5"]
+[ext_resource type="PackedScene" path="res://assets/scenes/enemy/temple_guard.tscn" id="6"]
+
+[resource]
+script = ExtResource("1")
+EmbraceSpec = ExtResource("2")
+HoldSpec = ExtResource("3")
+SwipeSpec = ExtResource("4")
+SummonScenes = Array[PackedScene]([ExtResource("5"), ExtResource("6")])
+Kind = &"imdugud"
+DisplayName = "伊姆杜"
+MaxHealth = 200
+Behaviour = 1
+MoveSpeed = 0.0
+BodySize = Vector2(600, 900)
+Tint = Color(0.55, 0.38, 0.28, 1)
+ArtCanvas = 256.0
+ArtScale = 1.4
+GroundToContent = true
+ArtFacesRight = false
+ArtNames = Dictionary[String, String]({})
+VisionRange = 0.0
+DeathSound = "Boss01_Death"
+AttackGap = 1.0
+TurnDeadzone = 60.0
+EmbraceCooldown = 6.0
+EmbraceWindup = 0.96
+EmbraceActive = 0.3
+EmbraceRecover = 1.0
+EmbraceWhiffMultiplier = 1.5
+HoldMax = 3.0
+HoldTick = 1.0
+MashReduce = 0.3
+ReleaseKnockback = 240.0
+ReleaseInvulnerable = 1.0
+SwipeCooldown = 3.0
+SwipeWindup = 0.48
+SwipeActive = 0.25
+SwipeRecover = 0.5
+HeartMultiplier = 1.5
+SummonCooldown = 15.0
+SummonInitialCharge = 0.0
+SummonWindup = 1.0
+SummonMax = 2
+AppearRise = 1.2
+AppearRiseDistance = 120.0
+CameraMoveSeconds = 1.0
+AppearDelay = 1.7
+StoryScript = "h_tower"
+AppearLabel = "伊姆杜·现身"
+HalfLabel = "伊姆杜·半血"
+HalfLine = 0.5
+LowLabel = "伊姆杜·将死"
+LowLine = 0.2
+DefeatLabel = "最终Boss"
+DefeatFlash = 1.0

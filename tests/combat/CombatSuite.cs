@@ -338,12 +338,31 @@ public partial class CombatSuite : LabSuiteBase
         await Frames(FramesFor(0.18f) + 1);
         Check(Player.State is IdleState or RunState, "受伤硬直 0.18 秒后回到自由状态");
 
+        await WaitWhile(() => Player.HurtBox.IsInvulnerable, 90); // 第一下的挨打无敌（G3）过去
         Hit same = MakeHit("same_attack", 10f, _a.GlobalPosition);
         HitOutcome o1 = Player.HurtBox.Receive(same);
         HitOutcome o2 = Player.HurtBox.Receive(same);
-        Check(o1 == HitOutcome.Damaged && o2 == HitOutcome.Duplicate && Player.Stats.Health == 40, "没有受伤无敌帧：同一次攻击靠去重只扣一次");
+        Check(o1 == HitOutcome.Damaged && o2 == HitOutcome.Duplicate && Player.Stats.Health == 40, "同一次攻击靠去重只扣一次");
         HitOutcome o3 = Player.HurtBox.Receive(MakeHit("other_attack", 10f, _a.GlobalPosition));
-        Check(o3 == HitOutcome.Damaged && Player.Stats.Health == 30, "没有受伤无敌帧：受伤中挨另一次攻击照常扣血");
+        Check(o3 == HitOutcome.Invulnerable && Player.Stats.Health == 40 && Player.HitInvulnerableRemaining > 0.9f && Player.Blinking,
+            "挨打后 1 秒无敌（G3）：1 秒内另一次攻击打不掉血，主角一闪一闪");
+        await Frames(FramesFor(Player.Rules.HitInvulnerableSeconds) + 1);
+        HitOutcome o4 = Player.HurtBox.Receive(MakeHit("later_attack", 10f, _a.GlobalPosition));
+        Check(o4 == HitOutcome.Damaged && Player.Stats.Health == 30, "1 秒后无敌解除，又能扣血（又开始 1 秒无敌）");
+
+        // 水闪避开头 0.15 秒无敌（G4），泥闪避没有
+        await Arrange(Near, Far, 0);
+        await Tap(PlayerActions.Dodge);
+        bool dodging = Player.State is DodgeState;
+        HitOutcome d1 = Player.HurtBox.Receive(MakeHit("dodge_early", 10f, _a.GlobalPosition));
+        Check(dodging && d1 == HitOutcome.Invulnerable && Player.Stats.Health == 70, "水闪避：开头 0.15 秒无敌，打不到");
+        await WaitWhile(() => Player.HurtBox.IsInvulnerable, 30);
+        HitOutcome d2 = Player.HurtBox.Receive(MakeHit("dodge_late", 10f, _a.GlobalPosition));
+        Check(d2 == HitOutcome.Damaged && Player.Stats.Health == 60, "水闪避：0.15 秒以后照常能打到");
+        await Arrange(Near, Far, 1);
+        await Tap(PlayerActions.Dodge);
+        HitOutcome d3 = Player.HurtBox.Receive(MakeHit("dodge_mud", 10f, _a.GlobalPosition));
+        Check(Player.State is DodgeState or HurtState && d3 == HitOutcome.Damaged, "泥闪避没有无敌");
 
         await Arrange(Near, Far, 0);
         _a.Strike(_tail);
@@ -370,7 +389,7 @@ public partial class CombatSuite : LabSuiteBase
         {
             Player.HurtBox.Receive(MakeHit($"death_{i}", 20f, _a.GlobalPosition));
             strikes++;
-            await Frames(1);
+            await Frames(FramesFor(Player.Rules.HitInvulnerableSeconds) + 1); // 等挨打无敌过去
         }
         Check(strikes == 4 && Player.State is DeadState && Player.Stats.Health == 0, $"70 血被 20 伤害打 4 次打空 → Dead（{strikes} 次）");
         Check(_health.Count == events + 4 && _health[^1] == (0, 70), "每次掉血都发 PlayerHealthChanged（4 次，最后是 0/70）");

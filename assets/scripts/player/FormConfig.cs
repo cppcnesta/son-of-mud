@@ -22,6 +22,8 @@ public partial class FormConfig : KeptResource
     [Export] public float DodgeSpeed { get; set; } = 760f;
     [Export] public float DodgeDuration { get; set; } = 0.28f;
     [Export] public float DodgeCooldown { get; set; } = 0.65f;
+    /// <summary>闪避开始后这么久无敌（战斗策划表 G4：水 0.15 秒，泥 0 没有）。</summary>
+    [Export] public float DodgeInvulnerable { get; set; }
     /// <summary>闪避结束后的减速时长，0 表示不减速（水）。</summary>
     [Export] public float PenaltyDuration { get; set; }
     [Export] public float PenaltyInitialMultiplier { get; set; } = 0.2f;

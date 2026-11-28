@@ -5,8 +5,8 @@ using SonOfMud.Core;
 namespace SonOfMud.Player.States;
 
 /// <summary>
-/// 眩晕：没挡住 StunSeconds &gt; 0 的攻击（蝎尾 3 秒）。期间不能操作，但还能继续挨打（策划要的连环惩罚）；
-/// 再吃到带眩晕的攻击时取较长的剩余时间。时间到 → 自由状态。
+/// 眩晕：没挡住 StunSeconds &gt; 0 的攻击（蝎尾 3 秒）。期间不能操作。掉血后 1 秒内无敌（G3，PlayerCharacter 管），
+/// 1 秒后眩晕还没结束的话还能继续挨打；再吃到带眩晕的攻击时取较长的剩余时间。时间到 → 自由状态。
 /// </summary>
 public partial class StunnedState : PlayerState
 {
