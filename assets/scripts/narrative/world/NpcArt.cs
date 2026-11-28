@@ -15,7 +15,9 @@ namespace SonOfMud.Narrative.World;
 /// 同时是舞台效果 <c>[效果 &lt;ArtId&gt; 动作]</c>（剧本里用）：
 /// - <c>出示泥肝</c>（show_liver）：转向主角，播一次出示动画，播完回到待机；不等它播完，台词照常往下走。
 /// - <c>跟上</c>（follow）：转向主角，走到主角身边（隔 <see cref="FollowGap"/> 像素，最多走 <see cref="MaxFollow"/> 像素）再待机；走完台词才继续。
-/// - <c>待机</c>（idle）：回到待机；<c>看向</c>（face）：转向主角。
+/// - <c>待机</c>（idle）：回到待机；<c>看向</c>（face）：转向主角；<c>吟唱</c>（chant）：循环播吟唱（没有吟唱图时用待机代替）。
+/// 这个 NPC 正跟着主角走的时候（<see cref="Companion.Claims"/>），舞台效果归跟随的那个，房间里这个不登记。
+/// 「跟上」走路时不受暂停影响（对话时游戏是暂停的，不然走不动、台词卡住）。
 /// </summary>
 /// 编辑器里也会运行（[Tool]）：打开场景就能看到待机动画、占位色块藏起来；编辑器里不登记舞台效果、不走路，加的动画节点不存进场景。
 [Tool]
@@ -26,10 +28,11 @@ public partial class NpcArt : Node2D, IStageEffect, IBlockingStageEffect
 	public const string Idle = "idle";
 	public const string Walk = "walk";
 	public const string ShowLiver = "show_liver";
+	public const string Chant = "chant";
 	public const float BaseFps = 12f;
 
 	/// <summary>动画名 → 是否循环。</summary>
-	private static readonly (string name, bool loop)[] Actions = { (Idle, true), (Walk, true), (ShowLiver, false) };
+	private static readonly (string name, bool loop)[] Actions = { (Idle, true), (Walk, true), (ShowLiver, false), (Chant, true) };
 
 	/// <summary>同一个 NPC 的帧只切一次（进出房间不重复切图）。</summary>
 	private static readonly Dictionary<string, SpriteFrames> FramesCache = new();
@@ -45,6 +48,8 @@ public partial class NpcArt : Node2D, IStageEffect, IBlockingStageEffect
 	[Export] public float FollowGap { get; set; } = 48f;
 	/// <summary>「跟上」最多走多远（房间里不跨台阶）。</summary>
 	[Export] public float MaxFollow { get; set; } = 200f;
+	/// <summary>自己登记成舞台效果（跟随的伊吉身上那一个关掉，由 <see cref="Companion"/> 登记）。</summary>
+	[Export] public bool AutoRegister { get; set; } = true;
 
 	public string Id => ArtId;
 	public AnimatedSprite2D Sprite { get; private set; }
@@ -54,19 +59,34 @@ public partial class NpcArt : Node2D, IStageEffect, IBlockingStageEffect
 
 	private float? _walkTarget;
 	private Action _walkDone;
+	/// <summary>开始走之前的 ProcessMode（走路期间改成 Always，走完还原）。</summary>
+	private ProcessModeEnum? _modeBeforeWalk;
 	private Dictionary<string, float> _ground;
 
 	public override void _EnterTree()
 	{
-		if (Engine.IsEditorHint()) return;
-		if (!string.IsNullOrEmpty(ArtId)) VNRegistry.Register((IStageEffect)this);
+		if (Engine.IsEditorHint() || !AutoRegister || string.IsNullOrEmpty(ArtId)) return;
+		// 进场景时直接看进度（不等父节点 _Ready）：正被跟随的伊吉占着就不登记
+		UpdateRegistration();
+		if (Events.Instance != null) Events.Instance.VariableChanged += OnVariableChanged;
 	}
 
 	public override void _ExitTree()
 	{
 		if (Engine.IsEditorHint()) return;
-		if (!string.IsNullOrEmpty(ArtId)) VNRegistry.Unregister((IStageEffect)this);
 		FinishWalk();
+		if (!AutoRegister || string.IsNullOrEmpty(ArtId)) return;
+		if (Events.Instance != null) Events.Instance.VariableChanged -= OnVariableChanged;
+		VNRegistry.Unregister((IStageEffect)this);
+	}
+
+	private void OnVariableChanged(StringName key, Variant value) => UpdateRegistration();
+
+	/// <summary>跟随的伊吉占着这个名字 → 注销自己；否则登记自己。</summary>
+	private void UpdateRegistration()
+	{
+		if (Companion.Claims(ArtId)) VNRegistry.Unregister((IStageEffect)this);
+		else VNRegistry.Register((IStageEffect)this);
 	}
 
 	public override void _Ready()
@@ -108,7 +128,8 @@ public partial class NpcArt : Node2D, IStageEffect, IBlockingStageEffect
 		return frames;
 	}
 
-	private void PlayAnim(string name)
+	/// <summary>播一段动画（没有这段图时播待机）。</summary>
+	public void PlayAnim(string name)
 	{
 		if (Sprite == null || !Sprite.SpriteFrames.HasAnimation(name)) name = Idle;
 		if (Sprite == null || !Sprite.SpriteFrames.HasAnimation(name)) return;
@@ -124,6 +145,18 @@ public partial class NpcArt : Node2D, IStageEffect, IBlockingStageEffect
 	private Node2D Player => GetTree()?.GetFirstNodeInGroup("player") as Node2D;
 	/// <summary>被移动的是 NPC 节点本身（互动区域跟着走）。</summary>
 	private Node2D Body => GetParent() as Node2D ?? this;
+
+	/// <summary>朝左 / 朝右（美术图朝右画）。</summary>
+	public void Face(bool left)
+	{
+		if (Sprite != null) Sprite.FlipH = left;
+	}
+
+	/// <summary>动画播放速度（跟随时走得快就播得快）。</summary>
+	public void SetSpeedScale(float scale)
+	{
+		if (Sprite != null) Sprite.SpeedScale = scale;
+	}
 
 	/// <summary>转向主角（主角不在场时不动）。</summary>
 	public void FacePlayer()
@@ -157,8 +190,13 @@ public partial class NpcArt : Node2D, IStageEffect, IBlockingStageEffect
 			case Idle:
 				PlayAnim(Idle);
 				break;
+			case "吟唱":
+			case Chant:
+				FacePlayer();
+				PlayAnim(Chant);
+				break;
 			default:
-				NarrativeLog.Warn($"[剧情] 舞台效果「{ArtId}」不认识动作「{action}」（可用：出示泥肝、跟上、看向、待机）。");
+				NarrativeLog.Warn($"[剧情] 舞台效果「{ArtId}」不认识动作「{action}」（可用：出示泥肝、跟上、看向、待机、吟唱）。");
 				break;
 		}
 		done?.Invoke();
@@ -175,6 +213,9 @@ public partial class NpcArt : Node2D, IStageEffect, IBlockingStageEffect
 		FinishWalk();
 		_walkTarget = from + Mathf.Sign(dx) * distance;
 		_walkDone = done;
+		// 对话时游戏是暂停的：不改成 Always 的话走不动，台词一直等着（实测：从伊吉右边 65 像素处交谈会卡在「为祂的孩子们。」）
+		_modeBeforeWalk = ProcessMode;
+		ProcessMode = ProcessModeEnum.Always;
 		PlayAnim(Walk);
 		return true;
 	}
@@ -199,6 +240,11 @@ public partial class NpcArt : Node2D, IStageEffect, IBlockingStageEffect
 	private void FinishWalk()
 	{
 		_walkTarget = null;
+		if (_modeBeforeWalk is ProcessModeEnum mode)
+		{
+			_modeBeforeWalk = null;
+			ProcessMode = mode;
+		}
 		Action done = _walkDone;
 		_walkDone = null;
 		done?.Invoke();

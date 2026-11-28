@@ -8,12 +8,16 @@
 [ext_resource type="PackedScene" path="res://assets/scenes/narrative/narrative_layer.tscn" id="5_narrative"]
 [ext_resource type="Script" path="res://assets/scripts/world/BgmPlayer.cs" id="6_bgm"]
 [ext_resource type="Resource" path="res://assets/data/audio/bgm_table.tres" id="7_bgmtable"]
+[ext_resource type="Script" path="res://assets/scripts/narrative/world/Companion.cs" id="8_companion"]
 
 [node name="MainGame" type="Node"]
 
 [node name="Game" parent="." instance=ExtResource("1_game")]
 
 [node name="Player" parent="." instance=ExtResource("2_player")]
+
+[node name="Igi" type="Node2D" parent="."]
+script = ExtResource("8_companion")
 
 [node name="GameBoot" type="Node" parent="." node_paths=PackedStringArray("World", "SaveService")]
 script = ExtResource("3_boot")

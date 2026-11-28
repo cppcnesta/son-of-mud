@@ -57,10 +57,10 @@ public partial class NarrativeStoryTest : NarrativeFlowBase
     }
 
     /// <summary>按 E 看完正在播的剧情，记下每一句（选项打开时停下）。</summary>
-    private async Task<List<string>> Play(int maxTaps = 80)
+    private async Task<List<string>> Play(int maxTaps = 80, System.Action observe = null)
     {
         var log = new List<string>();
-        await AdvanceUntil(() => !Narr.MainActive, maxTaps, () => { string s = Snap(); if (log.LastOrDefault() != s) log.Add(s); });
+        await AdvanceUntil(() => !Narr.MainActive, maxTaps, () => { observe?.Invoke(); string s = Snap(); if (log.LastOrDefault() != s) log.Add(s); });
         if (!Narr.MainActive)
         {
             await WaitUntil(() => !PauseService.IsPaused, 60);
@@ -189,14 +189,16 @@ public partial class NarrativeStoryTest : NarrativeFlowBase
               igiArt.Sprite.SpriteFrames.HasAnimation("walk") && igiArt.Sprite.SpriteFrames.HasAnimation("show_liver"),
             "S3_03 伊吉换成序列帧：待机、朝左，占位色块藏起来；走路、出示泥肝的动画都在");
         bool igi = await Use("Npc_Igi", "交谈");
-        List<string> meet = await Play();
-        Check(igiArt.Current == "show_liver", $"S3_03 肝占卜时伊吉出示泥肝（现在播 {igiArt.Current}）");
+        // 第一次对话写下 talked.igi 时，跟着主角的伊吉（main_game 的 Igi）接替房间里的伊吉，「出示泥肝」由它播
+        var follower = GetTree().CurrentScene.GetNodeOrNull<SonOfMud.Narrative.World.Companion>("Igi");
+        string liverAnim = "";
+        List<string> meet = await Play(observe: () => { if (Narr.Dialog.CurrentText.StartsWith("神的心意") && liverAnim == "") liverAnim = follower?.Art?.Current ?? "没有跟随的伊吉"; });
+        Check(liverAnim == "show_liver", $"S3_03 肝占卜时伊吉出示泥肝（跟随的伊吉播 {liverAnim}）");
         Check(igi && meet.Contains("伊吉：我是伊吉，祂的伽拉。") && meet.LastOrDefault() == "穆尔图库尔：塔姆图？" && Flag("talked.igi"),
             $"S3_03 和伊吉对话：神殿相遇接肝占卜，talked.igi 成立（{meet.Count} 句）");
-        bool again = await Use("Npc_Igi", "交谈");
-        List<string> liver = await Play();
-        Check(again && liver.FirstOrDefault()?.StartsWith("伊吉：神的心意，写在肝上。") == true && !liver.Any(l => l.Contains("我是伊吉")) && liver.LastOrDefault() == "穆尔图库尔：塔姆图？",
-            $"S3_03 再和伊吉对话：只播肝占卜（{Show(liver)}）");
+        // 跟随期间房间里的伊吉藏起、不能再按 E（再和他说话播肝占卜，要等裂痕读完、他回到神殿以后，见 narrative_companion）
+        Check(!Obj("Npc_Igi").Visible && follower != null && follower.Current == SonOfMud.Narrative.World.Companion.Mode.Following && Interactor.CurrentPrompt != "交谈",
+            $"S3_03 说完话以后：伊吉跟着主角，房间里的伊吉藏起，不再有“交谈”提示（提示“{Interactor.CurrentPrompt}”）");
 
         // 肝占卜：三个街区各一个征兆，伊吉提问；先答错一次（再问一次），再答对
         Check(Obj("Tablet_hoped_world") == null, "S3_04 地上没有泥板「期望的世界」（答对肝占卜后由剧情显示）");
