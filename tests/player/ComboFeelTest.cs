@@ -14,8 +14,8 @@ using GArray = Godot.Collections.Array;
 
 /// <summary>
 /// PR B（计划 v6）验收：
-/// ① 两段连招：水第 1 下后摇里按攻击接第 2 下（14 伤害、0.06/0.12/0.24、播 attack_down），窗口外按从第 1 下开始；
-///    泥收势前 0.35 秒里接第 2 下（30 伤害），之后收势先停在 attack_down 最后一帧；空中下劈不算连招。
+/// ① 两段连招：水第 1 下后摇里按攻击接第 2 下（14 伤害、0.06/0.12/0.24、播 attack2，水没画这段图按替补播自己的下劈），窗口外按从第 1 下开始；
+///    泥收势前 0.35 秒里接第 2 下（30 伤害），播泥的攻击二段（mud_attack2 美术图），之后收势先停在 attack2 最后一帧；空中下劈不算连招。
 /// ② 手感：A 前摇里能转身、判定后锁住；B 水攻击中 60% 移速不改朝向、泥站定；C 攻击缓冲 0.25 秒（格挡、闪避仍 0.15）；
 ///    D 泥收势 1.2 秒后能重新出第 1 下，收势第 0.40 秒按的不出（反例），到点前 0.2 秒按的到点就出。
 /// ③ G5：敌人出招中被水打只扣血不进反应、招照常出完；被泥打进硬直；不在出招时水也能打出反应。
@@ -125,8 +125,9 @@ public partial class ComboFeelTest : LabSuiteBase
         await FramesUntil(() => Attack is { Current: AttackState.Phase.Active });
         await Tap(PlayerActions.Attack);
         int waited = await FramesUntil(() => Attack is { ComboStep: 2 }, 30);
-        Check(waited >= 0 && Attack.AnimName == "attack_down" && Player.Animator.CurrentAnimation == "water_attack_down",
-            $"水：第 1 下判定里按攻击 → 后摇一开始接第 2 下，播 water_attack_down（{Player.Animator.CurrentAnimation}）");
+        Check(waited >= 0 && Attack.AnimName == "attack2" && Player.Animator.CurrentAnimation == "water_attack2"
+              && Player.Animator.FallbackOf("water_attack2") == "water_attack_down",
+            $"水：第 1 下判定里按攻击 → 后摇一开始接第 2 下，播 water_attack2（替补成水自己的下劈，不借泥的攻击二段）（{Player.Animator.CurrentAnimation} ← {Player.Animator.FallbackOf("water_attack2")}）");
         await FramesUntil(() => Player.State is not AttackState, 120);
         int water2 = Mathf.RoundToInt(Player.Forms.Current.Attack2Spec.Damage);
         Check(_dummy.DamageEvents - before == 2 && _dummy.LastDealt == water2, $"两下都打中，第 2 下扣 {water2}（{_dummy.DamageEvents - before} 次，最后 {_dummy.LastDealt}）");
@@ -176,13 +177,21 @@ public partial class ComboFeelTest : LabSuiteBase
         await Frames(FramesFor(half) - 2);
         await Tap(PlayerActions.Attack);
         int waited = await FramesUntil(() => Attack is { ComboStep: 2 }, 10);
-        Check(waited >= 0 && Player.Animator.CurrentAnimation == "mud_attack_down", $"泥：收势第 {half:F2} 秒按攻击 → 接第 2 下，播 mud_attack_down（{Player.Animator.CurrentAnimation}）");
+        var mudFrames = Player.Animator.Sprite.SpriteFrames;
+        Check(waited >= 0 && Player.Animator.CurrentAnimation == "mud_attack2" && Player.Animator.IsArt("mud_attack2")
+              && Player.Animator.FallbackOf("mud_attack2") == "" && mudFrames.GetFrameCount("mud_attack2") == 5,
+            $"泥：收势第 {half:F2} 秒按攻击 → 接第 2 下，播攻击二段 mud_attack2 美术图 5 帧（{Player.Animator.CurrentAnimation}，{mudFrames.GetFrameCount("mud_attack2")} 帧）");
+        var wc2 = Player.Forms.Current;
+        float mudSecond = wc2.Attack2Windup + wc2.Attack2Active;
+        float expectScale = SpriteStrip.SpeedScaleFor(mudFrames, "mud_attack2", mudSecond);
+        Check(Mathf.IsEqualApprox(Player.Animator.CurrentSpeedScale, expectScale),
+            $"泥攻击二段按第 2 下前摇 + 判定 {mudSecond:F2} 秒播完（速度 {Player.Animator.CurrentSpeedScale:F3}，应为 {expectScale:F3}）");
         await FramesUntil(() => Player.State is AttackRecoveryState, 60);
         await Frames(1);
         var rec = Player.State as AttackRecoveryState;
-        Check(rec is { EndedStep: 2 } && Player.Animator.RecoverFallbackActive && Player.Animator.CurrentAnimation == "mud_attack_down"
-              && Player.Animator.Sprite.Frame == Player.Animator.Sprite.SpriteFrames.GetFrameCount("mud_attack_down") - 1,
-            "泥第 2 下之后的收势：先停在 attack_down 最后一帧");
+        Check(rec is { EndedStep: 2 } && Player.Animator.RecoverFallbackActive && Player.Animator.CurrentAnimation == "mud_attack2"
+              && Player.Animator.Sprite.Frame == Player.Animator.Sprite.SpriteFrames.GetFrameCount("mud_attack2") - 1,
+            "泥第 2 下之后的收势：先停在攻击二段 attack2 最后一帧");
         int mud2 = Mathf.RoundToInt(Player.Forms.Current.Attack2Spec.Damage);
         Check(_dummy.DamageEvents - before == 2 && _dummy.LastDealt == mud2, $"两下都打中，第 2 下扣 {mud2}（最后 {_dummy.LastDealt}）");
         await Frames(FramesFor(1.6f));

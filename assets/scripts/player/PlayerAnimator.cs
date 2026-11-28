@@ -17,11 +17,12 @@ namespace SonOfMud.Player;
 /// - 固定比例显示：源图 4 像素 = 游戏 1 像素（SpriteStrip.SourceScale），画布大的动作角色大小不变。
 /// - 每帧的底边中点就是脚底，对齐到身体碰撞框的底边。
 /// - 真图不染形态色（占位色块仍按形态着色）；角色朝左时水平翻转。
-/// - 水形态缺图时先用泥形态的同名图（水形态还没画）。
+/// - 水形态缺图时先用泥形态的同名图（水形态还没画）；<see cref="MudOnly"/> 里的动作不借（泥专属的招式，水有自己的替补）。
 /// - 替补表（<see cref="AnimFallbacks"/>）：美术表里没画的动作用现成动画拼，只在这个动作没有专门的图、而拿来拼的那段有图时生效：
-///   攀墙 = 循环播上升（贴墙不动时停在第一帧）；下砸下落 = 停在下劈最后一帧；下砸落地 = 起跳蓄力播一遍。
+///   攀墙 = 循环播上升（贴墙不动时停在第一帧）；下砸下落 = 停在下劈最后一帧；下砸落地 = 起跳蓄力播一遍；
+///   连招第 2 下（attack2）= 播下劈（水形态现在就是这样）。
 /// - 泥收势（攻击后能走动的 1.5 秒）没有专门的图时：前 <see cref="RecoverHoldSeconds"/> 秒停在刚结束的那一下攻击的最后一帧
-///   （第 1 下后是 attack、连招第 2 下后是 attack_down），之后按有没有在走播待机 / 跑。
+///   （第 1 下后是 attack、连招第 2 下后是 attack2），之后按有没有在走播待机 / 跑。
 /// </summary>
 [GlobalClass]
 public partial class PlayerAnimator : Node
@@ -42,7 +43,11 @@ public partial class PlayerAnimator : Node
         ["wall_climb"] = "rise",
         ["slam_fall"] = "attack_down:last",
         ["slam_land"] = "jump_windup:once",
+        ["attack2"] = "attack_down",
     };
+
+    /// <summary>水形态缺图时不借泥形态同名图的动作：泥的攻击二段是泥专属的，水第 2 下按替补表播自己的下劈。</summary>
+    private static readonly HashSet<string> MudOnly = new() { "attack2" };
 
     /// <summary>泥收势没有专门的图时，先停在刚结束那一下攻击最后一帧的时长（秒）。</summary>
     [Export] public float RecoverHoldSeconds { get; set; } = 0.25f;
@@ -53,7 +58,7 @@ public partial class PlayerAnimator : Node
         ["idle"] = (6, 6, true), ["run"] = (8, 8, true),
         ["jump_windup"] = (2, 4, false), ["rise"] = (2, 2, true), ["fall"] = (2, 2, true),
         ["wall_climb"] = (6, 6, true),
-        ["attack"] = (5, 7, false), ["attack_down"] = (4, 4, false), ["attack_recover"] = (0, 6, false),
+        ["attack"] = (5, 7, false), ["attack2"] = (5, 5, false), ["attack_down"] = (4, 4, false), ["attack_recover"] = (0, 6, false),
         ["slam_fall"] = (2, 2, true), ["slam_land"] = (4, 4, false),
         ["dodge"] = (4, 4, false), ["block"] = (3, 3, true),
         ["throw"] = (3, 3, false),
@@ -195,7 +200,7 @@ public partial class PlayerAnimator : Node
         Sprite.FlipH = _player.Facing < 0f;
         // 泥收势没有专门的图，但刚才那一下攻击有图：先停在那一下的最后一帧，之后在 _Process 里按移动换待机 / 跑
         if (state is AttackRecoveryState && !_artHeight.ContainsKey(chosen) && _artHeight.ContainsKey(previous)
-            && (previous.EndsWith("_attack") || previous.EndsWith("_attack_down")))
+            && (previous.EndsWith("_attack") || previous.EndsWith("_attack2") || previous.EndsWith("_attack_down")))
         {
             _recoverMode = true;
             _recoverElapsed = 0f;
@@ -285,7 +290,7 @@ public partial class PlayerAnimator : Node
                 Texture2D art = SpriteStrip.Find(ArtDirectory, $"spr_player_{form}_{anim}", "主角美术图", out int cols, out int rows)
                                 ?? SpriteStrip.Find(ArtDirectory, $"spr_player_{anim}", "主角美术图", out cols, out rows);
                 // 水形态还没画：缺图时先用泥形态的同名图
-                if (art == null && !isMud) art = SpriteStrip.Find(ArtDirectory, $"spr_player_mud_{anim}", "主角美术图", out cols, out rows);
+                if (art == null && !isMud && !MudOnly.Contains(anim)) art = SpriteStrip.Find(ArtDirectory, $"spr_player_mud_{anim}", "主角美术图", out cols, out rows);
                 bool added = art != null && (cols > 0
                     ? SpriteStrip.AddEvenGrid(frames, name, art, cols, rows, info.loop, fps)
                     : SpriteStrip.AddStrip(frames, name, art, info.loop, fps, "主角美术图"));
