@@ -7,6 +7,7 @@ namespace SonOfMud.Narrative.World;
 /// 可以对话的 NPC（交互层，按 E）。VisibleWhen 不满足时隐藏且不能交互（比如守坑人老人在 boss_keeper 之后才出现）。
 /// 第一次对话播 FirstLabel；变量 talked.&lt;NpcId&gt; 为 true 之后播 RepeatLabel（为空时仍播 FirstLabel）。
 /// talked 变量由剧本在第一次对话结尾写（[设置 talked.keeper 是]），这个节点只读。
+/// 同名的 <see cref="Companion"/> 正跟着主角时（伊吉：talked.igi 之后、districts_done 之前）也藏起。
 /// </summary>
 [GlobalClass]
 public partial class NpcTalk : Area2D, IInteractable
@@ -48,7 +49,8 @@ public partial class NpcTalk : Area2D, IInteractable
 
 	public void Refresh()
 	{
-		Present = GameSession.Progress.Meets(VisibleWhen, out _);
+		// 正跟着主角走的时候（同名的跟随同伴接替了它），房间里这个藏起来
+		Present = GameSession.Progress.Meets(VisibleWhen, out _) && !Companion.Claims(NpcId);
 		Visible = Present;
 	}
 
