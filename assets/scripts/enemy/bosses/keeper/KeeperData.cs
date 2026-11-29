@@ -12,6 +12,8 @@ namespace SonOfMud.Enemy.Bosses.Keeper;
 public partial class KeeperData : EnemyData
 {
     [ExportGroup("巡游（不出招时在场地里来回走，钳子始终朝玩家）")]
+    /// <summary>站桩：勾上就不走动、不转身，一直朝 InitialFacing（默认朝左），只在原地出招；下面的巡游参数都不用。</summary>
+    [Export] public bool Anchored { get; set; }
     /// <summary>贴近 / 横穿时停在离玩家（水平）这么远的地方。</summary>
     [Export] public float StopDistance { get; set; } = 96f;
     /// <summary>巡游速度（像素/秒）。</summary>

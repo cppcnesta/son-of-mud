@@ -12,6 +12,7 @@ namespace SonOfMud.Enemy.Bosses.Keeper.States;
 /// - 朝向：玩家水平距离在转身死区（TurnDeadzone）外就面朝玩家，死区内保持原朝向。
 /// - 出招（和原来的逼近一样）：出招间隔（AttackGapRemaining）走完以后，蝎尾就绪且玩家在 TailTriggerRange 内 → 瞄准；
 ///   横扫就绪且距离 ≤ SweepRange → 横扫前摇；两个都就绪时蝎尾优先（Q3）。
+/// 站桩（Anchored）：不走、不转身，只等出招间隔走完后按距离出招，一直播 dormant（idle）。
 /// 动画：走的时候播 approach（walk），停下时播 dormant（idle）。
 /// </summary>
 public partial class ApproachState : KeeperState
@@ -37,7 +38,7 @@ public partial class ApproachState : KeeperState
         KeeperBoss.RoamKind.Retreat => "巡游（退开）",
         _ => "巡游（横穿）",
     };
-    public override string AnimName => Paused ? "dormant" : "approach";
+    public override string AnimName => Paused || D.Anchored ? "dormant" : "approach";
 
     public override void Enter(StateMsg msg)
     {
@@ -68,6 +69,11 @@ public partial class ApproachState : KeeperState
                 Machine.TransitionTo<SweepWindupState>();
                 return;
             }
+        }
+        if (D.Anchored)
+        {
+            K.Stop();
+            return;
         }
         K.FaceTargetOutsideDeadzone();
         CountCrossing();

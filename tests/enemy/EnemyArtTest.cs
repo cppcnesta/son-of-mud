@@ -128,7 +128,7 @@ public partial class EnemyArtTest : LabSuiteBase
         };
         var boss = new (EnemyState state, string name, float seconds)[]
         {
-            (Of<DormantState>(keeper), "dormant", 0f), (Of<ApproachState>(keeper), "approach", 0f),
+            (Of<DormantState>(keeper), "dormant", 0f), (Of<ApproachState>(keeper), k.Anchored ? "dormant" : "approach", 0f),
             (Of<SweepWindupState>(keeper), "sweep_windup", k.SweepWindup), (Of<SweepStrikeState>(keeper), "sweep_strike", k.SweepActive),
             (Of<SweepRecoverState>(keeper), "sweep_recover", k.SweepRecover), (Of<TailAimState>(keeper), "tail_aim", 0f),
             (Of<TailStrikeState>(keeper), "tail_strike", k.TailDelay + k.TailActive), (Of<TailRecoverState>(keeper), "tail_recover", k.TailRecover),
@@ -163,7 +163,7 @@ public partial class EnemyArtTest : LabSuiteBase
                 // 显示倍数：守坑人的图按 1/4 分辨率导出，ArtScale = 4（源图 1 像素 = 游戏 1 像素）；其他敌人 1
                 float artScale = enemy.Data.ArtScale;
                 Check(anim.CurrentAnimation == first && anim.CurrentIsArt && anim.Sprite.Visible && !enemy.DrawsPlaceholder
-                      && (kind == "keeper" ? artScale == 4f : artScale == 1f)
+                      && (kind == "keeper" ? artScale == 6f : artScale == 1f)
                       && Mathf.IsEqualApprox(shown, h / 4f * artScale) && Mathf.IsEqualApprox(anim.Sprite.Scale.Y, 0.25f * artScale) && Mathf.Abs(GroundOf(enemy, anim.Sprite, first, h)) < 0.01f,
                     $"{kind}：仓库里的待机图被载入，按 1/4 × 显示倍数 {artScale} 显示（源图帧高 {h}，游戏里 {shown:F1}），帧底边在脚底，本体不画色块");
             }
@@ -425,9 +425,9 @@ public partial class EnemyArtTest : LabSuiteBase
         var floating = keeperExpected.Keys.Where(a => keeper != null && keeper.HasAnimation(a))
             .Select(a => (a, gap: EnemyAnimator.FrameHeight(keeper, a) - EnemyAnimator.ContentBottom(keeper, a)))
             .Where(g => g.gap < 0f || g.gap > 60f).ToList();
-        Check(keeperData.ArtScale == 4f && !keeperData.ArtFacesRight && keeperData.GroundToContent
+        Check(keeperData.ArtScale == 6f && keeperData.ArtFacesRight && keeperData.GroundToContent
               && keeperExpected.Keys.All(a => EnemyAnimator.ContentBottom(keeper, a) > 0f) && floating.Count == 0,
-            "守坑人：显示倍数 4（源图 1 像素 = 游戏 1 像素，接近屏幕大小）、画朝左、每段动画按最低的不透明像素贴地"
+            "守坑人：显示倍数 6（放大到占满一屏）、按画朝右处理（朝左时整体镜像）、每段动画按最低的不透明像素贴地"
             + (floating.Count > 0 ? "：" + string.Join(", ", floating.Select(f => $"{f.a} 底下空 {f.gap}")) : ""));
         Check(keeperExpected.All(e => keeperGot[e.Key] == e.Value),
             "守坑人正式图：" + string.Join("、", keeperGot.Select(g => $"{g.Key} {g.Value}")));
@@ -474,8 +474,8 @@ public partial class EnemyArtTest : LabSuiteBase
         AnimatedSprite2D sprite = anim.Sprite;
         anim.UseArtDirectory(Fixture);
         await ProcessFrames(1);
-        Check(anim.CurrentAnimation == "dormant" && anim.CurrentIsArt && Mathf.IsEqualApprox(1024f * sprite.Scale.Y, 1024f) && Mathf.Abs(BottomOf(sprite, 1024)) < 0.01f,
-            "守坑人：显示倍数 4，1024 的测试图显示为 1024 高（填满的测试图最低像素就是帧底边），脚底对齐");
+        Check(anim.CurrentAnimation == "dormant" && anim.CurrentIsArt && Mathf.IsEqualApprox(1024f * sprite.Scale.Y, 256f * keeper.Data.ArtScale) && Mathf.Abs(BottomOf(sprite, 1024)) < 0.01f,
+            $"守坑人：显示倍数 {keeper.Data.ArtScale}，1024 的测试图显示为 {256f * keeper.Data.ArtScale} 高（填满的测试图最低像素就是帧底边），脚底对齐");
 
         // 蝎尾瞄准：有图 → 不画预警竖带
         keeper.Machine.TransitionTo<TailAimState>();
@@ -589,7 +589,7 @@ public partial class EnemyArtTest : LabSuiteBase
             var sprite = enemy.GetNode<EnemySprite>("Sprite");
             sprite.ArtDirectory = Fixture;
             sprite.ShowPreview();
-            float canvas = kind == "keeper" ? 1024f : 128f; // 守坑人：256 × 显示倍数 4
+            float canvas = kind == "keeper" ? 256f * ((EnemyBody)enemy).Data.ArtScale : 128f; // 守坑人：256 × 显示倍数
             if (sprite.PreviewShown)
             {
                 string preview = kind == "keeper" ? "dormant" : "idle";
@@ -604,7 +604,7 @@ public partial class EnemyArtTest : LabSuiteBase
             enemy.Free();
         }
         Check(shown.SequenceEqual(new[] { "prayer", "keeper" }),
-            $"编辑器显示：测试图里祈祷泥人显示 idle、守坑人显示 dormant（1024 高，显示倍数 4），尺寸和脚底对齐与游戏一致；没有图的不显示（{string.Join(", ", shown)}）");
+            $"编辑器显示：测试图里祈祷泥人显示 idle、守坑人显示 dormant（256 × 显示倍数 高），尺寸和脚底对齐与游戏一致；没有图的不显示（{string.Join(", ", shown)}）");
 
         var repoShown = new List<string>();
         foreach (string kind in Kinds)

@@ -33,6 +33,10 @@ public partial class EnemyData : KeptResource
     /// </summary>
     [Export] public float ArtScale { get; set; } = 1f;
     /// <summary>
+    /// 在 ArtScale 之上再分别拉横向 / 纵向（默认 1, 1 不变形）。纵向小于 1 就把身体压扁贴地（守坑人这样）；脚底仍对准地面。
+    /// </summary>
+    [Export] public Vector2 ArtStretch { get; set; } = Vector2.One;
+    /// <summary>
     /// 贴地方式。false（默认）：每格底边中点就是脚底。true：每段动画里，所有帧中最低的那个不透明像素对准地面
     /// （美术每格底下留的空白不一样时用，守坑人这样）。
     /// </summary>

@@ -34,6 +34,50 @@ size = Vector2(320, 200)
 resource_local_to_scene = true
 size = Vector2(96, 2400)
 
+[sub_resource type="Shader" id="arc_flatten"]
+code = "// 守坑人弧形压平：以地面为底，身体沿一条弧线压扁——弧顶（arc_center）处只压到 center_squash，
+// 往两边按弧线过渡到 edge_squash（越小越扁），比整张图一起压更有体积感。1 = 不压。
+// flash：变身闪白（EnemyAnimator 会找到这个参数）。frame_rect：当前帧的本地矩形，由代码填，不用手改。
+shader_type canvas_item;
+uniform float flash = 0.0;
+uniform float center_squash : hint_range(0.2, 1.0) = 0.85;
+uniform float edge_squash : hint_range(0.2, 1.0) = 0.55;
+uniform float arc_center : hint_range(-1.0, 1.0) = 0.0;
+uniform float arc_power : hint_range(0.5, 6.0) = 2.0;
+uniform vec4 frame_rect = vec4(0.0);
+varying vec2 v_local;
+varying vec4 v_color;
+void vertex() {
+	v_local = VERTEX;
+	v_color = COLOR;
+}
+void fragment() {
+	vec2 p = v_local;
+	vec4 c = texture(TEXTURE, UV);
+	if (frame_rect.z > 0.0 && frame_rect.w > 0.0) {
+		float t = clamp((p.x - frame_rect.x) / frame_rect.z * 2.0 - 1.0, -1.0, 1.0);
+		float span = t < arc_center ? arc_center + 1.0 : 1.0 - arc_center;
+		float d = 1.0 - pow(clamp(abs(t - arc_center) / max(span, 0.001), 0.0, 1.0), arc_power);
+		float k = max(mix(edge_squash, center_squash, d), 0.05);
+		vec2 src = vec2(p.x, p.y < 0.0 ? p.y / k : p.y);
+		vec2 per = vec2(dFdx(UV.x) / dFdx(p.x), dFdy(UV.y) / dFdy(p.y));
+		c = src.y < frame_rect.y ? vec4(0.0) : texture(TEXTURE, UV + (src - p) * per);
+	}
+	COLOR = c * v_color;
+	COLOR.rgb = mix(COLOR.rgb, vec3(1.0), flash);
+}
+"
+
+[sub_resource type="ShaderMaterial" id="arc_mat"]
+resource_local_to_scene = true
+shader = SubResource("arc_flatten")
+shader_parameter/flash = 0.0
+shader_parameter/center_squash = 0.85
+shader_parameter/edge_squash = 0.55
+shader_parameter/arc_center = 0.0
+shader_parameter/arc_power = 2.0
+shader_parameter/frame_rect = Vector4(0, 0, 0, 0)
+
 [node name="Keeper" type="CharacterBody2D"]
 collision_layer = 4
 collision_mask = 1
@@ -46,6 +90,7 @@ position = Vector2(0, -40)
 shape = SubResource("body")
 
 [node name="Sprite" type="AnimatedSprite2D" parent="."]
+material = SubResource("arc_mat")
 script = ExtResource("enemy_sprite")
 
 [node name="Stats" type="Node" parent="."]

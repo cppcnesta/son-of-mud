@@ -75,9 +75,15 @@ public partial class KeeperBoss : BossBody
     /// <summary>不出招时的朝向：玩家水平距离在转身死区外就面朝玩家，死区内保持原朝向。</summary>
     public void FaceTargetOutsideDeadzone()
     {
-        if (!HasTarget) return;
+        if (!HasTarget || Keeper.Anchored) return;
         float dx = DxToTarget;
         if (Mathf.Abs(dx) >= Keeper.TurnDeadzone) Facing = Mathf.Sign(dx);
+    }
+
+    /// <summary>出招前转向玩家；站桩（Anchored）时不转。</summary>
+    public void TurnToTarget()
+    {
+        if (!Keeper.Anchored) FaceTarget();
     }
 
     /// <summary>收招 / 反制僵直结束：重新计满出招间隔。</summary>

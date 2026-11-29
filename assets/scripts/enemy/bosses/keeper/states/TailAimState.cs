@@ -16,7 +16,7 @@ public partial class TailAimState : KeeperState
     public override void Enter(StateMsg msg)
     {
         K.Stop();
-        K.FaceTarget();
+        K.TurnToTarget();
         K.Tail.BeginCast();
         K.HurtBox?.SetInvulnerable(KeeperBoss.TailAimSource, true);
         K.Aiming = true;

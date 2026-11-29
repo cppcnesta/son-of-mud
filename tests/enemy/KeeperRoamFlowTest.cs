@@ -43,6 +43,7 @@ public partial class KeeperRoamFlowTest : EnemyFlowBase
         _lock = InRoom<ArenaLock>().FirstOrDefault();
         _gate = InRoom<GateBarrier>().FirstOrDefault();
         _keeper?.SetRoamSeed(RoamSeed);
+        if (_keeper != null) KeeperLabTest.UseRoaming(_keeper); // 正式数据是站桩；这里测巡游
     }
 
     /// <summary>传送到 S1_05 入口，真实按右走到场地中间附近（开战）。</summary>

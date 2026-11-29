@@ -14,7 +14,7 @@ public partial class SweepWindupState : KeeperState
     public override void Enter(StateMsg msg)
     {
         K.Stop();
-        K.FaceTarget();
+        K.TurnToTarget();
         K.LockedDirection = K.Facing;
         K.Sweep.BeginCast();
         Remaining = D.SweepWindup;

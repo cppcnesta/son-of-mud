@@ -82,6 +82,7 @@ public partial class KeeperLabTest : LabSuiteBase
         _keeper = null;
         await LoadLab(LabScene);
         _keeper = Lab.GetNode<KeeperBoss>("Keeper");
+        UseRoaming(_keeper); // 正式数据是站桩；这里测巡游那条路，用一份关掉站桩的副本
         _keeper.SetRoamSeed(_seedOverride != 0 ? _seedOverride : RoamSeed); // 巡游的随机挑法固定种子，每次跑都一样
         _encounters.Clear();
         _defeats.Clear();
@@ -89,6 +90,15 @@ public partial class KeeperLabTest : LabSuiteBase
         _playerDamaged = 0;
         Player.HurtBox.Damaged += (hit, dealt) => _playerDamaged++;
         await Reset(playerAt);
+    }
+
+    /// <summary>换成关掉站桩（Anchored = false）的数据副本，不改共享的 KeeperData.tres。</summary>
+    public static void UseRoaming(KeeperBoss keeper)
+    {
+        if (keeper.Keeper is not { Anchored: true } data) return;
+        var copy = (KeeperData)data.Duplicate();
+        copy.Anchored = false;
+        keeper.Data = copy;
     }
 
     private async Task<bool> WaitFor(Func<bool> condition, int maxFrames)
@@ -198,7 +208,7 @@ public partial class KeeperLabTest : LabSuiteBase
             if (away && Mathf.Abs(dx) >= _keeper.Keeper.TurnDeadzone + 10f)
             {
                 backing++;
-                facing &= _keeper.Facing == Mathf.Sign(dx) && _keeper.Animator.Sprite.FlipH == (_keeper.Facing > 0f);
+                facing &= _keeper.Facing == Mathf.Sign(dx) && _keeper.Animator.Sprite.FlipH == SonOfMud.Enemy.EnemyAnimator.FlipFor(_keeper.Facing, _keeper.Keeper.ArtFacesRight);
             }
         }
         return (roam.Paused, facing, backing);
@@ -231,8 +241,8 @@ public partial class KeeperLabTest : LabSuiteBase
         int crossings = _keeper.Crossings;
         var (crossed, _, _) = await RoamTo(KeeperBoss.RoamKind.Cross, 600);
         gap = _keeper.GlobalPosition.X - Player.GlobalPosition.X;
-        Check(crossed && gap < 0f && (gap <= -_keeper.Keeper.StopDistance + 6f || Mathf.Abs(_keeper.GlobalPosition.X - min) <= 6f) && _keeper.GlobalPosition.X >= min - 1f && _keeper.Crossings == crossings + 1 && _keeper.Facing > 0f && _keeper.Animator.Sprite.FlipH,
-            $"巡游·横穿：从玩家身下走到左边、离玩家 {stop} 到场地边之间、场地不够就停在边上（离玩家 {gap:F0}，最左 {min:F0}），横穿记 1 次，转身面朝右边的玩家（图翻转）");
+        Check(crossed && gap < 0f && (gap <= -_keeper.Keeper.StopDistance + 6f || Mathf.Abs(_keeper.GlobalPosition.X - min) <= 6f) && _keeper.GlobalPosition.X >= min - 1f && _keeper.Crossings == crossings + 1 && _keeper.Facing > 0f && _keeper.Animator.Sprite.FlipH == SonOfMud.Enemy.EnemyAnimator.FlipFor(1f, _keeper.Keeper.ArtFacesRight),
+            $"巡游·横穿：从玩家身下走到左边、离玩家 {stop} 到场地边之间、场地不够就停在边上（离玩家 {gap:F0}，最左 {min:F0}），横穿记 1 次，转身面朝右边的玩家（图按朝向翻转）");
 
         // 转身死区：玩家在头顶附近左右小动，朝向不变
         float facing = _keeper.Facing;

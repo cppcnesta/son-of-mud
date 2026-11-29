@@ -122,7 +122,9 @@ public partial class EnemySprite : AnimatedSprite2D
         Frame = 0;
         bool toContent = data != null && data.Get("GroundToContent").VariantType == Variant.Type.Bool && data.Get("GroundToContent").AsBool();
         float ground = PreviewGroundLine(data, preview);
-        EnemyAnimator.Layout(this, height, artScale, ground > 0f ? ground : toContent ? EnemyAnimator.ContentBottom(frames, shown) : 0f);
+        Variant stretchValue = data?.Get("ArtStretch") ?? default;
+        Vector2 stretch = stretchValue.VariantType == Variant.Type.Vector2 ? stretchValue.AsVector2() : Vector2.One;
+        EnemyAnimator.Layout(this, height, artScale, ground > 0f ? ground : toContent ? EnemyAnimator.ContentBottom(frames, shown) : 0f, stretch);
         FlipH = PreviewFlip();
         PreviewAction = preview;
         PreviewShown = true;

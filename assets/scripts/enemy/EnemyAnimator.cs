@@ -96,6 +96,10 @@ void fragment() {
             FlashMaterial = new ShaderMaterial { Shader = FlashShader() };
             Sprite.Material = FlashMaterial;
         }
+        else if (Sprite.Material is ShaderMaterial own && HasUniform(own, "flash"))
+        {
+            FlashMaterial = own; // 场景里自带的着色器（守坑人的弧形压平）也带 flash，就用它闪白
+        }
         if (!Manual) Rebuild();
         body.Machine?.Connect(StateMachine.SignalName.StateChanged, new Callable(this, MethodName.OnStateChanged));
         Refresh();
@@ -155,7 +159,7 @@ void fragment() {
                 Sprite.SetFrameAndProgress(frames.GetFrameCount(name) - 1, 0f);
                 Sprite.Pause();
             }
-            Layout(Sprite, FrameHeight(frames, name), _body.Data?.ArtScale ?? 1f, GroundFor(_body.Data, frames, name));
+            Layout(Sprite, FrameHeight(frames, name), _body.Data?.ArtScale ?? 1f, GroundFor(_body.Data, frames, name), _body.Data?.ArtStretch);
         }
         else
         {
@@ -175,6 +179,15 @@ void fragment() {
     }
 
     /// <summary>闪白着色器所有敌人共用一份；静态字段持有的 Godot 对象要在退出前放掉（见 ShutdownHooks）。</summary>
+    /// <summary>材质的着色器里有没有这个 uniform。</summary>
+    private static bool HasUniform(ShaderMaterial material, string name)
+    {
+        if (material.Shader == null) return false;
+        foreach (Godot.Collections.Dictionary u in material.Shader.GetShaderUniformList())
+            if (u["name"].AsString() == name) return true;
+        return false;
+    }
+
     private static Shader FlashShader()
     {
         if (_flashShader != null) return _flashShader;
@@ -203,15 +216,26 @@ void fragment() {
     /// 固定比例（源图 4 像素 = 游戏 1 像素，再乘显示倍数）。脚底放在原点：
     /// contentBottom ≤ 0 时是帧底边中点；&gt; 0 时是「从帧顶往下 contentBottom 像素」那一行（见 <see cref="ContentBottom"/>）。
     /// </summary>
-    public static void Layout(AnimatedSprite2D sprite, int frameHeight, float artScale = 1f, float contentBottom = 0f)
+    public static void Layout(AnimatedSprite2D sprite, int frameHeight, float artScale = 1f, float contentBottom = 0f, Vector2? stretch = null)
     {
         if (frameHeight <= 0) return;
         float scale = (artScale > 0f ? artScale : 1f) / SourceScale;
         sprite.Centered = true;
-        sprite.Scale = new Vector2(scale, scale);
+        Vector2 s = stretch ?? Vector2.One;
+        if (s.X <= 0f) s.X = 1f;
+        if (s.Y <= 0f) s.Y = 1f;
+        sprite.Scale = new Vector2(scale * s.X, scale * s.Y);
         float ground = contentBottom > 0f && contentBottom <= frameHeight ? contentBottom : frameHeight;
         sprite.Offset = new Vector2(0f, frameHeight * 0.5f - ground);
         sprite.Position = Vector2.Zero;
+        // 带 frame_rect 的着色器（守坑人弧形压平）要知道当前帧在本地坐标的矩形：x 居中，地面在 y = 0
+        if (sprite.Material is ShaderMaterial shaped && HasUniform(shaped, "frame_rect"))
+        {
+            Texture2D tex = sprite.SpriteFrames != null && sprite.SpriteFrames.HasAnimation(sprite.Animation) && sprite.SpriteFrames.GetFrameCount(sprite.Animation) > 0
+                ? sprite.SpriteFrames.GetFrameTexture(sprite.Animation, 0) : null;
+            float width = tex?.GetWidth() ?? 0f;
+            shaped.SetShaderParameter("frame_rect", new Vector4(-width * 0.5f, -ground, width, frameHeight));
+        }
     }
 
     /// <summary>

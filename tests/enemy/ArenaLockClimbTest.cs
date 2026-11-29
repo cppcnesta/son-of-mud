@@ -2,6 +2,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using Godot;
 using SonOfMud.Core;
+using SonOfMud.Enemy.Bosses.Keeper;
 using SonOfMud.Player.States;
 using SonOfMud.World;
 
@@ -119,14 +120,17 @@ public partial class ArenaLockClimbTest : EnemyFlowBase
     private async Task RightWallAttempts(ArenaLock arenaLock, float single)
     {
         float width = World.CurrentRoomDef.Size.X * MetSysApi.CellSize.X;
-        bool atWall = await HoldKeyUntil(RealKeys.Right, () => { Player.Stats.Refill(); return Player.IsOnWall() && LocalX > width - 100f; }, 600);
+        // 守坑人站桩在右边，路过会被横扫推回去；这里只测攀爬，所以一直压着它的出招间隔不让出招
+        KeeperBoss keeper = InRoom<KeeperBoss>().FirstOrDefault();
+        void Hush() { if (keeper != null) keeper.AttackGapRemaining = 1f; }
+        bool atWall = await HoldKeyUntil(RealKeys.Right, () => { Player.Stats.Refill(); Hush(); return Player.IsOnWall() && LocalX > width - 100f; }, 600);
         Check(atWall && arenaLock.IsClosed, $"战斗中跑到竞技场右墙脚下（x={LocalX:F0}），入口门还关着");
         if (!atWall) return;
 
         foreach (bool holdUp in new[] { true, false })
         {
             string how = holdUp ? "按住 D+W 起跳并一直按住" : $"按住 D 连按跳 {JumpPresses} 次";
-            await HoldKeyUntil(RealKeys.Right, () => { Player.Stats.Refill(); return Player.IsOnFloor() && Player.IsOnWall(); }, 120);
+            await HoldKeyUntil(RealKeys.Right, () => { Player.Stats.Refill(); Hush(); return Player.IsOnFloor() && Player.IsOnWall(); }, 120);
             float startY = LocalY, minY = startY;
             int contact = 0, airWindups = 0;
             bool sawClimb = false, stayedClosed = true;
@@ -144,6 +148,7 @@ public partial class ArenaLockClimbTest : EnemyFlowBase
                 if (k < presses && phase == 2) RealKeys.Down(RealKeys.Jump);
                 if (k < presses && phase == 4) RealKeys.Up(RealKeys.Jump);
                 Player.Stats.Refill();
+                Hush();
                 await Frames(1);
                 minY = Mathf.Min(minY, LocalY);
                 sawClimb |= Player.State is WallClimbState;
