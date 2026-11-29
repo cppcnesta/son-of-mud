@@ -111,6 +111,15 @@ public partial class KeeperAftermathTest : EnemyFlowBase
         Check(Art("Background/Front/Front02") is { Visible: true } && Terrain is { IsShown: true, Visible: false, CollisionEnabled: true },
             "回到 S1_04：Front02 显示，条件地形出现（能往上爬到 S1_08），瓦片本身看不见");
 
+        // S2_04：打赢龙蛇以后，右边往上通到 S2_05（掌心深处，CG4）的条件地形出现，看不见但能踩
+        await Teleport("S2_04", "From_S2_03");
+        Check(Terrain is { IsShown: false, Visible: false } && Room.GetNodeOrNull<CanvasItem>("Objects") is { Visible: true },
+            "S2_04 打赢龙蛇之前：条件地形没出现；Objects 没被藏起来（龙蛇、雕像看得见）");
+        GameSession.Progress.SetVar("boss_dragon", true);
+        await Frames(4);
+        Check(Terrain is { IsShown: true, Visible: false, CollisionEnabled: true },
+            "S2_04 boss_dragon 之后：通往 S2_05 的条件地形出现（单向平台，能跳上去），瓦片本身看不见");
+
         // ⑤ 血
         await BloodRoom("S1_02", "Background/Far/Far01", new Vector2(1150f, 900f), false);
         await BloodRoom("S1_07", "Background/Front", new Vector2(900f, 560f), true);
