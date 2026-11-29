@@ -2,6 +2,8 @@
 
 [ext_resource type="Script" uid="uid://bp6qc4ftue0bq" path="res://assets/scripts/world/RoomRoot.cs" id="1_o5rf0"]
 [ext_resource type="PackedScene" uid="uid://bsg0351mx3b4u" path="res://addons/MetroidvaniaSystem/Nodes/RoomInstance.tscn" id="2_1r7ik"]
+[ext_resource type="Texture2D" uid="uid://cd4il141ehnum" path="res://assets/art/world/bg/s1/tex_bg_s1_08_far_01.png" id="2_npm0i"]
+[ext_resource type="Texture2D" uid="uid://caq6a7ik26p1l" path="res://assets/art/world/bg/s1/tex_bg_s1_08_far_03.png" id="3_8etuq"]
 [ext_resource type="TileSet" uid="uid://cjutdcfket0jk" path="res://assets/data/world/world_tileset.tres" id="4_tffhd"]
 [ext_resource type="Script" uid="uid://170bxbdwtr2a" path="res://assets/scripts/world/SpawnPoint.cs" id="5_o6d4f"]
 [ext_resource type="Texture2D" uid="uid://dyxx3cysof1o1" path="res://assets/art/collectible/spr_collectible_tablet_pit_1x1.png" id="art_tablet_pit"]
@@ -20,9 +22,40 @@ script = ExtResource("1_o5rf0")
 RoomId = "S1_08"
 DisplayName = "回溯"
 
+[node name="Background" type="Node2D" parent="." unique_id=547125810]
+z_index = -100
+metadata/bg_version = 2
+
+[node name="Far" type="Node2D" parent="Background" unique_id=1878636607]
+
+[node name="Far01" type="Parallax2D" parent="Background/Far" unique_id=151230279]
+z_index = -100
+z_as_relative = false
+scroll_scale = Vector2(0.15, 0.15)
+metadata/bg_piece = "far_01"
+
+[node name="Image" type="Sprite2D" parent="Background/Far/Far01" unique_id=1046186753]
+position = Vector2(-450, 70)
+scale = Vector2(0.3718412, 0.52158153)
+texture = ExtResource("2_npm0i")
+centered = false
+
+[node name="Far03" type="Parallax2D" parent="Background/Far" unique_id=2054293887]
+z_index = -102
+z_as_relative = false
+scroll_scale = Vector2(0.15, 0.15)
+metadata/bg_piece = "far_03"
+
+[node name="Image" type="Sprite2D" parent="Background/Far/Far03" unique_id=1339954658]
+position = Vector2(-485.99997, -38)
+scale = Vector2(0.85099995, 0.9804621)
+texture = ExtResource("3_8etuq")
+centered = false
+
 [node name="RoomInstance" parent="." unique_id=1246059462 instance=ExtResource("2_1r7ik")]
 
 [node name="Geometry" type="TileMapLayer" parent="." unique_id=482130133]
+visible = false
 position = Vector2(0, -4)
 tile_map_data = PackedByteArray("AAAAAAkAAAAAAAAAAAAAAAAAAAAAAAAAAAARAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAIAAAAAAAAAAAAAAAMAAAAAAAAAAAAAAAQAAAAAAAAAAAAAAAUAAAAAAAAAAAAAAAYAAAAAAAAAAAAAAAcAAAAAAAAAAAAAAAgAAAAAAAAAAAABAAAAAAAAAAAAAAACAAAAAAAAAAAAAAADAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAFAAAAAAAAAAAAAAAGAAAAAAAAAAAAAAAHAAAAAAAAAAAAAAAIAAAAAAAAAAAAAAAJAAAAAAAAAAAAAAAKAAAAAAAAAAAAAAALAAAAAAAAAAAAAAAMAAAAAAAAAAAAAAANAAAAAAAAAAAAAAAOAAAAAAAAAAAAAAAPAAAAAAAAAAAAAAAQAAAAAAAAAAAAAAASAAAAAAAAAAAAAAATAAAAAAAAAAAAAAAUAAAAAAAAAAAAAAAVAAAAAAAAAAAAAAAWAAAAAAAAAAAAAAAXAAAAAAAAAAAAAAAYAAAAAAAAAAAAAAAZAAAAAAAAAAAAAAAaAAAAAAAAAAAAAAAbAAAAAAAAAAAAAAAcAAAAAAAAAAAAAAAdAAAAAAAAAAAAAAAeAAAAAAAAAAAAAAAfAAAAAAAAAAAAAAAgAAAAAAAAAAAAAAAhAAAAAAAAAAAAAAAiAAAAAAAAAAAAAAAjAAAAAAAAAAAAAAAjAAEAAAAAAAAAAAAjAAIAAAAAAAAAAAAjAAMAAAAAAAAAAAAjAAQAAAAAAAAAAAAjAAUAAAAAAAAAAAAjAAYAAAAAAAAAAAAjAAcAAAAAAAAAAAAjAAgAAAAAAAAAAAAjAAkAAAAAAAAAAAAAAAoAAAAAAAAAAAAjAAoAAAAAAAAAAAAAAAsAAAAAAAAAAAAjAAsAAAAAAAAAAAAAAAwAAAAAAAAAAAAjAAwAAAAAAAAAAAAAAA0AAAAAAAAAAAAjAA0AAAAAAAAAAAAAAA4AAAAAAAAAAAAjAA4AAAAAAAAAAAAAAA8AAAAAAAAAAAAjAA8AAAAAAAAAAAAAABAAAAAAAAAAAAAjABAAAAAAAAAAAAAAABEAAAAAAAAAAAAjABEAAAAAAAAAAAAAABIAAAAAAAAAAAAjABIAAAAAAAAAAAAAABMAAAAAAAAAAAAjABMAAAAAAAAAAAAAABQAAAAAAAAAAAABABQAAAAAAAAAAAACABQAAAAAAAAAAAADABQAAAAAAAAAAAASABQAAAAAAAAAAAATABQAAAAAAAAAAAAUABQAAAAAAAAAAAAVABQAAAAAAAAAAAAWABQAAAAAAAAAAAAXABQAAAAAAAAAAAAYABQAAAAAAAAAAAAZABQAAAAAAAAAAAAaABQAAAAAAAAAAAAbABQAAAAAAAAAAAAcABQAAAAAAAAAAAAdABQAAAAAAAAAAAAeABQAAAAAAAAAAAAfABQAAAAAAAAAAAAgABQAAAAAAAAAAAAhABQAAAAAAAAAAAAiABQAAAAAAAAAAAAjABQAAAAAAAAAAAAEABQAAAAAAAAAAAAFABQAAAAAAAAAAAAGABQAAAAAAAAAAAAHABQAAAAAAAAAAAAIABQAAAAAAAAAAAAJABQAAAAAAAAAAAAKABQAAAAAAAAAAAALABQAAAAAAAAAAAAMABQAAAAAAAAAAAANABQAAAAAAAAAAAA=")
 tile_set = ExtResource("4_tffhd")
@@ -48,18 +81,19 @@ SpawnId = &"From_S1_04"
 [node name="Objects" type="Node2D" parent="." unique_id=1918532018]
 
 [node name="Story_Reshape" type="Area2D" parent="Objects" unique_id=1060902681]
-position = Vector2(752, 636)
+position = Vector2(773, 636)
 script = ExtResource("n_story")
 ScriptId = "m_pit"
 Label = "重塑"
 PromptText = "触碰雕像"
 
 [node name="Shape" type="CollisionShape2D" parent="Objects/Story_Reshape" unique_id=394549222]
-position = Vector2(0, -80)
+position = Vector2(-514, -85)
 shape = SubResource("Shape_Story_Reshape")
 
 [node name="Art" type="Sprite2D" parent="Objects/Story_Reshape" unique_id=413465138]
-scale = Vector2(0.0996678, 0.0996678)
+position = Vector2(-513, 15)
+scale = Vector2(0.16621989, 0.17358802)
 texture = ExtResource("statue_art")
 offset = Vector2(0, -602)
 
@@ -69,10 +103,11 @@ script = ExtResource("n_tablet")
 TabletId = "divine_son"
 
 [node name="Shape" type="CollisionShape2D" parent="Objects/Tablet_divine_son" unique_id=2027514735]
-position = Vector2(0, -48)
+position = Vector2(-753, -48)
 shape = SubResource("Shape_Tablet_divine_son")
 
 [node name="Art" type="Sprite2D" parent="Objects/Tablet_divine_son" unique_id=1356028508]
+position = Vector2(-761.99994, -9.999999)
 scale = Vector2(0.13913, 0.13913)
 texture = ExtResource("art_tablet_pit")
 offset = Vector2(0, -172.5)

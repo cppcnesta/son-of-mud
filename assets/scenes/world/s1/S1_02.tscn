@@ -12,22 +12,37 @@
 [ext_resource type="Texture2D" uid="uid://dyxx3cysof1o1" path="res://assets/art/collectible/spr_collectible_tablet_pit_1x1.png" id="art_tablet_pit"]
 [ext_resource type="Script" uid="uid://gcj5me3gasqr" path="res://assets/scripts/narrative/world/StoryTrigger.cs" id="n_story"]
 [ext_resource type="Script" uid="uid://bo6j7mpht131e" path="res://assets/scripts/narrative/world/TabletPickup.cs" id="n_tablet"]
-[ext_resource type="Shader" path="res://assets/shaders/blood_flow.gdshader" id="sh_blood"]
-
-[sub_resource type="RectangleShape2D" id="Shape_Tablet_nameless_day"]
-size = Vector2(80, 96)
-
-[sub_resource type="RectangleShape2D" id="Shape_Story_Reflection"]
-size = Vector2(63.25, 63.5)
+[ext_resource type="Shader" uid="uid://d1fj0wnpqmdk3" path="res://assets/shaders/blood_flow.gdshader" id="sh_blood"]
 
 [sub_resource type="ShaderMaterial" id="Mat_BloodFlow"]
 shader = ExtResource("sh_blood")
 shader_parameter/flow_dir = Vector2(-1, 0)
+shader_parameter/flow_distance = 140.0
+shader_parameter/period = 4.0
+shader_parameter/wobble = 10.0
+shader_parameter/edge = 24.0
+shader_parameter/red_min = 0.12
+shader_parameter/red_max = 0.25
+shader_parameter/blood_only = false
+shader_parameter/clip_above_y = -100000.0
 
 [sub_resource type="ShaderMaterial" id="Mat_BloodFront"]
 shader = ExtResource("sh_blood")
 shader_parameter/flow_dir = Vector2(-1, 0)
+shader_parameter/flow_distance = 140.0
+shader_parameter/period = 4.0
+shader_parameter/wobble = 10.0
+shader_parameter/edge = 24.0
+shader_parameter/red_min = 0.12
+shader_parameter/red_max = 0.25
 shader_parameter/blood_only = true
+shader_parameter/clip_above_y = -100000.0
+
+[sub_resource type="RectangleShape2D" id="Shape_Tablet_nameless_day"]
+size = Vector2(288, 97)
+
+[sub_resource type="RectangleShape2D" id="Shape_Story_Reflection"]
+size = Vector2(89.25, 71.75)
 
 [node name="S1_02" type="Node2D" unique_id=452894404]
 script = ExtResource("1_x7lis")
@@ -52,7 +67,7 @@ scale = Vector2(0.4291963, 0.5164479)
 texture = ExtResource("2_5dvdi")
 centered = false
 
-[node name="BloodFront" type="Sprite2D" parent="Background/Far/Far01"]
+[node name="BloodFront" type="Sprite2D" parent="Background/Far/Far01" unique_id=491464913]
 z_index = 5
 z_as_relative = false
 material = SubResource("Mat_BloodFront")
@@ -151,7 +166,7 @@ script = ExtResource("n_tablet")
 TabletId = "nameless_day"
 
 [node name="Shape" type="CollisionShape2D" parent="Objects/Tablet_nameless_day" unique_id=24575693]
-position = Vector2(0, -41)
+position = Vector2(-23, -41.5)
 shape = SubResource("Shape_Tablet_nameless_day")
 
 [node name="Art" type="Sprite2D" parent="Objects/Tablet_nameless_day" unique_id=4286156]
@@ -169,5 +184,5 @@ Mode = 1
 PromptText = ""
 
 [node name="Shape" type="CollisionShape2D" parent="Objects/Story_Reflection" unique_id=474270787]
-position = Vector2(0, -6)
+position = Vector2(13, -10.125)
 shape = SubResource("Shape_Story_Reflection")

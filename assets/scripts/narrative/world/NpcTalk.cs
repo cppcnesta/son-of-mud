@@ -54,7 +54,7 @@ public partial class NpcTalk : Area2D, IInteractable
 	{
 		// 正跟着主角走的时候（同名的跟随同伴接替了它），房间里这个藏起来
 		Present = GameSession.Progress.Meets(VisibleWhen, out _) && !Companion.Claims(NpcId)
-		          && (GoneWhen == null || !GameSession.Progress.Meets(GoneWhen, out _));
+				  && (GoneWhen == null || !GameSession.Progress.Meets(GoneWhen, out _));
 		Visible = Present;
 	}
 

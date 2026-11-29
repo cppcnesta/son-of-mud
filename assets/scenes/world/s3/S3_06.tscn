@@ -63,7 +63,7 @@ metadata/bg_piece = "far_02"
 
 [node name="Image" type="Sprite2D" parent="Background/Far/Far02" unique_id=2031172694]
 position = Vector2(-287, 274)
-scale = Vector2(0.53104925, 1.3703434)
+scale = Vector2(0.55005354, 1.3703434)
 texture = ExtResource("3_carxw")
 centered = false
 

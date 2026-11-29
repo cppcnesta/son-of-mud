@@ -51,7 +51,7 @@ script = ExtResource("2_char")
 Id = "keeper"
 DisplayName = "守坑人"
 NameColor = Color(0.75, 0.7, 0.55, 1)
-HasPortrait = true
+HasPortrait = false
 PortraitColor = Color(0.32, 0.28, 0.2, 1)
 
 [sub_resource type="Resource" id="char_qi"]

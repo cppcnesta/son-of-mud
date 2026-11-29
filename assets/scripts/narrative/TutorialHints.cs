@@ -41,6 +41,7 @@ public partial class TutorialHints : Node
         new("攻击", Source.Zone),
         new("格挡", Source.Zone),
         new("收集页", Source.Tablet, OnceOnStart: true),
+        new("切换形态", Source.Flag, "boss_keeper"),
         new("新路", Source.Flag, "boss_keeper"),
         new("泥肝", Source.Item, "泥肝"),
         new("泥瓶", Source.Item, "泥瓶"),

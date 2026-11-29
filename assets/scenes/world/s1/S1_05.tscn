@@ -13,11 +13,11 @@
 [ext_resource type="Script" uid="uid://d32akqca34d0a" path="res://assets/scripts/world/CollectiblePickup.cs" id="c_pickup"]
 [ext_resource type="PackedScene" path="res://assets/scenes/enemy/keeper.tscn" id="e_keeper"]
 [ext_resource type="Script" uid="uid://b541qn8838bqs" path="res://assets/scripts/world/ArenaLock.cs" id="e_lock"]
+[ext_resource type="Script" uid="uid://cijlj6y2mp3t0" path="res://assets/scripts/narrative/world/NpcArt.cs" id="n_art"]
 [ext_resource type="Script" uid="uid://bkv2lvag413ju" path="res://assets/scripts/core/GateRequirement.cs" id="n_gate"]
 [ext_resource type="Script" uid="uid://b4i1n1sxdxq8y" path="res://assets/scripts/narrative/world/NpcTalk.cs" id="n_npc"]
-[ext_resource type="Script" uid="uid://cijlj6y2mp3t0" path="res://assets/scripts/narrative/world/NpcArt.cs" id="n_art"]
+[ext_resource type="Script" uid="uid://d2u8rn4mslw8h" path="res://assets/scripts/world/ConditionalVisibility.cs" id="w_condvis"]
 [ext_resource type="Resource" path="res://assets/data/world/collectibles/clay_figurine.tres" id="c_figurine"]
-[ext_resource type="Script" path="res://assets/scripts/world/ConditionalVisibility.cs" id="w_condvis"]
 
 [sub_resource type="Resource" id="Resource_yrve7"]
 script = ExtResource("n_gate")
@@ -35,14 +35,6 @@ size = Vector2(64, 312)
 script = ExtResource("n_gate")
 Flags = Array[StringName]([&"boss_keeper"])
 
-[sub_resource type="Resource" id="Gone_Npc_Keeper"]
-script = ExtResource("n_gate")
-Flags = Array[StringName]([&"talked.keeper"])
-
-[sub_resource type="Resource" id="Req_AfterKeeper"]
-script = ExtResource("n_gate")
-Flags = Array[StringName]([&"boss_keeper"])
-
 [sub_resource type="RectangleShape2D" id="Shape_Npc_Keeper"]
 size = Vector2(96, 144)
 
@@ -52,6 +44,14 @@ Flags = Array[StringName]([&"boss_keeper"])
 
 [sub_resource type="RectangleShape2D" id="Shape_ArenaLock"]
 size = Vector2(64, 256)
+
+[sub_resource type="Resource" id="Gone_Npc_Keeper"]
+script = ExtResource("n_gate")
+Flags = Array[StringName]([&"talked.keeper"])
+
+[sub_resource type="Resource" id="Req_AfterKeeper"]
+script = ExtResource("n_gate")
+Flags = Array[StringName]([&"boss_keeper"])
 
 [node name="S1_05" type="Node2D" unique_id=953535163]
 script = ExtResource("1_ymdne")
@@ -121,7 +121,7 @@ tile_set = ExtResource("4_1d1jg")
 [node name="ConditionalTerrain" type="TileMapLayer" parent="." unique_id=1646222166]
 visible = false
 position = Vector2(0, -8)
-tile_map_data = PackedByteArray("AAABABsAAAAAAAAAAAAAABsAAAAAAAAAAAAAABwAAAAAAAAAAAAAAB0AAAAAAAAAAAABABoAAAAAAAAAAAAAABoAAAAAAAAAAAACABsAAAAAAAAAAAADABwAAAAAAAAAAAAEABwAAAAAAAAAAAACABwAAAAAAAAAAAABABwAAAAAAAAAAAABAB0AAAAAAAAAAAACAB0AAAAAAAAAAAADAB0AAAAAAAAAAAAEAB0AAAAAAAAAAAAFABwAAAAAAAAAAAAGABwAAAAAAAAAAAAGAB0AAAAAAAAAAAAFAB0AAAAAAAAAAAAHAB0AAAAAAAAAAAAIAB0AAAAAAAAAAAAJAB0AAAAAAAAAAAAKAB0AAAAAAAAAAAALAB0AAAAAAAAAAAAMAB0AAAAAAAAAAAANAB0AAAAAAAAAAAAOAB0AAAAAAAAAAAAPAB0AAAAAAAAAAAAQAB0AAAAAAAAAAAARAB0AAAAAAAAAAAASAB0AAAAAAAAAAAATAB0AAAAAAAAAAAAUAB0AAAAAAAAAAAAVAB0AAAAAAAAAAAAWAB0AAAAAAAAAAAAXAB0AAAAAAAAAAAAXABwAAAAAAAAAAAAYABwAAAAAAAAAAAAYAB0AAAAAAAAAAAAZABwAAAAAAAAAAAAaABwAAAAAAAAAAAAbABwAAAAAAAAAAAAcABwAAAAAAAAAAAAdABwAAAAAAAAAAAAeABwAAAAAAAAAAAAfABwAAAAAAAAAAAAgABwAAAAAAAAAAAAhABwAAAAAAAAAAAAiABwAAAAAAAAAAAAjABwAAAAAAAAAAAAkABwAAAAAAAAAAAAlABwAAAAAAAAAAAAmABwAAAAAAAAAAAAnAB0AAAAAAAAAAAAoAB0AAAAAAAAAAAApAB0AAAAAAAAAAAAqAB0AAAAAAAAAAAArAB0AAAAAAAAAAAAsAB0AAAAAAAAAAAAtAB0AAAAAAAAAAAAuAB0AAAAAAAAAAAAvAB0AAAAAAAAAAAAwAB0AAAAAAAAAAAAxAB0AAAAAAAAAAAAyAB0AAAAAAAAAAAAzAB0AAAAAAAAAAAA0AB0AAAAAAAAAAAA1AB0AAAAAAAAAAAA2AB0AAAAAAAAAAAAnABwAAAAAAAAAAAAuABwAAAAAAAAAAAAvABwAAAAAAAAAAAAwABwAAAAAAAAAAAAxABwAAAAAAAAAAAAyABwAAAAAAAAAAAAzABwAAAAAAAAAAAA0ABwAAAAAAAAAAAA1ABwAAAAAAAAAAAA2ABwAAAAAAAAAAAA2ABsAAAAAAAAAAAA3ABsAAAAAAAAAAAA3ABoAAAAAAAAAAAA2ABoAAAAAAAAAAAA3ABkAAAAAAAAAAAA4ABkAAAAAAAAAAAA5ABkAAAAAAAAAAAA5ABgAAAAAAAAAAAA6ABgAAAAAAAAAAAA6ABcAAAAAAAAAAAA7ABcAAAAAAAAAAAA7ABYAAAAAAAAAAAA7ABUAAAAAAAAAAAA7ABQAAAAAAAAAAAA7ABMAAAAAAAAAAAA7ABIAAAAAAAAAAAA8ABIAAAAAAAAAAAA8ABEAAAAAAAAAAAA9ABEAAAAAAAAAAAA+ABEAAAAAAAAAAAA/ABEAAAAAAAAAAABAABEAAAAAAAAAAABAABAAAAAAAAAAAABAAA8AAAAAAAAAAABAAA4AAAAAAAAAAABBAA4AAAAAAAAAAABBAA0AAAAAAAAAAABBAAwAAAAAAAAAAABAAAwAAAAAAAAAAABAAA0AAAAAAAAAAABAAAsAAAAAAAAAAABBAAsAAAAAAAAAAABCAAsAAAAAAAAAAABDAAsAAAAAAAAAAABEAAsAAAAAAAAAAABFAAsAAAAAAAAAAABGAAsAAAAAAAAAAABHAAsAAAAAAAAAAAA=")
+tile_map_data = PackedByteArray("AAA2AB0AAAAAAAAAAAA2ABwAAAAAAAAAAAA2ABsAAAAAAAAAAAA3ABsAAAAAAAAAAAA3ABoAAAAAAAAAAAA2ABoAAAAAAAAAAAA3ABkAAAAAAAAAAAA4ABkAAAAAAAAAAAA5ABkAAAAAAAAAAAA5ABgAAAAAAAAAAAA6ABgAAAAAAAAAAAA6ABcAAAAAAAAAAAA7ABcAAAAAAAAAAAA7ABYAAAAAAAAAAAA7ABUAAAAAAAAAAAA7ABQAAAAAAAAAAAA7ABMAAAAAAAAAAAA7ABIAAAAAAAAAAAA8ABIAAAAAAAAAAAA8ABEAAAAAAAAAAAA9ABEAAAAAAAAAAAA+ABEAAAAAAAAAAAA/ABEAAAAAAAAAAABAABEAAAAAAAAAAABAABAAAAAAAAAAAABAAA8AAAAAAAAAAABAAA4AAAAAAAAAAABBAA4AAAAAAAAAAABBAA0AAAAAAAAAAABBAAwAAAAAAAAAAABAAAwAAAAAAAAAAABAAA0AAAAAAAAAAABAAAsAAAAAAAAAAABBAAsAAAAAAAAAAABCAAsAAAAAAAAAAABDAAsAAAAAAAAAAABEAAsAAAAAAAAAAABFAAsAAAAAAAAAAABGAAsAAAAAAAAAAABHAAsAAAAAAAAAAAA=")
 tile_set = ExtResource("4_1d1jg")
 script = ExtResource("4_4vmye")
 Requirement = SubResource("Resource_yrve7")
@@ -143,11 +143,11 @@ polygon = PackedVector2Array(-16, -6, 4, -6, 4, -14, 18, 0, 4, 14, 4, 6, -16, 6)
 [node name="Spawns" type="Node2D" parent="." unique_id=189215406]
 
 [node name="Default" type="Marker2D" parent="Spawns" unique_id=1402366962]
-position = Vector2(656, 887)
+position = Vector2(656, 951)
 script = ExtResource("5_4vmye")
 
 [node name="From_S1_04" type="Marker2D" parent="Spawns" unique_id=2056869515]
-position = Vector2(112, 887)
+position = Vector2(112, 951)
 script = ExtResource("5_4vmye")
 SpawnId = &"From_S1_04"
 
@@ -168,7 +168,7 @@ position = Vector2(0, -156)
 shape = SubResource("RectangleShape2D_7l6ec")
 
 [node name="Npc_Keeper" type="Area2D" parent="Objects" unique_id=1638459133]
-position = Vector2(1488, 888)
+position = Vector2(1488, 952)
 script = ExtResource("n_npc")
 NpcId = "keeper"
 ScriptId = "m_pit"
@@ -180,14 +180,14 @@ GoneWhen = SubResource("Gone_Npc_Keeper")
 position = Vector2(0, -72)
 shape = SubResource("Shape_Npc_Keeper")
 
-[node name="Art" type="Node2D" parent="Objects/Npc_Keeper"]
+[node name="Art" type="Node2D" parent="Objects/Npc_Keeper" unique_id=2039939491]
 script = ExtResource("n_art")
 ArtId = "keeper"
 ArtPrefix = "res://assets/art/enemy/spr_enemy_prayer"
 FaceLeft = true
 
 [node name="Collectible_clay_figurine" type="Area2D" parent="Objects" unique_id=735057913]
-position = Vector2(1696, 888)
+position = Vector2(1904, 952)
 script = ExtResource("c_pickup")
 Def = ExtResource("c_figurine")
 VisibleWhen = SubResource("Gate_Figurine")
@@ -205,14 +205,7 @@ BossId = &"keeper"
 position = Vector2(0, -128)
 shape = SubResource("Shape_ArenaLock")
 
-[node name="Placeholder" type="ColorRect" parent="Objects/ArenaLock" unique_id=1709677586]
-offset_left = -32.0
-offset_top = -256.0
-offset_right = 32.0
-mouse_filter = 2
-color = Color(0.45, 0.3, 0.2, 0.9)
-
-[node name="ShowAfterKeeper" type="Node" parent="."]
+[node name="ShowAfterKeeper" type="Node" parent="." unique_id=1270180730]
 script = ExtResource("w_condvis")
 Requirement = SubResource("Req_AfterKeeper")
 Targets = Array[NodePath]([NodePath("../Background/Far/Far01")])

@@ -230,7 +230,7 @@ public partial class CollectibleDropTest : EnemyFlowBase
         await Frames(10);
         fig = Pickups("clay_figurine").FirstOrDefault();
         Vector2 local = fig == null ? Vector2.Zero : fig.GlobalPosition - World.CurrentRoom.GlobalPosition;
-        Check(fig != null && fig.Visible && local == new Vector2(1696f, 888f), $"boss_keeper 为真：小泥偶出现在场地里抬高后的地面上（{local}）");
+        Check(fig != null && fig.Visible && local == new Vector2(1904f, 952f), $"boss_keeper 为真：小泥偶出现在场地中间的地面上（{local}）");
         await Teleport("S1_04", "From_S1_05");
         await Teleport("S1_05", SpawnPoint.DefaultId);
         fig = Pickups("clay_figurine").FirstOrDefault();
