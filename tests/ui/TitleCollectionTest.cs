@@ -182,8 +182,11 @@ public partial class TitleCollectionTest : UiTestBase
         panel.ShowPage(TitleCollectionPanel.Page.Cgs);
         cgs = panel.ItemTexts;
         panel.Select(0);
-        Check(cgs[0] == "CG1「七夜」" && cgs[1].Contains(TitleCollectionPanel.LockedText) && panel.EntryName.Text == "CG1「七夜」" && panel.ShowingCgPlaceholder,
-            "解锁了 CG1：列表和标题显示「七夜」，还没有静态图时显示占位色块");
+        Check(cgs[0] == "CG1「七夜」" && cgs[1].Contains(TitleCollectionPanel.LockedText) && panel.EntryName.Text == "CG1「七夜」"
+              && panel.ShowingCgAnimation && !panel.ShowingCgPlaceholder && panel.AnimatedCg.Name == "CgSevenNights",
+            $"解锁了 CG1：列表和标题显示「七夜」，小窗里播七夜的动画 CG，不是色块（{panel.AnimatedCg?.Name}）");
+        await Frames(30);
+        Check(panel.ShowingCgAnimation && panel.AnimatedCg.Position > 0.2, $"动画 CG 在走（播到 {panel.AnimatedCg?.Position:F2} 秒）");
         await SaveShot(menu, "title_collection_cgs.png");
         await PressAction("ui_left");
         Check(panel.CurrentPage == TitleCollectionPanel.Page.Tablets, "按左键换回泥板页");

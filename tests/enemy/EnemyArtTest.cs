@@ -432,20 +432,29 @@ public partial class EnemyArtTest : LabSuiteBase
             "守坑人正式图：" + string.Join("、", keeperGot.Select(g => $"{g.Key} {g.Value}")));
     }
 
-    /// <summary>虔诚泥人扔出去的泥肝用美术的图；主角扔的泥肝不受影响。</summary>
+    /// <summary>虔诚泥人扔出去的泥肝用美术的图；主角扔的泥肝用道具图 spr_item_mud_liver_fly（4 帧翻滚）。</summary>
     private async Task ProjectileArtChecks()
     {
         var devoutData = GD.Load<EnemyData>("res://assets/data/enemy/devout.tres");
         var playerSpec = GD.Load<SonOfMud.Combat.ProjectileSpec>("res://assets/data/combat/mud_liver_projectile.tres");
-        Check(devoutData.ThrowSpec?.Texture?.ResourcePath == "res://assets/art/enemy/spr_enemy_devout_projectile.png" && playerSpec.Texture == null
+        Check(devoutData.ThrowSpec?.Texture?.ResourcePath == "res://assets/art/enemy/spr_enemy_devout_projectile.png"
+              && playerSpec.Texture?.ResourcePath == "res://assets/art/item/spr_item_mud_liver_fly_4x1.png" && playerSpec.TextureFrames == 4 && !playerSpec.FaceVelocity
+              && devoutData.ThrowSpec.TextureFrames == 1 && devoutData.ThrowSpec.FaceVelocity && Mathf.IsEqualApprox(devoutData.ThrowSpec.TextureSourceScale, 4f)
               && devoutData.ThrowSpec != playerSpec && Mathf.IsEqualApprox(devoutData.ThrowSpec.Gravity, playerSpec.Gravity) && Mathf.IsEqualApprox(devoutData.ThrowSpec.Radius, playerSpec.Radius),
-            "泥肝：虔诚泥人用自己的投掷物设置（带图 spr_enemy_devout_projectile.png，飞行参数和原来一样），主角的泥肝设置没有图、不受影响");
+            "泥肝：虔诚泥人用自己的投掷物设置（带图 spr_enemy_devout_projectile.png，单张、朝飞行方向转），主角的泥肝用 spr_item_mud_liver_fly（4 帧翻滚、不转），飞行参数两边一样");
 
         Hit hit = Hit.From(devoutData.AttackSpec, "test_throw", new Vector2(100, 100), 1f, null);
         var flying = SonOfMud.Combat.Projectile.Launch(_stage, new Vector2(100, 100), new Vector2(300, -200), hit, SonOfMud.Combat.ProjectileTeam.Enemy, devoutData.ThrowSpec);
         var plain = SonOfMud.Combat.Projectile.Launch(_stage, new Vector2(300, 100), new Vector2(300, -200), hit, SonOfMud.Combat.ProjectileTeam.Enemy, playerSpec);
         await ProcessFrames(1);
-        Check(flying.DrawsTexture && !plain.DrawsTexture, "泥肝：虔诚泥人扔出的泥肝飞行时画图，用主角设置扔出的仍画圆");
+        Check(flying.DrawsTexture && plain.DrawsTexture, "泥肝：虔诚泥人和主角扔出的泥肝飞行时都画图，不再画圆");
+        var seen = new HashSet<int>();
+        for (int i = 0; i < 30 && IsInstanceValid(plain) && !plain.Ended; i++)
+        {
+            seen.Add(plain.CurrentFrame);
+            await ProcessFrames(1);
+        }
+        Check(seen.Count == 4 && flying.CurrentFrame == 0, $"主角的泥肝飞行时 4 帧轮流播（见到 {seen.Count} 帧），虔诚泥人的单张图一直是第 1 帧");
         flying.QueueFree();
         plain.QueueFree();
         await ProcessFrames(1);

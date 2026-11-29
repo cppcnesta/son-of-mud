@@ -22,4 +22,11 @@ public partial class ProjectileSpec : KeptResource
     /// 和角色同一个比例：源图 4 像素 = 游戏里 1 像素（判定仍是 Radius 的圆）。
     /// </summary>
     [Export] public Texture2D Texture { get; set; }
+    /// <summary>图是横排几帧（比如 spr_item_mud_liver_fly_4x1 是 4 帧）：飞行时按 <see cref="TextureFps"/> 循环播。1 = 单张图。</summary>
+    [Export(PropertyHint.Range, "1,32,1")] public int TextureFrames { get; set; } = 1;
+    [Export] public float TextureFps { get; set; } = 12f;
+    /// <summary>源图像素 ÷ 游戏像素。角色美术是 4；小图（比如 32 像素一帧的泥肝）可以设小一点，显示得大些。</summary>
+    [Export] public float TextureSourceScale { get; set; } = Projectile.TextureSourceScale;
+    /// <summary>图朝飞行方向转（图画朝左）。翻滚类的图（帧里自己在转）关掉。</summary>
+    [Export] public bool FaceVelocity { get; set; } = true;
 }

@@ -13,6 +13,7 @@
 [ext_resource type="Texture2D" uid="uid://c7kbjxgg52q63" path="res://assets/art/world/bg/s1/tex_bg_s1_04_front.png" id="bg_5_0sopn"]
 [ext_resource type="Script" uid="uid://gcj5me3gasqr" path="res://assets/scripts/narrative/world/StoryTrigger.cs" id="n_story"]
 [ext_resource type="Script" uid="uid://u32l3axuqp6h" path="res://assets/scripts/narrative/world/TutorialZone.cs" id="n_tutorial"]
+[ext_resource type="Texture2D" uid="uid://b45qnnoryfoui" path="res://assets/art/item/spr_item_life_bread_1x1.png" id="art_life_bread"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_5gylj"]
 size = Vector2(106, 52)
@@ -153,6 +154,12 @@ HideFlag = &"item.生命之面包"
 [node name="Shape" type="CollisionShape2D" parent="Objects/Story_Offering" unique_id=585418203]
 position = Vector2(-140, -77)
 shape = SubResource("Shape_Story_Offering")
+
+[node name="Art" type="Sprite2D" parent="Objects/Story_Offering" unique_id=1764302519]
+position = Vector2(-92, -106)
+scale = Vector2(0.0875, 0.0875)
+texture = ExtResource("art_life_bread")
+offset = Vector2(0, -97.5)
 
 [node name="Prayer1" parent="Objects" unique_id=292790374 instance=ExtResource("11_neb4k")]
 position = Vector2(599, 624)
