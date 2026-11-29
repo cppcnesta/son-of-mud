@@ -295,6 +295,12 @@ public partial class NarrativeUnitTest : Node
         string[] cgs = { "black", "seven_nights", "reshape", "sea_war", "meteor", "clay", "patricide", "third_world", "slumber" };
         Check(cgs.All(id => ResourceLoader.Exists(_settings.CgPath(id)) && GD.Load<CgData>(_settings.CgPath(id)).Id == id), "CG：黑屏 + CG1–8 共 9 份数据");
 
+        var rubyLine = new CgSubtitle { Text = "但{命运|石板}已经从祂手里滑落，{一|甲}{二|乙}" };
+        var rubies = rubyLine.Rubies;
+        Check(rubyLine.PlainText == "但命运已经从祂手里滑落，一二" && rubies.Count == 3 && rubies[0] == (1, 2, "石板") && rubies[1] == (12, 1, "甲") && rubies[2] == (13, 1, "乙")
+              && new CgSubtitle { Text = "没有注音" }.Rubies.Count == 0,
+            $"动画 CG 字幕的注音：{{命运|石板}} 显示「命运」、上面注「石板」（{rubyLine.PlainText}，{string.Join(" ", rubies)}）");
+
         CharacterDatabase db = _settings.Characters;
         Check(db.Find("？？？") != null && db.Find("穆尔图库尔")?.HasPortrait == true && db.Find("伊吉")?.HasPortrait == true && db.Find("守坑人")?.HasPortrait == true &&
               db.Find("伊姆杜") != null && db.Find("塔姆图") != null && db.IsHiddenName("旁白") && db.Find("图库尔")?.DisplayName == "穆尔图库尔",
