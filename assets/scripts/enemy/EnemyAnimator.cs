@@ -42,6 +42,8 @@ public partial class EnemyAnimator : Node
         // 最终 Boss（塔姆图 / 伊姆杜，动画命名清单第三节）
         ["rise"] = false, ["embrace_windup"] = false, ["embrace"] = false, ["embrace_hold"] = true, ["embrace_recover"] = false,
         ["swipe_windup"] = false, ["swipe"] = false, ["swipe_recover"] = false, ["split"] = false, ["summon"] = false, ["defeat"] = false,
+        // 龙蛇泥人：啃咬（缩头 → 扑咬 → 收口）；横扫、等待、逼近和守坑人同名
+        ["bite_windup"] = false, ["bite_strike"] = false, ["bite_recover"] = false,
     };
 
     private const string FlashShaderCode = @"shader_type canvas_item;
@@ -153,8 +155,7 @@ void fragment() {
                 Sprite.SetFrameAndProgress(frames.GetFrameCount(name) - 1, 0f);
                 Sprite.Pause();
             }
-            bool toContent = _body.Data?.GroundToContent ?? false;
-            Layout(Sprite, FrameHeight(frames, name), _body.Data?.ArtScale ?? 1f, toContent ? ContentBottom(frames, name) : 0f);
+            Layout(Sprite, FrameHeight(frames, name), _body.Data?.ArtScale ?? 1f, GroundFor(_body.Data, frames, name));
         }
         else
         {
@@ -211,6 +212,17 @@ void fragment() {
         float ground = contentBottom > 0f && contentBottom <= frameHeight ? contentBottom : frameHeight;
         sprite.Offset = new Vector2(0f, frameHeight * 0.5f - ground);
         sprite.Position = Vector2.Zero;
+    }
+
+    /// <summary>
+    /// 这段动画按哪一行贴地（交给 <see cref="Layout"/> 的 contentBottom）：数据的 ArtGroundLines 写了这个动作就用它，
+    /// 否则 GroundToContent 时用最低的不透明像素，再否则 0（帧底边）。
+    /// </summary>
+    public static float GroundFor(EnemyData data, SpriteFrames frames, string animation)
+    {
+        if (data == null) return 0f;
+        if (data.ArtGroundLines != null && data.ArtGroundLines.TryGetValue(animation, out float line) && line > 0f) return line;
+        return data.GroundToContent ? ContentBottom(frames, animation) : 0f;
     }
 
     /// <summary>算过的「动画里最低的不透明像素」：图路径 + 区域 → 结果（同一张图只算一次）。</summary>

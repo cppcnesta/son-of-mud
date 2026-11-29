@@ -121,10 +121,21 @@ public partial class EnemySprite : AnimatedSprite2D
         if (Animation != shown) Animation = shown;
         Frame = 0;
         bool toContent = data != null && data.Get("GroundToContent").VariantType == Variant.Type.Bool && data.Get("GroundToContent").AsBool();
-        EnemyAnimator.Layout(this, height, artScale, toContent ? EnemyAnimator.ContentBottom(frames, shown) : 0f);
+        float ground = PreviewGroundLine(data, preview);
+        EnemyAnimator.Layout(this, height, artScale, ground > 0f ? ground : toContent ? EnemyAnimator.ContentBottom(frames, shown) : 0f);
         FlipH = PreviewFlip();
         PreviewAction = preview;
         PreviewShown = true;
+    }
+
+    /// <summary>数据里这个动作的脚底行（ArtGroundLines，编辑器里按属性名读）；没写返回 0。</summary>
+    public static float PreviewGroundLine(Resource data, string action)
+    {
+        if (data == null) return 0f;
+        Variant lines = data.Get("ArtGroundLines");
+        if (lines.VariantType != Variant.Type.Dictionary) return 0f;
+        var dict = lines.AsGodotDictionary();
+        return dict.TryGetValue(action, out Variant value) && value.VariantType is Variant.Type.Float or Variant.Type.Int ? (float)value.AsDouble() : 0f;
     }
 
     /// <summary>还原成显示预览之前的样子（自动生成的帧拿掉，手动帧保持原样）。</summary>

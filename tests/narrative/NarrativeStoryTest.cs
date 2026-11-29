@@ -193,10 +193,18 @@ public partial class NarrativeStoryTest : NarrativeFlowBase
 
         await Enter("S2_04");
         Check(!Obj("Story_Tamtu").Visible && !GateOpen("S2_06"), "S2_04 龙蛇倒下之前：塔姆图雕像还没出现，通往 S2_06 的门关着");
-        bool dragon = await Use("Story_DragonFall", "（占位）打倒龙蛇");
+        // 龙蛇泥人是真的 Boss 了（战斗细节见 tests/enemy/DragonFlowTest）：这里直接把它打到 0 血，看倒下后的剧情
+        var boss = Obj("Dragon") as SonOfMud.Enemy.Bosses.Dragon.DragonBoss;
+        bool dragon = boss != null && Obj("Story_DragonFall") == null;
+        if (boss != null)
+        {
+            boss.ProcessMode = ProcessModeEnum.Inherit;
+            boss.HurtBox.Receive(new SonOfMud.Combat.Hit { AttackId = "story_test_dragon", Damage = 9999f, SourcePosition = Player.GlobalPosition, Source = Player });
+            dragon &= await WaitUntil(() => Narr.MainActive && Narr.MainLabel == "龙蛇·倒下", 180);
+        }
         List<string> fall = await Play();
-        Check(dragon && fall.FirstOrDefault() == "泥人：祂……爱过我们……" && Flag("boss_dragon") && GateOpen("S2_06") && Obj("Story_Tamtu").Visible,
-            $"S2_04 占位“打倒龙蛇”：四句对话，boss_dragon 成立，门打开，塔姆图雕像出现（{Show(fall)}）");
+        Check(dragon && fall.FirstOrDefault() == "泥人：祂……爱过我们……" && fall.Count == 4 && Flag("boss_dragon") && GateOpen("S2_06") && Obj("Story_Tamtu").Visible && !boss.Visible,
+            $"S2_04 打倒龙蛇泥人（按 E 的占位已去掉）：龙蛇消失，四句对话，boss_dragon 成立，门打开，塔姆图雕像出现（{Show(fall)}）");
         bool tamtu = await Use("Story_Tamtu", "触碰雕像");
         List<string> sea = await Play();
         Check(tamtu && sea.Any(l => l.StartsWith("[sea_war]塔姆图：这血")) && !Narr.Cg.IsShowing && Obj("Tablet_destiny").Visible,

@@ -122,7 +122,7 @@ public partial class EnemyUnitTest : LabSuiteBase
         string[] files = DirAccess.GetFilesAt("res://assets/data/enemy").Where(f => f.EndsWith(".tres")).OrderBy(f => f, System.StringComparer.Ordinal).ToArray();
         string[] scenes = DirAccess.GetFilesAt("res://assets/scenes/enemy").Where(f => f.EndsWith(".tscn")).OrderBy(f => f, System.StringComparer.Ordinal).ToArray();
         Check(files.SequenceEqual(new[] { "devout.tres", "devout_liver.tres", "mason.tres", "mason_strike.tres", "prayer.tres", "prayer_swipe.tres", "temple_guard.tres", "temple_guard_spear.tres" })
-              && scenes.SequenceEqual(new[] { "devout.tscn", "keeper.tscn", "mason.tscn", "prayer.tscn", "temple_guard.tscn" }),
+              && scenes.SequenceEqual(new[] { "devout.tscn", "dragon.tscn", "imdugud.tscn", "keeper.tscn", "mason.tscn", "prayer.tscn", "tammuz.tscn", "temple_guard.tscn" }),
             $"改名：小怪数据和场景都换成新 id（朝圣者 + 跪拜泥人 → prayer，持铲工人 → devout，持锤工人 → mason，守卫 → temple_guard）：{string.Join(",", files)} / {string.Join(",", scenes)}");
 
         Check(prayer.Kind == "prayer" && prayer.DisplayName == "祈祷泥人" && prayer.MaxHealth == 30 && prayer.Behaviour == EnemyBehaviour.Passive && prayer.VisionRange == 0f
@@ -350,15 +350,23 @@ public partial class EnemyUnitTest : LabSuiteBase
             }
             scene.Free();
         }
-        string[] others = { "S1_01", "S1_02", "S1_04", "S1_06", "S1_07", "S1_08", "S2_04", "S2_05", "S2_06", "S3_03" };
+        string[] others = { "S1_01", "S1_02", "S1_04", "S1_06", "S1_07", "S1_08", "S2_05", "S2_06", "S3_03" };
         foreach (string room in others)
         {
             Node scene = GD.Load<PackedScene>(RoomPath(room)).Instantiate();
             if (FindAll<EnemyBody>(scene).Count > 0) problems.Add($"{room} 不该有敌人");
             scene.Free();
         }
+        // S2_04 只有龙蛇泥人一个（Boss，不在文字图的锚点表里，位置是原来按 E 占位的地方）
+        {
+            Node scene = GD.Load<PackedScene>(RoomPath("S2_04")).Instantiate();
+            var all = FindAll<EnemyBody>(scene);
+            if (all.Count != 1 || all[0] is not SonOfMud.Enemy.Bosses.Dragon.DragonBoss || ((Node)all[0]).Name != "Dragon")
+                problems.Add($"S2_04 应该只有龙蛇泥人 Dragon，实际 {all.Count} 个");
+            scene.Free();
+        }
         Check(problems.Count == 0 && found.Count == Layout.Length,
-            $"摆放：S1_03 祈祷泥人 5 + 虔诚泥人 2、S1_05 守坑人、S2_01–S2_03 塔庙泥匠 2 + 虔诚泥人 3 + 塔庙泥卫 1、S3_01 塔庙泥卫、S3_02 祈祷泥人 4，都站在文字图的锚点格里；其他房间没有敌人" + (problems.Count > 0 ? "：" + string.Join("; ", problems.Take(6)) : ""));
+            $"摆放：S1_03 祈祷泥人 5 + 虔诚泥人 2、S1_05 守坑人、S2_01–S2_03 塔庙泥匠 2 + 虔诚泥人 3 + 塔庙泥卫 1、S3_01 塔庙泥卫、S3_02 祈祷泥人 4，都站在文字图的锚点格里；S2_04 只有龙蛇泥人；其他房间没有敌人" + (problems.Count > 0 ? "：" + string.Join("; ", problems.Take(6)) : ""));
 
         Node s105 = GD.Load<PackedScene>(RoomPath("S1_05")).Instantiate();
         var lockNode = s105.GetNodeOrNull<SonOfMud.World.ArenaLock>("Objects/ArenaLock");

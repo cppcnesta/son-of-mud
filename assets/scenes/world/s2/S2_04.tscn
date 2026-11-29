@@ -15,6 +15,8 @@
 [ext_resource type="Script" uid="uid://gcj5me3gasqr" path="res://assets/scripts/narrative/world/StoryTrigger.cs" id="n_story"]
 [ext_resource type="Script" uid="uid://bo6j7mpht131e" path="res://assets/scripts/narrative/world/TabletPickup.cs" id="n_tablet"]
 [ext_resource type="Texture2D" uid="uid://bnbu7xtcj7axw" path="res://assets/art/collectible/spr_collectible_prayer_statue_1x1.png" id="statue_art"]
+[ext_resource type="PackedScene" path="res://assets/scenes/enemy/dragon.tscn" id="e_dragon"]
+[ext_resource type="Script" uid="uid://b541qn8838bqs" path="res://assets/scripts/world/ArenaLock.cs" id="e_lock"]
 
 [sub_resource type="Resource" id="Gate_S2_04_1"]
 script = ExtResource("n_req")
@@ -24,8 +26,8 @@ LockedText = "龙蛇泥人还挡着路。"
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_carjh"]
 size = Vector2(64, 312)
 
-[sub_resource type="RectangleShape2D" id="Shape_Story_DragonFall"]
-size = Vector2(96, 160)
+[sub_resource type="RectangleShape2D" id="Shape_ArenaLock"]
+size = Vector2(64, 256)
 
 [sub_resource type="Resource" id="Req_Story_Tamtu"]
 script = ExtResource("n_req")
@@ -171,26 +173,6 @@ Requirement = SubResource("Gate_S2_04_1")
 position = Vector2(0, -156)
 shape = SubResource("RectangleShape2D_carjh")
 
-[node name="Story_DragonFall" type="Area2D" parent="Objects" unique_id=188893176]
-position = Vector2(1648, 1220)
-script = ExtResource("n_story")
-ScriptId = "t_site"
-Label = "龙蛇·倒下"
-PromptText = "（占位）打倒龙蛇"
-Once = true
-
-[node name="Shape" type="CollisionShape2D" parent="Objects/Story_DragonFall" unique_id=618618731]
-position = Vector2(204, -93)
-shape = SubResource("Shape_Story_DragonFall")
-
-[node name="Placeholder" type="ColorRect" parent="Objects/Story_DragonFall" unique_id=1948698983]
-offset_left = 175.0
-offset_top = -159.0
-offset_right = 233.0
-offset_bottom = -31.0
-mouse_filter = 2
-color = Color(0.45, 0.38, 0.3, 1)
-
 [node name="Story_Tamtu" type="Area2D" parent="Objects" unique_id=258930143]
 position = Vector2(1776, 1220)
 script = ExtResource("n_story")
@@ -224,3 +206,16 @@ position = Vector2(521, -53)
 scale = Vector2(0.0897196, 0.0897196)
 texture = ExtResource("art_tablet_of_destiny")
 offset = Vector2(0, -267.5)
+
+[node name="Dragon" parent="Objects" instance=ExtResource("e_dragon")]
+position = Vector2(1852, 1220)
+Arena = Rect2(400, -28, 2416, 1260)
+
+[node name="ArenaLock" type="StaticBody2D" parent="Objects"]
+position = Vector2(32, 1220)
+script = ExtResource("e_lock")
+BossId = &"dragon"
+
+[node name="Shape" type="CollisionShape2D" parent="Objects/ArenaLock"]
+position = Vector2(0, -128)
+shape = SubResource("Shape_ArenaLock")
