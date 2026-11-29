@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://assets/scripts/narrative/data/CgData.cs" id="1_cg"]
 [ext_resource type="PackedScene" path="res://assets/scenes/narrative/cg/cg_sea_war.tscn" id="2_scene"]
+[ext_resource type="AudioStream" path="res://assets/audio/bgm/bgm_cg1.wav" id="9_music"]
 
 [resource]
 script = ExtResource("1_cg")
@@ -9,3 +10,4 @@ Id = "sea_war"
 Title = "CG3「海中之战」"
 PlaceholderColor = Color(0.08, 0.16, 0.2, 1)
 AnimatedScene = ExtResource("2_scene")
+Music = ExtResource("9_music")

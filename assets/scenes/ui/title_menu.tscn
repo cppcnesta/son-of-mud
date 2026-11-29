@@ -19,6 +19,7 @@
 [ext_resource type="Texture2D" uid="uid://cqcgqyjbqvj8q" path="res://assets/art/ui/title/tex_ui_title_language.png" id="t_language"]
 [ext_resource type="Texture2D" uid="uid://dfhjyfyqqpkbn" path="res://assets/art/ui/title/tex_ui_title_title.png" id="t_title"]
 [ext_resource type="Texture2D" uid="uid://dq088u25ru1jo" path="res://assets/art/ui/title/tex_ui_title_title_glow.png" id="t_title_glow"]
+[ext_resource type="AudioStream" path="res://assets/audio/bgm/bgm_maintheme.wav" id="m_theme"]
 
 [sub_resource type="Gradient" id="Dust_Fade"]
 offsets = PackedFloat32Array(0, 0.2, 0.75, 1)
@@ -600,6 +601,12 @@ expand_mode = 1
 [node name="Idle" type="AnimationPlayer" parent="." unique_id=944687132]
 libraries/ = SubResource("AnimLib")
 autoplay = &"intro"
+
+[node name="Music" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("m_theme")
+volume_db = -6.0
+autoplay = true
+bus = &"Music"
 
 [node name="Overlay" type="ColorRect" parent="." unique_id=384147279]
 visible = false

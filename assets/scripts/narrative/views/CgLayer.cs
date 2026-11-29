@@ -1,4 +1,5 @@
 using Godot;
+using SonOfMud.Core;
 using SonOfMud.Narrative.Data;
 
 namespace SonOfMud.Narrative.Views;
@@ -6,6 +7,7 @@ namespace SonOfMud.Narrative.Views;
 /// <summary>
 /// CG 层：铺满全屏，盖在世界上面、对话框下面。界面在 cg_layer.tscn：Placeholder（色块）/ Image（CG 图）/ Caption（没有图时的标题）。有正式图时显示图；没有时铺 PlaceholderColor 色块，中间写标题（技术占位）。
 /// 渐变用 Tween（暂停时照常进行）。
+/// CG 数据填了配乐（CgData.Music）时，显示出来就让 BGM 换成这首（MusicCue），关掉 CG 时换回地图 BGM。
 /// </summary>
 [GlobalClass]
 public partial class CgLayer : Control
@@ -42,6 +44,7 @@ public partial class CgLayer : Control
         _caption.Text = data.Texture == null ? data.Title : "";
         Visible = true;
         FadeTo(1f, seconds);
+        MusicCue.Request(data.Music, MusicCue.Cg);
     }
 
     public void Hide(float seconds)
@@ -49,6 +52,7 @@ public partial class CgLayer : Control
         if (!IsShowing && !Visible) return;
         CurrentId = "";
         FadeTo(0f, seconds);
+        MusicCue.Release(MusicCue.Cg);
     }
 
     // ---------- 动画 CG ----------
@@ -76,6 +80,7 @@ public partial class CgLayer : Control
         _placeholder.Color = Colors.Black;
         Visible = true;
         FadeTo(1f, seconds);
+        MusicCue.Request(data.Music, MusicCue.Cg);
         return cg;
     }
 
@@ -89,6 +94,7 @@ public partial class CgLayer : Control
         Animated = null;
         CurrentId = "";
         FadeTo(0f, 0f);
+        MusicCue.Release(MusicCue.Cg);
     }
 
     private void FreeAnimated()

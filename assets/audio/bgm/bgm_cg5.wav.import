@@ -2,13 +2,13 @@
 
 importer="wav"
 type="AudioStreamWAV"
-uid="uid://buwsroqdlp6or"
-path="res://.godot/imported/bgm_s1.wav-5840349c4a1d65ecc0a2023fab914b54.sample"
+uid="uid://cg4fpjdj6347j"
+path="res://.godot/imported/bgm_cg5.wav-e8c748843d2dd43e6205b82841cb5810.sample"
 
 [deps]
 
-source_file="res://assets/audio/bgm/bgm_s1.wav"
-dest_files=["res://.godot/imported/bgm_s1.wav-5840349c4a1d65ecc0a2023fab914b54.sample"]
+source_file="res://assets/audio/bgm/bgm_cg5.wav"
+dest_files=["res://.godot/imported/bgm_cg5.wav-e8c748843d2dd43e6205b82841cb5810.sample"]
 
 [params]
 
