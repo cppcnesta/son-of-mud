@@ -10,7 +10,6 @@
 [ext_resource type="PackedScene" path="res://assets/scenes/enemy/devout.tscn" id="12_5gylj"]
 [ext_resource type="Script" uid="uid://ch5qwe022smnk" path="res://assets/scripts/world/ConditionalTerrain.cs" id="16_koie0"]
 [ext_resource type="Script" uid="uid://bkv2lvag413ju" path="res://assets/scripts/core/GateRequirement.cs" id="17_sca4q"]
-[ext_resource type="Script" path="res://assets/scripts/world/ConditionalVisibility.cs" id="w_condvis"]
 [ext_resource type="Texture2D" uid="uid://b45qnnoryfoui" path="res://assets/art/item/spr_item_life_bread_1x1.png" id="art_life_bread"]
 [ext_resource type="Texture2D" uid="uid://dll8bucqa5p1" path="res://assets/art/world/bg/s1/tex_bg_s1_04_far_01.png" id="bg_2_neb4k"]
 [ext_resource type="Texture2D" uid="uid://bnn47u5vmgern" path="res://assets/art/world/bg/s1/tex_bg_s1_04_far_02.png" id="bg_3_5gylj"]
@@ -18,6 +17,7 @@
 [ext_resource type="Texture2D" uid="uid://c7kbjxgg52q63" path="res://assets/art/world/bg/s1/tex_bg_s1_04_front.png" id="bg_5_0sopn"]
 [ext_resource type="Script" uid="uid://gcj5me3gasqr" path="res://assets/scripts/narrative/world/StoryTrigger.cs" id="n_story"]
 [ext_resource type="Script" uid="uid://u32l3axuqp6h" path="res://assets/scripts/narrative/world/TutorialZone.cs" id="n_tutorial"]
+[ext_resource type="Script" uid="uid://d2u8rn4mslw8h" path="res://assets/scripts/world/ConditionalVisibility.cs" id="w_condvis"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_5gylj"]
 size = Vector2(106, 52)
@@ -212,13 +212,12 @@ shape = SubResource("Shape_Tutorial_Block")
 [node name="ConditionalTerrain" type="TileMapLayer" parent="." unique_id=2053792494]
 visible = false
 position = Vector2(0, -8)
-tile_map_data = PackedByteArray("AAALABMAAAAAAAAAAAALABIAAAAAAAAAAAALABEAAAAAAAAAAAAMABEAAAAAAAAAAAAMABAAAAAAAAAAAAAMAA8AAAAAAAAAAAAMAA4AAAAAAAAAAAAMAA0AAAAAAAAAAAAMAAwAAAAAAAAAAAANAAwAAAAAAAAAAAANAAsAAAAAAAAAAAANAAoAAAAAAAAAAAANAAkAAAAAAAAAAAANAAgAAAAAAAAAAAANAAcAAAAAAAAAAAAOAAcAAAAAAAAAAAAOAAYAAAAAAAAAAAAOAAUAAAAAAAAAAAAOAAQAAAAAAAAAAAAOAAMAAAAAAAAAAAAOAAIAAAAAAAAAAAAPAAIAAAAAAAAAAAAPAAEAAAAAAAAAAAAPAAAAAAAAAAAAAAA=")
+tile_map_data = PackedByteArray("AAALABMAAAACAAAAAAALABIAAAACAAAAAAALABEAAAACAAAAAAALABAAAAACAAAAAAAMABAAAAACAAAAAAAMAA8AAAACAAAAAAAMAA4AAAACAAAAAAAMAA0AAAACAAAAAAANAA0AAAACAAAAAAANAAwAAAACAAAAAAANAAsAAAACAAAAAAANAAoAAAACAAAAAAANAAkAAAACAAAAAAAOAAkAAAACAAAAAAAOAAgAAAACAAAAAAAOAAcAAAACAAAAAAAOAAYAAAACAAAAAAAOAAUAAAACAAAAAAAOAAQAAAACAAAAAAAOAAMAAAACAAAAAAAPAAMAAAACAAAAAAAPAAIAAAACAAAAAAA=")
 tile_set = ExtResource("4_gxail")
 script = ExtResource("16_koie0")
 Requirement = SubResource("Resource_5als5")
-ShowTiles = false
 
-[node name="ShowAfterKeeper" type="Node" parent="."]
+[node name="ShowAfterKeeper" type="Node" parent="." unique_id=706560368]
 script = ExtResource("w_condvis")
 Requirement = SubResource("Req_AfterKeeper")
 Targets = Array[NodePath]([NodePath("../Background/Front/Front02")])
