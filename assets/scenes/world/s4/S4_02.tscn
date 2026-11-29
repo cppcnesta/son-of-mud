@@ -14,6 +14,7 @@
 [ext_resource type="Script" uid="uid://bkv2lvag413ju" path="res://assets/scripts/core/GateRequirement.cs" id="8_f08j3"]
 [ext_resource type="Script" uid="uid://gcj5me3gasqr" path="res://assets/scripts/narrative/world/StoryTrigger.cs" id="n_story"]
 [ext_resource type="Script" uid="uid://bo6j7mpht131e" path="res://assets/scripts/narrative/world/TabletPickup.cs" id="n_tablet"]
+[ext_resource type="Texture2D" uid="uid://crytns4vki0wr" path="res://assets/art/collectible/spr_collectible_tablet_summit_1x1.png" id="art_tablet_summit"]
 
 [sub_resource type="RectangleShape2D" id="Shape_Tablet_gate_1"]
 size = Vector2(80, 96)
@@ -164,6 +165,12 @@ TabletId = "gate_1"
 [node name="Shape" type="CollisionShape2D" parent="Objects/Tablet_gate_1" unique_id=2022166314]
 position = Vector2(-482, -69)
 shape = SubResource("Shape_Tablet_gate_1")
+
+[node name="Art" type="Sprite2D" parent="Objects/Tablet_gate_1" unique_id=150264252]
+position = Vector2(-482, 36)
+scale = Vector2(0.142433, 0.142433)
+texture = ExtResource("art_tablet_summit")
+offset = Vector2(0, -168.5)
 
 [node name="Story_SevenGates" type="Area2D" parent="Objects" unique_id=897271031]
 position = Vector2(496, 192)

@@ -34,6 +34,15 @@ public partial class Projectile : HitBox
     public Texture2D Texture { get; set; }
     /// <summary>源图像素 ÷ 游戏像素（和角色美术一样）。</summary>
     public const float TextureSourceScale = 4f;
+    /// <summary>图横排几帧（见 ProjectileSpec.TextureFrames）。</summary>
+    public int TextureFrames { get; set; } = 1;
+    public float TextureFps { get; set; } = 12f;
+    /// <summary>这一个投掷物用的「源图像素 ÷ 游戏像素」。</summary>
+    public float SourceScale { get; set; } = TextureSourceScale;
+    /// <summary>图朝飞行方向转。</summary>
+    public bool FaceVelocity { get; set; } = true;
+    /// <summary>现在画的是第几帧（测试用）。</summary>
+    public int CurrentFrame => TextureFrames <= 1 ? 0 : (int)(Age * Mathf.Max(TextureFps, 0.01f)) % TextureFrames;
 
     /// <summary>已经飞了多久（秒）。</summary>
     public float Age { get; private set; }
@@ -66,6 +75,10 @@ public partial class Projectile : HitBox
             MaxLifetime = spec?.MaxLifetime ?? 4f,
             Tint = spec?.Tint ?? new Color(0.55f, 0.2f, 0.16f),
             Texture = spec?.Texture,
+            TextureFrames = Mathf.Max(spec?.TextureFrames ?? 1, 1),
+            TextureFps = spec?.TextureFps ?? 12f,
+            SourceScale = spec != null && spec.TextureSourceScale > 0f ? spec.TextureSourceScale : TextureSourceScale,
+            FaceVelocity = spec?.FaceVelocity ?? true,
         };
         projectile.Setup(team, spec?.Radius ?? DefaultRadius, hit);
         parent.AddChild(projectile);
@@ -198,11 +211,16 @@ public partial class Projectile : HitBox
             DrawCircle(Vector2.Zero, Radius, Tint);
             return;
         }
-        // 图画朝左：朝飞行方向转（速度为 0 时朝左不转）
-        float angle = Velocity.LengthSquared() > 0.01f ? Velocity.Angle() + Mathf.Pi : 0f;
-        float scale = 1f / TextureSourceScale;
-        DrawSetTransform(Vector2.Zero, angle, new Vector2(scale, scale));
-        DrawTexture(Texture, -Texture.GetSize() * 0.5f);
+        // 图画朝左：朝飞行方向转（速度为 0 时朝左不转）；翻滚类的图不转，往右飞时水平翻过来
+        bool turn = FaceVelocity && Velocity.LengthSquared() > 0.01f;
+        float angle = turn ? Velocity.Angle() + Mathf.Pi : 0f;
+        float scale = 1f / Mathf.Max(SourceScale, 0.01f);
+        float flip = !FaceVelocity && Velocity.X > 0f ? -1f : 1f;
+        DrawSetTransform(Vector2.Zero, angle, new Vector2(scale * flip, scale));
+        int frames = Mathf.Max(TextureFrames, 1);
+        var cell = new Vector2(Texture.GetWidth() / (float)frames, Texture.GetHeight());
+        var source = new Rect2(new Vector2(cell.X * CurrentFrame, 0f), cell);
+        DrawTextureRectRegion(Texture, new Rect2(-cell * 0.5f, cell), source);
         DrawSetTransform(Vector2.Zero, 0f, Vector2.One);
     }
 

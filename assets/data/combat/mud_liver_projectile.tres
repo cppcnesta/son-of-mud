@@ -1,6 +1,7 @@
 [gd_resource type="Resource" script_class="ProjectileSpec" format=3]
 
 [ext_resource type="Script" path="res://assets/scripts/combat/ProjectileSpec.cs" id="1"]
+[ext_resource type="Texture2D" uid="uid://5u74k2uxe0iq" path="res://assets/art/item/spr_item_mud_liver_fly_4x1.png" id="2"]
 
 [resource]
 script = ExtResource("1")
@@ -8,3 +9,8 @@ Gravity = 1200.0
 Radius = 10.0
 MaxLifetime = 4.0
 Tint = Color(0.55, 0.2, 0.16, 1)
+Texture = ExtResource("2")
+TextureFrames = 4
+TextureFps = 12.0
+TextureSourceScale = 1.333333
+FaceVelocity = false

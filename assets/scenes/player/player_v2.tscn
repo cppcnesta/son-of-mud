@@ -1,4 +1,4 @@
-[gd_scene load_steps=34 format=3]
+[gd_scene load_steps=35 format=3]
 
 [ext_resource type="Script" path="res://assets/scripts/player/PlayerCharacter.cs" id="1"]
 [ext_resource type="Script" path="res://assets/scripts/player/FormController.cs" id="2"]
@@ -10,6 +10,7 @@
 [ext_resource type="Script" path="res://assets/scripts/combat/HitBox.cs" id="8"]
 [ext_resource type="Script" path="res://assets/scripts/core/StateMachine.cs" id="9"]
 [ext_resource type="Script" path="res://assets/scripts/player/PlayerAnimator.cs" id="10"]
+[ext_resource type="Script" path="res://assets/scripts/player/PlayerSprite.cs" id="player_sprite"]
 [ext_resource type="Script" path="res://assets/scripts/player/states/IdleState.cs" id="11"]
 [ext_resource type="Script" path="res://assets/scripts/player/states/RunState.cs" id="12"]
 [ext_resource type="Script" path="res://assets/scripts/player/states/JumpWindupState.cs" id="13"]
@@ -59,6 +60,7 @@ Rules = ExtResource("5")
 shape = SubResource("body_shape")
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
+script = ExtResource("player_sprite")
 
 [node name="FormController" type="Node" parent="."]
 script = ExtResource("2")

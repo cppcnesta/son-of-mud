@@ -9,7 +9,10 @@ namespace SonOfMud.World;
 ///   在第一份被捡起的那一刻就隐藏（地上可能有两份：捡到之前每打死一只同种敌人都会掉）。
 /// - 拾取：先再查一次有没有捡过；记 collected.&lt;编号&gt; = true（只写内存里的进度，存档时随存档落盘）；
 ///   请求 pickups.orph 里同名标签（对话框：名字、说明，小泥偶接着出台词）；有拾取音效就播；自己释放。
+/// - 编辑器里也会运行（[Tool]）：只把 Def 的图挂上（和游戏里一样高、底边中点在原点），摆在场景里就能看到；
+///   这张图是编辑器里临时加的节点，不存进场景。编辑器里不碰进度、不改碰撞设置。
 /// </summary>
+[Tool]
 [GlobalClass]
 public partial class CollectiblePickup : Area2D, IInteractable
 {
@@ -27,16 +30,23 @@ public partial class CollectiblePickup : Area2D, IInteractable
 
     public override void _EnterTree()
     {
+        if (Engine.IsEditorHint()) return;
         if (Events.Instance != null) Events.Instance.VariableChanged += OnVariableChanged;
     }
 
     public override void _ExitTree()
     {
+        if (Engine.IsEditorHint()) return;
         if (Events.Instance != null) Events.Instance.VariableChanged -= OnVariableChanged;
     }
 
     public override void _Ready()
     {
+        if (Engine.IsEditorHint())
+        {
+            ShowEditorArt();
+            return;
+        }
         CollisionLayer = Layers.Interact;
         CollisionMask = 0;
         Monitoring = false;
@@ -44,6 +54,22 @@ public partial class CollectiblePickup : Area2D, IInteractable
             AddChild(new CollisionShape2D { Name = "Shape", Position = new Vector2(0f, -Size.Y * 0.5f), Shape = new RectangleShape2D { Size = Size } });
         if (Def?.Art != null) ArtSprite.Attach(this, Def.Art, ArtHeight);
         Refresh();
+    }
+
+    /// <summary>编辑器里挂上图（检查器里换了 Def 也跟着换）。挂上的节点没有 owner，保存场景时不会存进去。</summary>
+    public void ShowEditorArt()
+    {
+        Texture2D art = Def?.Art;
+        if (GetNodeOrNull<Sprite2D>(ArtSprite.NodeName) is { } old && old.Texture == art) return;
+        GetNodeOrNull<Node>(ArtSprite.NodeName)?.Free();
+        if (art != null) ArtSprite.Attach(this, art, ArtHeight);
+        QueueRedraw();
+    }
+
+    public override void _Process(double delta)
+    {
+        if (Engine.IsEditorHint()) ShowEditorArt();
+        else SetProcess(false);
     }
 
     private void OnVariableChanged(StringName key, Variant value) => Refresh();

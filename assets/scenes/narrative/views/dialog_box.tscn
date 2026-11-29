@@ -5,6 +5,8 @@
 [ext_resource type="Texture2D" uid="uid://mcfcrdm6vq4p" path="res://assets/art/ui/tex_ui_dialog_fill.png" id="3_fill"]
 [ext_resource type="Texture2D" uid="uid://5hr65q87et84" path="res://assets/art/ui/tex_ui_dialog_frame.png" id="4_frame"]
 [ext_resource type="Texture2D" uid="uid://d1yrncvphlj77" path="res://assets/art/ui/tex_ui_arrow_brown.png" id="5_arrow"]
+[ext_resource type="Script" path="res://assets/scripts/core/EditorTexturePreview.cs" id="6_preview"]
+[ext_resource type="Texture2D" uid="uid://r4wm47f27xf3" path="res://assets/data/narrative/portrait/por_mul_tukul.png" id="7_portrait"]
 
 [sub_resource type="StyleBoxEmpty" id="Style_Box"]
 
@@ -179,6 +181,8 @@ grow_vertical = 2
 mouse_filter = 2
 expand_mode = 1
 stretch_mode = 5
+script = ExtResource("6_preview")
+PreviewTexture = ExtResource("7_portrait")
 
 [node name="Caption" type="Label" parent="Portrait" unique_id=598532379]
 layout_mode = 1

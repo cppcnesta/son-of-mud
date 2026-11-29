@@ -13,6 +13,7 @@
 [ext_resource type="Script" uid="uid://bkv2lvag413ju" path="res://assets/scripts/core/GateRequirement.cs" id="7_getj8"]
 [ext_resource type="Texture2D" uid="uid://bx4numxe3k08l" path="res://assets/art/world/bg/s4/tex_bg_s4_07_front.png" id="7_l36jl"]
 [ext_resource type="Script" uid="uid://bo6j7mpht131e" path="res://assets/scripts/narrative/world/TabletPickup.cs" id="n_tablet"]
+[ext_resource type="Texture2D" uid="uid://crytns4vki0wr" path="res://assets/art/collectible/spr_collectible_tablet_summit_1x1.png" id="art_tablet_summit"]
 
 [sub_resource type="Resource" id="Gate_S4_07_2"]
 script = ExtResource("7_getj8")
@@ -178,6 +179,12 @@ TabletId = "gate_6"
 [node name="Shape" type="CollisionShape2D" parent="Objects/Tablet_gate_6" unique_id=546929127]
 position = Vector2(450, -88)
 shape = SubResource("Shape_Tablet_gate_6")
+
+[node name="Art" type="Sprite2D" parent="Objects/Tablet_gate_6" unique_id=1936330628]
+position = Vector2(450, -28)
+scale = Vector2(0.142433, 0.142433)
+texture = ExtResource("art_tablet_summit")
+offset = Vector2(0, -168.5)
 
 [node name="Gate_I" type="StaticBody2D" parent="Objects" unique_id=209970823]
 position = Vector2(1344, 672)

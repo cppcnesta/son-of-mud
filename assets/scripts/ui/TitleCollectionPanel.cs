@@ -3,6 +3,7 @@ using System.Linq;
 using Godot;
 using SonOfMud.Core;
 using SonOfMud.Narrative.Data;
+using SonOfMud.Narrative.Views;
 
 namespace SonOfMud.UI;
 
@@ -10,7 +11,8 @@ namespace SonOfMud.UI;
 /// 主页面的「收集」面板（title_menu.tscn 的 CollectionPanel）。两个页签，内容按跨存档记录 CollectionRecord 显示：
 /// - 泥板：按地图顺序列出全部泥板（TabletIds）。捡到过的显示正文：没通关是残缺版，通关后有完整版的显示完整版；
 ///   没捡到过的照样列出标题，正文只写 NotCollectedText。
-/// - CG：按 CG1～CG8 列出（CgIds）。没解锁写 LockedText；解锁了显示标题和图（有静态图显示图，动画 CG 和没交图的显示占位色块 + 标题）。
+/// - CG：按 CG1～CG8 列出（CgIds）。没解锁写 LockedText；解锁了显示标题和画面：动画 CG 在 CgView 里缩小循环播放（和剧情里同一个动画场景），
+///   有静态图显示图，都没有（还没交图）才显示占位色块 + 标题。
 /// 操作：上下键 / 鼠标选条目，左右键或点页签换页。开关、遮罩、Esc 由 TitleMenu 管。
 /// </summary>
 public partial class TitleCollectionPanel : Control
@@ -29,6 +31,8 @@ public partial class TitleCollectionPanel : Control
     [Export] public TextureRect CgImage { get; set; }
     [Export] public ColorRect CgPlaceholder { get; set; }
     [Export] public Label CgPlaceholderLabel { get; set; }
+    /// <summary>动画 CG 按这个画面大小摆（和游戏画面一样），放进 CgView 时整体缩小。</summary>
+    [Export] public Vector2I CgCanvasSize { get; set; } = new(1152, 648);
 
     /// <summary>泥板按地图顺序（地图一 → 地图四，最后是结局里的「名字」「星」）。</summary>
     [Export] public string[] TabletIds { get; set; } =
@@ -51,6 +55,9 @@ public partial class TitleCollectionPanel : Control
     public IReadOnlyList<string> ItemTexts => Enumerable.Range(0, List?.ItemCount ?? 0).Select(i => List.GetItemText(i)).ToList();
 
     private NarrativeSettings _narrative;
+    /// <summary>正在 CgView 里播的动画 CG（运行时建，不存进场景）。</summary>
+    public AnimatedCg AnimatedCg { get; private set; }
+    private SubViewportContainer _animatedHost;
 
     public override void _Ready()
     {
@@ -112,6 +119,7 @@ public partial class TitleCollectionPanel : Control
 
     private void ShowTablet(string id)
     {
+        ClearAnimated();
         if (CgView != null) CgView.Visible = false;
         if (EntryBody != null) EntryBody.Visible = true;
         TabletData data = LoadTablet(id);
@@ -145,6 +153,7 @@ public partial class TitleCollectionPanel : Control
 
     private void ShowCg(string id)
     {
+        ClearAnimated();
         if (EntryBody != null) EntryBody.Visible = false;
         CgData data = LoadCg(id);
         bool open = id != null && CollectionRecord.HasCg(id);
@@ -156,7 +165,8 @@ public partial class TitleCollectionPanel : Control
         }
         ShowEntryName(data?.Title ?? id);
         if (CgView != null) CgView.Visible = true;
-        bool hasImage = data?.Texture != null;
+        bool animated = ShowAnimated(data);
+        bool hasImage = !animated && data?.Texture != null;
         if (CgImage != null)
         {
             CgImage.Texture = data?.Texture;
@@ -164,10 +174,54 @@ public partial class TitleCollectionPanel : Control
         }
         if (CgPlaceholder != null)
         {
-            CgPlaceholder.Visible = !hasImage;
+            CgPlaceholder.Visible = !hasImage && !animated;
             if (data != null) CgPlaceholder.Color = data.PlaceholderColor;
         }
         if (CgPlaceholderLabel != null) CgPlaceholderLabel.Text = data?.Title ?? "";
+    }
+
+    /// <summary>在 CgView 里放出这个 CG 的动画场景（按 CgCanvasSize 摆好再整体缩小），播完从头再播。没有动画场景返回 false。</summary>
+    private bool ShowAnimated(CgData data)
+    {
+        if (CgView == null || data?.AnimatedScene == null) return false;
+        if (data.AnimatedScene.Instantiate() is not AnimatedCg cg) return false;
+        var viewport = new SubViewport
+        {
+            Name = "Viewport",
+            Size = CgCanvasSize,
+            TransparentBg = false,
+            HandleInputLocally = false,
+            RenderTargetUpdateMode = SubViewport.UpdateMode.WhenVisible,
+        };
+        _animatedHost = new SubViewportContainer
+        {
+            Name = "Animated",
+            Stretch = false,
+            MouseFilter = MouseFilterEnum.Ignore,
+            Size = CgCanvasSize,
+            Scale = new Vector2(CgView.Size.X / CgCanvasSize.X, CgView.Size.Y / CgCanvasSize.Y),
+        };
+        viewport.AddChild(cg);
+        _animatedHost.AddChild(viewport);
+        CgView.AddChild(_animatedHost);
+        AnimatedCg = cg;
+        Loop(cg);
+        return true;
+    }
+
+    private void Loop(AnimatedCg cg)
+    {
+        if (cg != AnimatedCg || !IsInstanceValid(cg)) return;
+        string error = cg.Begin(() => Callable.From(() => Loop(cg)).CallDeferred());
+        if (error != null) GD.PushWarning("[收集] " + error);
+    }
+
+    /// <summary>拿掉正在播的动画 CG。</summary>
+    private void ClearAnimated()
+    {
+        AnimatedCg = null;
+        if (_animatedHost != null && IsInstanceValid(_animatedHost)) _animatedHost.QueueFree();
+        _animatedHost = null;
     }
 
     private void ShowEntryName(string text)
@@ -177,5 +231,7 @@ public partial class TitleCollectionPanel : Control
 
     /// <summary>现在显示的 CG 是不是占位色块（测试用）。</summary>
     public bool ShowingCgPlaceholder => CgView != null && CgView.Visible && CgPlaceholder != null && CgPlaceholder.Visible;
+    /// <summary>现在在 CgView 里播的是动画 CG（测试用）。</summary>
+    public bool ShowingCgAnimation => CgView != null && CgView.Visible && AnimatedCg != null && IsInstanceValid(AnimatedCg) && AnimatedCg.Playing;
     public bool ShowingCgImage => CgView != null && CgView.Visible && CgImage != null && CgImage.Visible && CgImage.Texture != null;
 }
