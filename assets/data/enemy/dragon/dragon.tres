@@ -1,0 +1,54 @@
+[gd_resource type="Resource" script_class="DragonData" format=3]
+
+[ext_resource type="Script" path="res://assets/scripts/enemy/bosses/dragon/DragonData.cs" id="1"]
+[ext_resource type="Resource" path="res://assets/data/enemy/dragon/sweep.tres" id="2"]
+[ext_resource type="Resource" path="res://assets/data/enemy/dragon/bite.tres" id="3"]
+[ext_resource type="Resource" path="res://assets/data/enemy/dragon/stagger.tres" id="4"]
+
+[resource]
+script = ExtResource("1")
+SweepSpec = ExtResource("2")
+BiteSpec = ExtResource("3")
+Stagger = ExtResource("4")
+Kind = &"dragon"
+DisplayName = "母神之兽"
+MaxHealth = 180
+Behaviour = 1
+MoveSpeed = 160.0
+BodySize = Vector2(520, 400)
+Tint = Color(0.48, 0.23, 0.19, 1)
+ArtCanvas = 256.0
+ArtScale = 4.0
+ArtFacesRight = false
+GroundToContent = false
+ArtGroundLines = Dictionary[String, float]({"approach": 507.0, "bite_recover": 519.0, "bite_strike": 506.0, "bite_windup": 506.0, "dormant": 477.0, "sweep_strike": 437.0, "sweep_windup": 495.0})
+VisionRange = 0.0
+DeathSound = "Boss01_Death"
+HeadReach = 340.0
+StopDistance = 110.0
+TooClose = 220.0
+AttackGap = 0.8
+TurnDeadzone = 60.0
+ArenaMargin = 40.0
+SweepRange = 140.0
+SweepWindup = 0.8
+SweepActive = 0.2
+SweepRecover = 0.5
+SweepRecoverMultiplier = 2.0
+SweepCooldown = 5.0
+SweepReducesBite = 3.0
+BiteRange = 260.0
+Bites = 3
+BiteWindup = 0.35
+BiteActive = 0.12
+BiteGap = 0.23
+BiteRecover = 0.6
+BiteLunge = 60.0
+BiteCooldown = 8.0
+Phase2At = 0.5
+Phase2WindupScale = 0.8
+Phase2Bites = 4
+DefeatFlash = 1.0
+StoryScript = "t_site"
+FightLabel = "龙蛇·战斗"
+DefeatLabel = "龙蛇·倒下"

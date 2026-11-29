@@ -1,0 +1,128 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://assets/scripts/enemy/bosses/dragon/DragonBoss.cs" id="1"]
+[ext_resource type="Resource" path="res://assets/data/enemy/dragon/dragon.tres" id="2"]
+[ext_resource type="Script" path="res://assets/scripts/combat/Stats.cs" id="3"]
+[ext_resource type="Script" path="res://assets/scripts/combat/HurtBox.cs" id="4"]
+[ext_resource type="Script" path="res://assets/scripts/combat/HitBox.cs" id="5"]
+[ext_resource type="Script" path="res://assets/scripts/core/StateMachine.cs" id="6"]
+[ext_resource type="Script" path="res://assets/scripts/combat/StaggerWindow.cs" id="7"]
+[ext_resource type="Script" path="res://assets/scripts/enemy/EnemySprite.cs" id="enemy_sprite"]
+[ext_resource type="Script" path="res://assets/scripts/enemy/bosses/dragon/states/DormantState.cs" id="s_dormant"]
+[ext_resource type="Script" path="res://assets/scripts/enemy/bosses/dragon/states/ApproachState.cs" id="s_approach"]
+[ext_resource type="Script" path="res://assets/scripts/enemy/bosses/dragon/states/SweepWindupState.cs" id="s_sweep_windup"]
+[ext_resource type="Script" path="res://assets/scripts/enemy/bosses/dragon/states/SweepStrikeState.cs" id="s_sweep_strike"]
+[ext_resource type="Script" path="res://assets/scripts/enemy/bosses/dragon/states/SweepRecoverState.cs" id="s_sweep_recover"]
+[ext_resource type="Script" path="res://assets/scripts/enemy/bosses/dragon/states/BiteWindupState.cs" id="s_bite_windup"]
+[ext_resource type="Script" path="res://assets/scripts/enemy/bosses/dragon/states/BiteStrikeState.cs" id="s_bite_strike"]
+[ext_resource type="Script" path="res://assets/scripts/enemy/bosses/dragon/states/BiteGapState.cs" id="s_bite_gap"]
+[ext_resource type="Script" path="res://assets/scripts/enemy/bosses/dragon/states/BiteRecoverState.cs" id="s_bite_recover"]
+[ext_resource type="Script" path="res://assets/scripts/enemy/bosses/dragon/states/StaggeredState.cs" id="s_staggered"]
+[ext_resource type="Script" path="res://assets/scripts/enemy/bosses/dragon/states/DefeatState.cs" id="s_defeat"]
+[ext_resource type="Script" path="res://assets/scripts/enemy/bosses/dragon/states/GoneState.cs" id="s_gone"]
+
+[sub_resource type="RectangleShape2D" id="body"]
+size = Vector2(520, 80)
+
+[sub_resource type="RectangleShape2D" id="hurt"]
+size = Vector2(620, 380)
+
+[sub_resource type="RectangleShape2D" id="sweep"]
+resource_local_to_scene = true
+size = Vector2(400, 160)
+
+[sub_resource type="RectangleShape2D" id="bite"]
+resource_local_to_scene = true
+size = Vector2(220, 280)
+
+[node name="Dragon" type="CharacterBody2D"]
+collision_layer = 4
+collision_mask = 1
+script = ExtResource("1")
+Data = ExtResource("2")
+BossId = &"dragon"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, -40)
+shape = SubResource("body")
+
+[node name="Sprite" type="AnimatedSprite2D" parent="."]
+script = ExtResource("enemy_sprite")
+
+[node name="Stats" type="Node" parent="."]
+script = ExtResource("3")
+
+[node name="HurtBox" type="Area2D" parent="."]
+collision_layer = 16
+collision_mask = 0
+monitoring = false
+script = ExtResource("4")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="HurtBox"]
+position = Vector2(0, -190)
+shape = SubResource("hurt")
+
+[node name="HitBox" type="Area2D" parent="."]
+collision_layer = 64
+collision_mask = 8
+monitoring = false
+monitorable = false
+script = ExtResource("5")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="HitBox"]
+position = Vector2(300, -80)
+shape = SubResource("sweep")
+
+[node name="BiteHitBox" type="Area2D" parent="."]
+collision_layer = 64
+collision_mask = 8
+monitoring = false
+monitorable = false
+script = ExtResource("5")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="BiteHitBox"]
+position = Vector2(340, -140)
+shape = SubResource("bite")
+
+[node name="StaggerWindow" type="Node" parent="."]
+script = ExtResource("7")
+
+[node name="StateMachine" type="Node" parent="." node_paths=PackedStringArray("Initial")]
+script = ExtResource("6")
+Initial = NodePath("Dormant")
+
+[node name="Dormant" type="Node" parent="StateMachine"]
+script = ExtResource("s_dormant")
+
+[node name="Approach" type="Node" parent="StateMachine"]
+script = ExtResource("s_approach")
+
+[node name="SweepWindup" type="Node" parent="StateMachine"]
+script = ExtResource("s_sweep_windup")
+
+[node name="SweepStrike" type="Node" parent="StateMachine"]
+script = ExtResource("s_sweep_strike")
+
+[node name="SweepRecover" type="Node" parent="StateMachine"]
+script = ExtResource("s_sweep_recover")
+
+[node name="BiteWindup" type="Node" parent="StateMachine"]
+script = ExtResource("s_bite_windup")
+
+[node name="BiteStrike" type="Node" parent="StateMachine"]
+script = ExtResource("s_bite_strike")
+
+[node name="BiteGap" type="Node" parent="StateMachine"]
+script = ExtResource("s_bite_gap")
+
+[node name="BiteRecover" type="Node" parent="StateMachine"]
+script = ExtResource("s_bite_recover")
+
+[node name="Staggered" type="Node" parent="StateMachine"]
+script = ExtResource("s_staggered")
+
+[node name="Defeat" type="Node" parent="StateMachine"]
+script = ExtResource("s_defeat")
+
+[node name="Gone" type="Node" parent="StateMachine"]
+script = ExtResource("s_gone")

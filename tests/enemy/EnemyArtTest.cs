@@ -103,9 +103,10 @@ public partial class EnemyArtTest : LabSuiteBase
     {
         var loops = new[] { "idle", "patrol", "chase", "flee", "dormant", "approach", "tail_aim", "staggered", "embrace_hold" };
         var once = new[] { "attack_windup", "attack_active", "attack_recover", "hurt", "dead", "transform", "sweep_windup", "sweep_strike", "sweep_recover", "tail_strike", "tail_recover",
-            "rise", "embrace_windup", "embrace", "embrace_recover", "swipe_windup", "swipe", "swipe_recover", "split", "summon", "defeat" };
-        Check(EnemyAnimator.Actions.Count == 30 && loops.All(a => EnemyAnimator.Actions[a]) && once.All(a => !EnemyAnimator.Actions[a]),
-            "动作表：30 个动作（含最终 Boss 的 11 个），待机 / 巡逻 / 追击 / 逃跑 / 等待 / 逼近 / 蝎尾瞄准 / 僵直 / 抱住循环，其余不循环");
+            "rise", "embrace_windup", "embrace", "embrace_recover", "swipe_windup", "swipe", "swipe_recover", "split", "summon", "defeat",
+            "bite_windup", "bite_strike", "bite_recover" };
+        Check(EnemyAnimator.Actions.Count == 33 && loops.All(a => EnemyAnimator.Actions[a]) && once.All(a => !EnemyAnimator.Actions[a]),
+            "动作表：33 个动作（含最终 Boss 的 11 个、龙蛇泥人啃咬的 3 个），待机 / 巡逻 / 追击 / 逃跑 / 等待 / 逼近 / 蝎尾瞄准 / 僵直 / 抱住循环，其余不循环");
 
         var prayer = GD.Load<EnemyData>("res://assets/data/enemy/prayer.tres");
         var keeper = GD.Load<KeeperData>("res://assets/data/enemy/keeper/KeeperData.tres");

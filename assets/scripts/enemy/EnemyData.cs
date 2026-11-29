@@ -37,6 +37,11 @@ public partial class EnemyData : KeptResource
     /// （美术每格底下留的空白不一样时用，守坑人这样）。
     /// </summary>
     [Export] public bool GroundToContent { get; set; }
+    /// <summary>
+    /// 每段动画的脚底行（动作名 → 源图像素，从帧顶往下数）：这一行对准地面，优先于 GroundToContent。
+    /// 美术各张图的格子高度不一样、尾巴比爪子低（按最低像素贴地会浮空）时用，例如龙蛇泥人。没写的动作照旧。
+    /// </summary>
+    [Export] public Godot.Collections.Dictionary<string, float> ArtGroundLines { get; set; } = new();
     /// <summary>美术图画朝右（默认敌人的图画朝左）。守坑人的图画朝右。</summary>
     [Export] public bool ArtFacesRight { get; set; }
     /// <summary>
