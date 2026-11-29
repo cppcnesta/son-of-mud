@@ -410,7 +410,9 @@ public partial class KeeperLabTest : LabSuiteBase
             if (!released) { RealKeys.Up(RealKeys.Attack); released = true; }
         }
         int waterHit = Mathf.RoundToInt(GD.Load<HitSpec>("res://assets/data/player_v2/water_attack.tres").Damage);
-        Check(bossHp - _keeper.Stats.Health == waterHit * 2, $"横扫收招：期间玩家水形态一刀打出 {bossHp - _keeper.Stats.Health}（{waterHit} × 2）");
+        int recoverExpect = _keeper.Keeper.FaceGuarded ? 0 : waterHit * 2;
+        Check(bossHp - _keeper.Stats.Health == recoverExpect,
+            $"横扫收招：期间玩家水形态一刀打出 {bossHp - _keeper.Stats.Health}（护脸时只有反制僵直才掉血，应为 {recoverExpect}）");
         // 期间那一刀会顿帧（游戏时间不走）：扣掉顿帧的帧
         int recoverFrozen = FrozenBetween(recoverStart, Engine.GetPhysicsFrames());
         Check(Mathf.Abs(recoverFrames - recoverFrozen - 30) <= 1, $"横扫收招：固定 0.5 秒，受击不缩短（{recoverFrames} 帧，其中顿帧 {recoverFrozen} 帧，Q4）");
@@ -473,7 +475,7 @@ public partial class KeeperLabTest : LabSuiteBase
         await Frames(1);
         Check(ready && _keeper.Sweep.IsReady && _keeper.State is ApproachState && _encounters.Count == 1,
             $"蝎尾：开战约 20 秒后充满（期间玩家一直在 500px 外，横扫没发动、仍是就绪）（ready {ready} sweep {_keeper.Sweep.IsReady} state {_keeper.State?.DisplayName} enc {_encounters.Count} tail {_keeper.Tail.Remaining:F2}）");
-        PlacePlayer(_keeper.GlobalPosition.X - 100f);
+        PlacePlayer(_keeper.FaceCenter.X - 100f); // 站在脸前面，出刀才碰得到受击框
         bool bothReadyInRange = _keeper.Sweep.IsReady && _keeper.Tail.IsReady && Distance <= _keeper.Keeper.SweepRange;
         await Frames(1);
         ulong aimStart = Engine.GetPhysicsFrames();
@@ -546,7 +548,7 @@ public partial class KeeperLabTest : LabSuiteBase
     {
         await Fresh(new Vector2(1600, FloorY));
         await KiteUntilTailReady();
-        PlacePlayer(_keeper.GlobalPosition.X - 110f);
+        PlacePlayer(_keeper.FaceCenter.X - 110f); // 站在脸前面
         bool aim = await WaitFor(() => _keeper.State is TailAimState, 10);
         bool late = await WaitFor(() => _keeper.State is TailAimState { Remaining: <= 0.05f }, 240);
         int hp = Player.Stats.Health, damaged = _playerDamaged;

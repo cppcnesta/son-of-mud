@@ -8,6 +8,7 @@
 [resource]
 script = ExtResource("1")
 Anchored = true
+FaceGuarded = true
 StopDistance = 360.0
 RoamPauseMin = 0.4
 RoamPauseMax = 0.9
@@ -27,7 +28,6 @@ BodySize = Vector2(600, 400)
 Tint = Color(0.35, 0.27, 0.2, 1)
 ArtCanvas = 256.0
 ArtScale = 6.0
-ArtFacesRight = true
 GroundToContent = true
 ArtNames = Dictionary[String, String]({
 "approach": "walk",

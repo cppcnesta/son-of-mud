@@ -81,7 +81,7 @@ public sealed class KeeperBot
         if (!IsInstanceValid(_keeper) || !IsInstanceValid(_player)) return;
 
         var state = _keeper.State;
-        float dx = _keeper.GlobalPosition.X - _player.GlobalPosition.X;
+        float dx = _keeper.FaceCenter.X - _player.GlobalPosition.X; // 只有脸能挨打：朝脸走、朝脸出刀
         bool blockNow = state switch
         {
             SweepWindupState w => w.Remaining <= 0.10f,

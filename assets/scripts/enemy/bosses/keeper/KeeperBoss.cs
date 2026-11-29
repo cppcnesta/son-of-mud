@@ -18,6 +18,8 @@ public partial class KeeperBoss : BossBody
 {
     public static readonly StringName SweepVulnerableSource = "sweep_recover";
     public static readonly StringName TailAimSource = "tail_aim";
+    /// <summary>护脸（FaceGuarded）：反制僵直以外一直无敌。</summary>
+    public static readonly StringName FaceGuardSource = "face_guard";
 
     /// <summary>竞技场范围（父节点坐标）。玩家进入这里才开战。</summary>
     [Export] public Rect2 Arena { get; set; } = new(0f, -1000f, 4000f, 2000f);
@@ -26,6 +28,22 @@ public partial class KeeperBoss : BossBody
     public HitBox SweepHitBox => AttackHitBox;
     public HitBox TailHitBox { get; private set; }
     public StaggerWindow Stagger { get; private set; }
+    /// <summary>额头的红宝石（场景里的 Gem 节点）：反制僵直时亮起、闪动。</summary>
+    public Node2D Gem { get; private set; }
+    /// <summary>宝石亮着（反制僵直中，脸可以挨打）。</summary>
+    public bool GemLit { get; private set; }
+
+    /// <summary>脸（受击框中心）的全局位置。</summary>
+    public Vector2 FaceCenter
+    {
+        get
+        {
+            if (HurtBox != null)
+                foreach (Node child in HurtBox.GetChildren())
+                    if (child is CollisionShape2D shape) return shape.GlobalPosition;
+            return GlobalPosition;
+        }
+    }
 
     public SkillCooldown Sweep { get; private set; }
     public SkillCooldown Tail { get; private set; }
@@ -99,6 +117,7 @@ public partial class KeeperBoss : BossBody
         {
             if (child is HitBox box && child.Name == "TailHitBox") TailHitBox = box;
             if (child is StaggerWindow window) Stagger = window;
+            if (child is Node2D gem && child.Name == "Gem") Gem = gem;
         }
         if (Stagger != null && data.Stagger != null) Stagger.Config = data.Stagger;
         Sweep = new SkillCooldown(data.SweepCooldown, true);
@@ -106,6 +125,7 @@ public partial class KeeperBoss : BossBody
         base._Ready();
         if (TailHitBox != null) RegisterAttackHitBox(TailHitBox, flip: false);
         if (Stagger != null) Stagger.Stats ??= Stats;
+        SetGemLit(false);
         SetRoamSeed(Seed == 0 ? 0 : Seed + 104729);
     }
 
@@ -145,6 +165,26 @@ public partial class KeeperBoss : BossBody
         StartEncounter();
     }
 
+    /// <summary>
+    /// 宝石亮 / 灭：亮时脸可以挨打（取消护脸无敌）、Gem 节点显示、美术里的红宝石恢复红色；灭时相反。
+    /// 没勾 FaceGuarded 时只管显示，不加无敌。
+    /// </summary>
+    public void SetGemLit(bool lit)
+    {
+        GemLit = lit;
+        HurtBox?.SetInvulnerable(FaceGuardSource, !lit && Keeper.FaceGuarded);
+        if (Gem != null) Gem.Visible = lit;
+        if (Animator?.Sprite?.Material is ShaderMaterial material) material.SetShaderParameter("gem_lit", lit ? 1f : 0f);
+    }
+
+    public override void _Process(double delta)
+    {
+        base._Process(delta);
+        if (Gem == null || !GemLit) return;
+        float pulse = 1f + 0.18f * Mathf.Sin((float)Time.GetTicksMsec() * 0.012f);
+        Gem.Scale = new Vector2(pulse, pulse);
+    }
+
     /// <summary>变身第 ① 步：关掉所有判定和受击、清掉计时和易伤。</summary>
     public void ShutDownCombat()
     {
@@ -156,6 +196,7 @@ public partial class KeeperBoss : BossBody
             HurtBox.SetInvulnerable(TailAimSource, false);
         }
         Stagger?.End();
+        SetGemLit(false);
         Stats.SetIncomingMultiplier(SweepVulnerableSource, 1f);
         Aiming = false;
         TailLocked = false;

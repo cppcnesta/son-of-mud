@@ -63,8 +63,8 @@ public partial class AnimFallbackTest : LabSuiteBase
         var kHit = keeperNode.GetNode<CollisionShape2D>("HitBox/CollisionShape2D");
         Vector2 hitSize = ((RectangleShape2D)kHit.Shape).Size;
         float hitNear = kHit.Position.X - hitSize.X / 2f, hitFar = kHit.Position.X + hitSize.X / 2f;
-        Check(((RectangleShape2D)kBody.Shape).Size.Y <= 80f && ((RectangleShape2D)kHurt.Shape).Size == new Vector2(600, 400) && keeper.ArtFacesRight,
-            "守坑人：走路用的身体只是贴地一块（不卡芦苇平台），受击框 600×400，按画朝右处理（朝左时整体镜像）");
+        Check(((RectangleShape2D)kBody.Shape).Size.Y <= 80f && ((RectangleShape2D)kHurt.Shape).Size == new Vector2(190, 190) && !keeper.ArtFacesRight && (float)keeperNode.Get("InitialFacing") > 0f,
+            "守坑人：走路用的身体只是贴地一块（不卡芦苇平台），受击框只罩住脸（190×190），图画朝左、场景里初始朝右（整体镜像，脸和钳子在右边）");
         Check(keeper.StopDistance <= keeper.SweepRange && keeper.StopDistance < keeper.TailTriggerRange
               && keeper.StopDistance >= hitNear && keeper.StopDistance <= hitFar && keeper.SweepRange <= hitFar,
             $"守坑人距离：停步 {keeper.StopDistance} ≤ 横扫 {keeper.SweepRange} < 蝎尾 {keeper.TailTriggerRange}；横扫判定 x∈[{hitNear},{hitFar}] 盖住停步位置和横扫距离");

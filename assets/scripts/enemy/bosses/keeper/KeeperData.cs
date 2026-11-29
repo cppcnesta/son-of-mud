@@ -70,6 +70,10 @@ public partial class KeeperData : EnemyData
     /// <summary>被格挡后的反制僵直：5 秒、2 倍、每受一次伤减 1 秒。</summary>
     [Export] public StaggerConfig Stagger { get; set; }
 
+    [ExportGroup("受击")]
+    /// <summary>护脸：勾上后只有反制僵直（挡住蝎尾）期间脸才能挨打，其他时候打哪里都不掉血；受击范围是场景里 HurtBox 的形状（只罩住脸）。</summary>
+    [Export] public bool FaceGuarded { get; set; }
+
     [ExportGroup("变身")]
     /// <summary>血量归零后的闪白时长（Q11 占位演出）；闪白结束才写 boss_keeper 并发 BossDefeated。</summary>
     [Export] public float TransformFlash { get; set; } = 1f;

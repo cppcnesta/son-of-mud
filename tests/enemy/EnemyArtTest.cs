@@ -425,9 +425,9 @@ public partial class EnemyArtTest : LabSuiteBase
         var floating = keeperExpected.Keys.Where(a => keeper != null && keeper.HasAnimation(a))
             .Select(a => (a, gap: EnemyAnimator.FrameHeight(keeper, a) - EnemyAnimator.ContentBottom(keeper, a)))
             .Where(g => g.gap < 0f || g.gap > 60f).ToList();
-        Check(keeperData.ArtScale == 6f && keeperData.ArtFacesRight && keeperData.GroundToContent
+        Check(keeperData.ArtScale == 6f && !keeperData.ArtFacesRight && keeperData.GroundToContent
               && keeperExpected.Keys.All(a => EnemyAnimator.ContentBottom(keeper, a) > 0f) && floating.Count == 0,
-            "守坑人：显示倍数 6（放大到占满一屏）、按画朝右处理（朝左时整体镜像）、每段动画按最低的不透明像素贴地"
+            "守坑人：显示倍数 6（放大到占满一屏）、画朝左（场景里初始朝右，整体镜像）、每段动画按最低的不透明像素贴地"
             + (floating.Count > 0 ? "：" + string.Join(", ", floating.Select(f => $"{f.a} 底下空 {f.gap}")) : ""));
         Check(keeperExpected.All(e => keeperGot[e.Key] == e.Value),
             "守坑人正式图：" + string.Join("、", keeperGot.Select(g => $"{g.Key} {g.Value}")));

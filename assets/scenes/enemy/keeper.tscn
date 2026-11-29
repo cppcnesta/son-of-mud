@@ -24,7 +24,7 @@
 size = Vector2(600, 80)
 
 [sub_resource type="RectangleShape2D" id="hurt"]
-size = Vector2(600, 400)
+size = Vector2(190, 190)
 
 [sub_resource type="RectangleShape2D" id="hit"]
 resource_local_to_scene = true
@@ -45,6 +45,9 @@ uniform float edge_squash : hint_range(0.2, 1.0) = 0.55;
 uniform float arc_center : hint_range(-1.0, 1.0) = 0.0;
 uniform float arc_power : hint_range(0.5, 6.0) = 2.0;
 uniform vec4 frame_rect = vec4(0.0);
+// 宝石：美术里额头的红宝石平时调成 gem_unlit 的颜色（保留明暗），gem_lit = 1（反制僵直）时恢复红色
+uniform float gem_lit : hint_range(0.0, 1.0) = 0.0;
+uniform vec3 gem_unlit : source_color = vec3(0.32, 0.36, 0.5);
 varying vec2 v_local;
 varying vec4 v_color;
 void vertex() {
@@ -63,6 +66,9 @@ void fragment() {
 		vec2 per = vec2(dFdx(UV.x) / dFdx(p.x), dFdy(UV.y) / dFdy(p.y));
 		c = src.y < frame_rect.y ? vec4(0.0) : texture(TEXTURE, UV + (src - p) * per);
 	}
+	float red = step(0.59, c.r) * step(c.g, 0.27) * step(c.b, 0.27);
+	float lum = dot(c.rgb, vec3(0.299, 0.587, 0.114));
+	c.rgb = mix(c.rgb, gem_unlit * (0.6 + lum * 1.6), red * (1.0 - gem_lit));
 	COLOR = c * v_color;
 	COLOR.rgb = mix(COLOR.rgb, vec3(1.0), flash);
 }
@@ -77,12 +83,15 @@ shader_parameter/edge_squash = 0.55
 shader_parameter/arc_center = 0.0
 shader_parameter/arc_power = 2.0
 shader_parameter/frame_rect = Vector4(0, 0, 0, 0)
+shader_parameter/gem_lit = 0.0
+shader_parameter/gem_unlit = Color(0.32, 0.36, 0.5, 1)
 
 [node name="Keeper" type="CharacterBody2D"]
 collision_layer = 4
 collision_mask = 1
 script = ExtResource("1")
 Data = ExtResource("2")
+InitialFacing = 1.0
 BossId = &"keeper"
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
@@ -92,6 +101,19 @@ shape = SubResource("body")
 [node name="Sprite" type="AnimatedSprite2D" parent="."]
 material = SubResource("arc_mat")
 script = ExtResource("enemy_sprite")
+
+[node name="Gem" type="Node2D" parent="."]
+visible = false
+z_index = 1
+position = Vector2(156, -237)
+
+[node name="Glow" type="Polygon2D" parent="Gem"]
+color = Color(1, 0.15, 0.1, 0.35)
+polygon = PackedVector2Array(0, -40, 30, 0, 0, 40, -30, 0)
+
+[node name="Stone" type="Polygon2D" parent="Gem"]
+color = Color(0.95, 0.08, 0.08, 1)
+polygon = PackedVector2Array(0, -18, 13, 0, 0, 18, -13, 0)
 
 [node name="Stats" type="Node" parent="."]
 script = ExtResource("3")
@@ -103,7 +125,7 @@ monitoring = false
 script = ExtResource("4")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="HurtBox"]
-position = Vector2(0, -200)
+position = Vector2(165, -190)
 shape = SubResource("hurt")
 
 [node name="HitBox" type="Area2D" parent="."]

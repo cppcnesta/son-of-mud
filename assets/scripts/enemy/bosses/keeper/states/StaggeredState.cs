@@ -15,9 +15,14 @@ public partial class StaggeredState : KeeperState
     {
         K.Stop();
         K.Stagger.Begin();
+        K.SetGemLit(true); // 宝石变红：只有这时脸才能挨打
     }
 
-    public override void Exit() => K.Stagger.End();
+    public override void Exit()
+    {
+        K.Stagger.End();
+        K.SetGemLit(false);
+    }
 
     public override void PhysicsUpdate(double delta)
     {
