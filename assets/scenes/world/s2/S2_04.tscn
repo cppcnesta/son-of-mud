@@ -10,6 +10,7 @@
 [ext_resource type="Script" uid="uid://170bxbdwtr2a" path="res://assets/scripts/world/SpawnPoint.cs" id="5_ywgdd"]
 [ext_resource type="Script" uid="uid://bnmfp8jkabjx3" path="res://assets/scripts/world/GateBarrier.cs" id="6_a0s1y"]
 [ext_resource type="Texture2D" uid="uid://cl51r6uanpkik" path="res://assets/art/world/bg/s2/tex_bg_s2_04_mid_01.png" id="6_xxcjl"]
+[ext_resource type="Script" uid="uid://ch5qwe022smnk" path="res://assets/scripts/world/ConditionalTerrain.cs" id="18_bynwr"]
 [ext_resource type="Texture2D" uid="uid://bikp1bmk7du8s" path="res://assets/art/collectible/spr_collectible_tablet_of_destiny_1x1.png" id="art_tablet_of_destiny"]
 [ext_resource type="PackedScene" path="res://assets/scenes/enemy/dragon.tscn" id="e_dragon"]
 [ext_resource type="Script" uid="uid://b541qn8838bqs" path="res://assets/scripts/world/ArenaLock.cs" id="e_lock"]
@@ -43,6 +44,10 @@ size = Vector2(80, 96)
 [sub_resource type="RectangleShape2D" id="Shape_ArenaLock"]
 size = Vector2(64, 256)
 
+[sub_resource type="Resource" id="Resource_xxcjl"]
+script = ExtResource("n_req")
+Flags = Array[StringName]([&"boss_keeper"])
+
 [node name="S2_04" type="Node2D" unique_id=1200259855]
 script = ExtResource("1_tck23")
 RoomId = "S2_04"
@@ -61,7 +66,7 @@ scroll_scale = Vector2(0.15, 0.15)
 metadata/bg_piece = "far_01"
 
 [node name="Image" type="Sprite2D" parent="Background/Far/Far01" unique_id=1078178523]
-position = Vector2(-744.80005, -681.8)
+position = Vector2(-770.80005, -684.8)
 scale = Vector2(0.45500848, 0.64636314)
 texture = ExtResource("2_7mnsw")
 centered = false
@@ -162,6 +167,7 @@ script = ExtResource("5_ywgdd")
 SpawnId = &"From_S2_05"
 
 [node name="Objects" type="Node2D" parent="." unique_id=756951302]
+visible = false
 
 [node name="GateToS2_06" type="StaticBody2D" parent="Objects" unique_id=473322224]
 position = Vector2(2848, 1220)
@@ -218,3 +224,11 @@ BossId = &"dragon"
 [node name="Shape" type="CollisionShape2D" parent="Objects/ArenaLock" unique_id=1991728676]
 position = Vector2(0, -128)
 shape = SubResource("Shape_ArenaLock")
+
+[node name="ConditionalTerrain" type="TileMapLayer" parent="." unique_id=1001299729]
+visible = false
+position = Vector2(0, -8)
+tile_map_data = PackedByteArray("AABBACQAAAACAAAAAABCACQAAAACAAAAAABDACQAAAACAAAAAABBACEAAAACAAAAAABCACEAAAACAAAAAABDACEAAAACAAAAAABBACMAAAACAAAAAABCACMAAAACAAAAAABDACMAAAACAAAAAABAAB8AAAACAAAAAABBAB8AAAACAAAAAABCAB8AAAACAAAAAABDAB8AAAACAAAAAABEAB8AAAACAAAAAABEAB4AAAACAAAAAABFAB4AAAACAAAAAABAAB0AAAACAAAAAABBAB0AAAACAAAAAABCAB0AAAACAAAAAABDAB0AAAACAAAAAABBABoAAAACAAAAAABCABoAAAACAAAAAABDABoAAAACAAAAAABAABkAAAACAAAAAABBABgAAAACAAAAAABCABgAAAACAAAAAABDABgAAAACAAAAAABEABgAAAACAAAAAABBABYAAAACAAAAAABCABYAAAACAAAAAABDABYAAAACAAAAAABEABYAAAACAAAAAABBABQAAAACAAAAAABCABQAAAACAAAAAABDABQAAAACAAAAAABEABQAAAACAAAAAABBABMAAAACAAAAAABCABMAAAACAAAAAABDABMAAAACAAAAAABEABMAAAACAAAAAABFABMAAAACAAAAAABAABEAAAACAAAAAABBABEAAAACAAAAAABCABEAAAACAAAAAABCABAAAAACAAAAAABDABAAAAACAAAAAABEABAAAAACAAAAAABBAA4AAAACAAAAAABCAA4AAAACAAAAAABDAA4AAAACAAAAAABEAA4AAAACAAAAAABBAAwAAAACAAAAAABCAAwAAAACAAAAAABDAAsAAAACAAAAAABEAAsAAAACAAAAAABBAAoAAAACAAAAAABCAAoAAAACAAAAAABDAAoAAAACAAAAAABEAAoAAAACAAAAAABBAAgAAAACAAAAAABCAAgAAAACAAAAAABDAAgAAAACAAAAAABEAAgAAAACAAAAAABBAAYAAAACAAAAAABCAAYAAAACAAAAAABDAAYAAAACAAAAAABEAAYAAAACAAAAAABFAAYAAAACAAAAAABFAAcAAAACAAAAAABGAAcAAAACAAAAAABBAAUAAAACAAAAAABCAAUAAAACAAAAAABDAAUAAAACAAAAAABDAAQAAAACAAAAAABEAAQAAAACAAAAAABCAAIAAAACAAAAAABDAAIAAAACAAAAAABEAAIAAAACAAAAAABBAAIAAAACAAAAAABCAAEAAAACAAAAAABDAAEAAAACAAAAAABAAAAAAAACAAAAAABBAAAAAAACAAAAAABCAAAAAAACAAAAAABDAAAAAAACAAAAAABBAAMAAAACAAAAAABCAAMAAAACAAAAAABDAAMAAAACAAAAAABEAAMAAAACAAAAAAA=")
+tile_set = ExtResource("4_7ytcb")
+script = ExtResource("18_bynwr")
+Requirement = SubResource("Resource_xxcjl")
