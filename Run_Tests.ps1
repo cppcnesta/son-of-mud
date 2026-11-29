@@ -125,10 +125,11 @@ try {
     # 敌人美术图自动载入 enemy_art，结果写到 tests/output/enemy_art_results.json
     # 龙蛇泥人 dragon_flow 从正式入口启动（S2_04：开战、横扫、啃咬、弹反眩晕、二阶段、倒下接剧情），结果写到 enemy_dragon_flow_results.json
     # 最终 Boss final_boss_flow 从正式入口启动（S4_11：塔姆图 → 裂开 → 伊姆杜 → 接结局剧情），结果写到 enemy_final_boss_flow_results.json
+    # 打赢守坑人以后 keeper_aftermath：条件图片 / 看不见的条件地形、老人播死亡动画后消失、新路提示、血盖在主角前面，结果写到 enemy_keeper_aftermath_results.json
     # 收集品掉落 collectible_drop 从正式入口启动（打死敌人掉泥片 / 石头、S1_05 小泥偶、按 E 拾取），结果写到 world_collectible_drop_results.json
     $enemyCode = 0
     if ($Suite -eq 'all' -or $Suite -eq 'enemy' -or $Suite -eq 'new') {
-        $enemyScenes = @('tests/enemy/enemy_unit.tscn', 'tests/enemy/enemy_lab.tscn', 'tests/enemy/keeper_lab.tscn', 'tests/enemy/enemy_flow.tscn', 'tests/enemy/keeper_flow.tscn', 'tests/enemy/final_boss_flow.tscn', 'tests/enemy/dragon_flow.tscn', 'tests/enemy/arena_lock_climb.tscn', 'tests/enemy/devout_lab.tscn', 'tests/player/liver_throw.tscn', 'tests/enemy/enemy_art.tscn', 'tests/world/collectible_drop.tscn')
+        $enemyScenes = @('tests/enemy/enemy_unit.tscn', 'tests/enemy/enemy_lab.tscn', 'tests/enemy/keeper_lab.tscn', 'tests/enemy/enemy_flow.tscn', 'tests/enemy/keeper_flow.tscn', 'tests/enemy/final_boss_flow.tscn', 'tests/enemy/dragon_flow.tscn', 'tests/enemy/arena_lock_climb.tscn', 'tests/enemy/devout_lab.tscn', 'tests/player/liver_throw.tscn', 'tests/enemy/enemy_art.tscn', 'tests/world/collectible_drop.tscn', 'tests/world/keeper_aftermath.tscn')
         foreach ($enemyScene in $enemyScenes) {
             $enemyName = [System.IO.Path]::GetFileNameWithoutExtension($enemyScene)
             $enemyArguments = @('--path', $projectPath, '--scene', "res://$enemyScene", '--rendering-method', 'gl_compatibility', '--audio-driver', 'Dummy', '--fixed-fps', '60', '--log-file', (Join-Path $outputPath "enemy_$enemyName.log"))

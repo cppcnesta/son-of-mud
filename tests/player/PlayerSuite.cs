@@ -172,7 +172,7 @@ public partial class PlayerSuite : LabSuiteBase
     {
         await Reset(new Vector2(900, FloorY));
         await Tap(PlayerActions.SwitchForm);
-        Check(Player.Forms.Form == FormController.Water, "还没学会切换形态（没打赢守坑人）：按 Q 切不了");
+        Check(Player.Forms.Form == FormController.Water, "还没学会切换形态（没打赢守坑人）：按 Shift 切不了");
         // 下面测切换本身：直接给能力（正式流程里 boss_keeper 变成 true 时才解锁，见 combo_feel）
         GameSession.Progress.Unlock(PlayerAbilities.SwitchForm);
         await Frames(10);
@@ -184,25 +184,25 @@ public partial class PlayerSuite : LabSuiteBase
         int formEvents = _forms.Count;
         await Tap(PlayerActions.SwitchForm);
         Check(Player.Forms.Form == FormController.Mud && _forms.Count == formEvents + 1 && _forms[^1] == 1,
-            "按 Q 切到泥形态，并发出 Events.PlayerFormChanged(1)");
+            "按 Shift 切到泥形态，并发出 Events.PlayerFormChanged(1)");
         Check(Player.Timers.DodgeCooldown > 1.9f && Player.Timers.DodgeCooldown < 2f && Player.Timers.BlockCooldown > 1.4f && Player.Timers.BlockCooldown < 1.5f,
             $"切形态不刷新闪避 / 格挡冷却（闪避 {Player.Timers.DodgeCooldown:F3}，格挡 {Player.Timers.BlockCooldown:F3}）");
         Check(Player.Timers.Recovery.RecoverySource == MovementRecovery.Source.Dodge && Player.Timers.Recovery.Remaining > 0.9f && Player.Timers.Bonus.Ready,
             "切形态不解除减速、不清掉也不重复发放增伤");
         await Tap(PlayerActions.SwitchForm);
-        Check(Player.Forms.Form == FormController.Mud, "切换冷却 0.15 秒内再按 Q 不切换");
+        Check(Player.Forms.Form == FormController.Mud, "切换冷却 0.15 秒内再按 Shift 不切换");
         await Frames(10);
         await Tap(PlayerActions.SwitchForm);
         Check(Player.Forms.Form == FormController.Water, "切换冷却结束后可以再切");
 
         await Frames(10);
-        var key = new InputEventKey { PhysicalKeycode = Key.Q, Keycode = Key.Q, Pressed = true };
+        var key = new InputEventKey { PhysicalKeycode = Key.Shift, Keycode = Key.Shift, Pressed = true };
         Input.ParseInputEvent(key);
         await Frames(2);
         key.Pressed = false;
         Input.ParseInputEvent(key);
         await Frames(1);
-        Check(Player.Forms.Form == FormController.Mud, "物理键 Q 通过 InputMap 触发切形态");
+        Check(Player.Forms.Form == FormController.Mud, "物理键 Shift 通过 InputMap 触发切形态");
 
         await Reset(new Vector2(900, FloorY), 1);
         await Tap(PlayerActions.Jump);

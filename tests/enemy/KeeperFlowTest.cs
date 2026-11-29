@@ -13,7 +13,9 @@ using SonOfMud.World;
 /// 计划第 6 节第 6 步：竞技场门、持久化、Boss 血条、变身时序。从正式入口 main_game.tscn 开新游戏，真实玩家、真实按键：
 /// 在 S1_04 存档 → 走进 S1_05 开战（入口门关、血条出现）→ 站着不动被守坑人打死 → 在 S1_04 复活、入口门打开 →
 /// 再进来守坑人满血 → 用真实按键打赢 → 闪白 1 秒内老人看不见、按 E 没反应、出口门还关着；闪白结束老人出现、能对话、
-/// 出口门打开、BossDefeated 恰好一次 → 离开再回来：守坑人不在、老人还在 → 存档读档之后一样。
+/// 出口门打开、BossDefeated 恰好一次 → 老人是待机的祈祷泥人，说完话播死亡动画后消失 → 离开再回来：守坑人不在、老人也不在 → 存档读档之后一样。
+/// 条件图片和条件地形：打赢之前 S1_05 的 Far01、S1_04 的 Front02 都看不见，条件地形没出现；打赢之后图片显示，
+/// 条件地形出现（有碰撞、能踩），但瓦片本身不画出来。
 /// </summary>
 public partial class KeeperFlowTest : EnemyFlowBase
 {
@@ -48,6 +50,23 @@ public partial class KeeperFlowTest : EnemyFlowBase
 
     private bool InNpcArea => _npc != null && Interactor.GetOverlappingAreas().Contains(_npc);
 
+    private Node Room => World.CurrentRoom;
+    private CanvasItem RoomArt(string path) => Room?.GetNodeOrNull<CanvasItem>(path);
+    private ConditionalTerrain Terrain => Room?.GetNodeOrNull<ConditionalTerrain>(ConditionalTerrain.NodeName);
+    private NpcArt KeeperArt => _npc?.GetNodeOrNull<NpcArt>("Art");
+
+    /// <summary>条件地形：出现了、有碰撞，但瓦片不画；物理查询在任一瓦片中心能碰到它。</summary>
+    private bool TerrainSolidButHidden()
+    {
+        ConditionalTerrain t = Terrain;
+        if (t == null || !t.IsShown || t.Visible || !t.CollisionEnabled) return false;
+        var cells = t.GetUsedCells();
+        if (cells.Count == 0) return false;
+        Vector2 at = t.ToGlobal(t.MapToLocal(cells[cells.Count / 2]));
+        var query = new PhysicsPointQueryParameters2D { Position = at, CollideWithBodies = true, CollisionMask = uint.MaxValue };
+        return t.GetWorld2D().DirectSpaceState.IntersectPoint(query).Any(hit => (GodotObject)hit["collider"] == t);
+    }
+
     private async Task<bool> WalkIntoArena()
     {
         bool ok = await HoldKeyUntil(RealKeys.Right, () => LocalX >= 1460f, 600);
@@ -68,6 +87,8 @@ public partial class KeeperFlowTest : EnemyFlowBase
         await KeyTap(RealKeys.Interact);
         await Frames(3);
         Check(Saves.CheckpointRoom == "S1_04" && FileAccess.FileExists(SavePath), "搭建：在 S1_04 存档点真实按 E 存档");
+        Check(RoomArt("Background/Front/Front02") is { Visible: false } && Terrain is { IsShown: false, Visible: false },
+            "打赢之前：S1_04 的条件图片 Front02 看不见，条件地形没出现");
 
         // 走进 S1_05
         bool in105 = await HoldKeyUntil(RealKeys.Right, () => RoomId == "S1_05", 400);
@@ -75,6 +96,8 @@ public partial class KeeperFlowTest : EnemyFlowBase
         Check(in105 && _keeper != null && _keeper.State is DormantState && _keeper.Stats.Health == 150 && _keeper.TargetAtEnterTree == Player
               && _lock != null && !_lock.IsClosed && _npc != null && !_npc.Present && _gate != null && !_gate.IsOpen,
             "S1_05：走进来时守坑人在等待（满血，已拿到玩家），入口门开着，老人不在，出口门关着");
+        Check(RoomArt("Background/Far/Far01") is { Visible: false } && Terrain is { IsShown: false, Visible: false },
+            "打赢之前：S1_05 的条件图片 Far01 看不见，条件地形没出现");
         if (_keeper == null || _lock == null || _npc == null || _gate == null) return;
 
         bool walked = await WalkIntoArena();
@@ -139,22 +162,39 @@ public partial class KeeperFlowTest : EnemyFlowBase
               && _keeper.State is GoneState && !_keeper.Visible,
             "闪白结束：boss_keeper = true，老人出现，出口门和入口门都打开，BossDefeated(keeper) 发出，守坑人（蝎）隐藏");
         Check(!_bar.Showing, "闪白结束：Boss 血条收起");
+        await Frames(2);
+        Check(RoomArt("Background/Far/Far01") is { Visible: true } && TerrainSolidButHidden(),
+            "打赢之后：S1_05 的 Far01 显示出来，条件地形出现（有碰撞），瓦片本身看不见");
+        Check(_keeper.GetParent().GetChildren().All(n => !n.Name.ToString().StartsWith("KeeperRemains")),
+            "打赢之后：原地不留躺着的泥人");
+        NpcArt art = KeeperArt;
+        Check(art?.Sprite != null && art.Current == NpcArt.Idle && art.Sprite.SpriteFrames.GetFrameTexture(NpcArt.Idle, 0) is AtlasTexture idle
+              && idle.Atlas.ResourcePath.Contains("spr_enemy_prayer_idle") && _npc.GetNodeOrNull("Placeholder") == null,
+            $"老人：用祈祷泥人的待机动画（{art?.Current}），没有占位色块");
+        bool deathPlayed = false;
+        void Watch() { if (KeeperArt?.Current == NpcArt.Death) deathPlayed = true; }
+        if (art?.Sprite != null) art.Sprite.AnimationChanged += Watch;
         bool atNpc = Interactor.CurrentPrompt == "交谈" || await WalkToPrompt("交谈", PlayerActions.Right);
         await KeyTap(RealKeys.Interact);
         await WaitUntil(() => Narr.MainActive, 10);
         bool dialog = Narr.MainActive && Narr.MainLabel == "守坑人" && Narr.Dialog.CurrentText.StartsWith("两百年来……");
-        bool done = await AdvanceUntil(() => !Narr.MainActive, 30);
+        bool done = await AdvanceUntil(() => !Narr.MainActive, 30, Watch);
         await WaitUntil(() => !PauseService.IsPaused, 60);
         Check(atNpc && dialog && done && GameSession.Progress.Flag("talked.keeper"), "闪白结束：按 E 和老人对话（“两百年来……祂……醒了……”），对话播完");
+        if (art?.Sprite != null && GodotObject.IsInstanceValid(art.Sprite)) art.Sprite.AnimationChanged -= Watch;
+        Check(deathPlayed && !_npc.Present && !_npc.Visible, $"说完话：老人播祈祷泥人的死亡动画（播了 {deathPlayed}），然后消失、不能再交谈");
         await Frames(120);
         Check(Defeats.Count == 1, "BossDefeated 恰好一次");
 
         // 离开再回来
         bool left = await HoldKeyUntil(RealKeys.Left, () => RoomId == "S1_04", 900);
+        await Frames(2);
+        Check(left && RoomArt("Background/Front/Front02") is { Visible: true } && TerrainSolidButHidden(),
+            "打赢之后回到 S1_04：条件图片 Front02 显示出来，条件地形出现（有碰撞，能往上爬到 S1_08），瓦片本身看不见");
         bool back = left && await HoldKeyUntil(RealKeys.Right, () => RoomId == "S1_05", 400);
         BindRoom();
-        Check(back && _keeper != null && _keeper.State is GoneState && !_keeper.Visible && _npc.Present && _gate.IsOpen && !_lock.IsClosed && Encounters.Count == 2 && Defeats.Count == 1,
-            "离开再回来：守坑人不在（直接是已击败），老人还在，出口门开着，不再开战");
+        Check(back && _keeper != null && _keeper.State is GoneState && !_keeper.Visible && !_npc.Present && _gate.IsOpen && !_lock.IsClosed && Encounters.Count == 2 && Defeats.Count == 1,
+            "离开再回来：守坑人不在（直接是已击败），老人也不在，出口门开着，不再开战");
 
         // 存档读档
         await Teleport("S1_04", SpawnPoint.SaveId);
@@ -165,8 +205,8 @@ public partial class KeeperFlowTest : EnemyFlowBase
         await WaitSettled();
         back = finished && await HoldKeyUntil(RealKeys.Right, () => RoomId == "S1_05", 400);
         BindRoom();
-        Check(back && PlayerRegistry.Current == Player && _keeper != null && _keeper.State is GoneState && !_keeper.Visible && _npc.Present && _gate.IsOpen
-              && GameSession.Progress.Flag("boss_keeper") && Encounters.Count == 2,
-            "存档读档之后：守坑人不在，老人还在，出口门开着");
+        Check(back && PlayerRegistry.Current == Player && _keeper != null && _keeper.State is GoneState && !_keeper.Visible && !_npc.Present && _gate.IsOpen
+              && GameSession.Progress.Flag("boss_keeper") && Encounters.Count == 2 && RoomArt("Background/Far/Far01") is { Visible: true } && TerrainSolidButHidden(),
+            "存档读档之后：守坑人不在，老人不在，出口门开着，Far01 和条件地形都在");
     }
 }

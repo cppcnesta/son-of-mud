@@ -23,7 +23,7 @@ public partial class FeelChecks : LabSuiteBase
     protected override async Task RunChecks()
     {
         await LoadLab("res://assets/scenes/tests/combat_lab.tscn");
-        // 这里要按 Q 切形态：直接给切换形态（开局没有，打赢守坑人才学会，见 combo_feel）
+        // 这里要按 Shift 切形态：直接给切换形态（开局没有，打赢守坑人才学会，见 combo_feel）
         GameSession.Progress.Unlock("switch_form");
         // 假人移到远处，避免干扰手感测试。
         Lab.GetNode<Node2D>("DummyA").GlobalPosition = new Vector2(2600, 552);

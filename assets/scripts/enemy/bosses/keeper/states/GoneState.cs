@@ -3,7 +3,7 @@ using SonOfMud.Core;
 namespace SonOfMud.Enemy.Bosses.Keeper.States;
 
 /// <summary>
-/// 已击败（终态）：蝎形态的身体隐藏、禁用，原地留下躺着的虔诚泥人（KeeperBoss.ShowRemains）。
+/// 已击败（终态）：蝎形态的身体隐藏、禁用，什么都不留（之后出现的老人是房间里的 NPC「Npc_Keeper」，一个待机的祈祷泥人，说完话后播死亡动画消失）。
 /// 以后再进这个房间（boss_keeper 已是 true）直接是这个状态。
 /// </summary>
 public partial class GoneState : KeeperState
@@ -17,7 +17,6 @@ public partial class GoneState : KeeperState
         K.Visible = false;
         K.CollisionLayer = 0;
         K.Velocity = Godot.Vector2.Zero;
-        K.ShowRemains();
     }
 
     public override void PhysicsUpdate(double delta) => K.Stop();

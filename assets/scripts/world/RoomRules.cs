@@ -195,10 +195,14 @@ public static class RoomRules
                 }
         }
         if (root.GetNodeOrNull(ConditionalTerrain.NodeName) is ConditionalTerrain conditional)
-            foreach (Vector2I cell in conditional.GetUsedCells()) grid.Set(cell.X, cell.Y, RoomGrid.Conditional);
+            foreach (Vector2I cell in conditional.GetUsedCells())
+                if (grid.InBounds(cell.X, cell.Y)) grid.Set(cell.X, cell.Y, RoomGrid.Conditional);
+                else outside++;
         if (root.GetNodeOrNull(BreakableTerrain.ContainerName) is Node breakables)
             foreach (BreakableTerrain block in breakables.GetChildren().OfType<BreakableTerrain>())
-                foreach (Vector2I cell in block.Cells) grid.Set(cell.X, cell.Y, block.HiddenWall ? RoomGrid.HiddenBreakable : RoomGrid.Breakable);
+                foreach (Vector2I cell in block.Cells)
+                    if (grid.InBounds(cell.X, cell.Y)) grid.Set(cell.X, cell.Y, block.HiddenWall ? RoomGrid.HiddenBreakable : RoomGrid.Breakable);
+                    else outside++;
         return grid;
     }
 
