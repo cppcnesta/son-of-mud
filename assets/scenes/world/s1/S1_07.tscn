@@ -75,7 +75,7 @@ z_as_relative = false
 scroll_scale = Vector2(0.8, 0.8)
 
 [node name="Image" type="Sprite2D" parent="Background/Front" unique_id=1165425948]
-position = Vector2(-203, -53)
+position = Vector2(-200, -26)
 scale = Vector2(0.5724771, 0.5724771)
 texture = ExtResource("5_v63au")
 centered = false

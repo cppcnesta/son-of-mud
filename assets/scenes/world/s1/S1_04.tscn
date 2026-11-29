@@ -5,15 +5,18 @@
 [ext_resource type="TileSet" uid="uid://cjutdcfket0jk" path="res://assets/data/world/world_tileset.tres" id="4_gxail"]
 [ext_resource type="Script" uid="uid://170bxbdwtr2a" path="res://assets/scripts/world/SpawnPoint.cs" id="5_8qafu"]
 [ext_resource type="Script" uid="uid://8xspa70en46t" path="res://assets/scripts/save/SavePoint.cs" id="6_neb4k"]
+[ext_resource type="Texture2D" uid="uid://b7h67ta25rt1i" path="res://assets/art/world/bg/s1/tex_bg_s1_04_front_02 .png" id="6_nglpa"]
 [ext_resource type="PackedScene" path="res://assets/scenes/enemy/prayer.tscn" id="11_neb4k"]
 [ext_resource type="PackedScene" path="res://assets/scenes/enemy/devout.tscn" id="12_5gylj"]
+[ext_resource type="Script" uid="uid://ch5qwe022smnk" path="res://assets/scripts/world/ConditionalTerrain.cs" id="16_koie0"]
+[ext_resource type="Script" uid="uid://bkv2lvag413ju" path="res://assets/scripts/core/GateRequirement.cs" id="17_sca4q"]
+[ext_resource type="Texture2D" uid="uid://b45qnnoryfoui" path="res://assets/art/item/spr_item_life_bread_1x1.png" id="art_life_bread"]
 [ext_resource type="Texture2D" uid="uid://dll8bucqa5p1" path="res://assets/art/world/bg/s1/tex_bg_s1_04_far_01.png" id="bg_2_neb4k"]
 [ext_resource type="Texture2D" uid="uid://bnn47u5vmgern" path="res://assets/art/world/bg/s1/tex_bg_s1_04_far_02.png" id="bg_3_5gylj"]
 [ext_resource type="Texture2D" uid="uid://c6f8nvrcj1d8j" path="res://assets/art/world/bg/s1/tex_bg_s1_04_far_03.png" id="bg_4_0sopn"]
 [ext_resource type="Texture2D" uid="uid://c7kbjxgg52q63" path="res://assets/art/world/bg/s1/tex_bg_s1_04_front.png" id="bg_5_0sopn"]
 [ext_resource type="Script" uid="uid://gcj5me3gasqr" path="res://assets/scripts/narrative/world/StoryTrigger.cs" id="n_story"]
 [ext_resource type="Script" uid="uid://u32l3axuqp6h" path="res://assets/scripts/narrative/world/TutorialZone.cs" id="n_tutorial"]
-[ext_resource type="Texture2D" uid="uid://b45qnnoryfoui" path="res://assets/art/item/spr_item_life_bread_1x1.png" id="art_life_bread"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_5gylj"]
 size = Vector2(106, 52)
@@ -23,6 +26,10 @@ size = Vector2(96, 96)
 
 [sub_resource type="RectangleShape2D" id="Shape_Tutorial_Block"]
 size = Vector2(128, 256)
+
+[sub_resource type="Resource" id="Resource_5als5"]
+script = ExtResource("17_sca4q")
+Flags = Array[StringName]([&"boss_keeper"])
 
 [node name="S1_04" type="Node2D" unique_id=704448756]
 script = ExtResource("1_u5ry8")
@@ -79,6 +86,17 @@ scroll_scale = Vector2(0.8, 0.8)
 position = Vector2(-19.2, -23.231983)
 scale = Vector2(0.5952, 0.5952)
 texture = ExtResource("bg_5_0sopn")
+centered = false
+
+[node name="Front02" type="Parallax2D" parent="Background/Front" unique_id=1047686250]
+z_index = -60
+z_as_relative = false
+scroll_scale = Vector2(0.8, 0.8)
+
+[node name="Image" type="Sprite2D" parent="Background/Front/Front02" unique_id=436348736]
+position = Vector2(337.99997, 1.4305115e-06)
+scale = Vector2(0.67301583, 1.4195244)
+texture = ExtResource("6_nglpa")
 centered = false
 
 [node name="RoomInstance" parent="." unique_id=1246059462 instance=ExtResource("2_j2iaj")]
@@ -185,3 +203,11 @@ Label = "格挡"
 [node name="Shape" type="CollisionShape2D" parent="Objects/Tutorial_Block" unique_id=1322114766]
 position = Vector2(0, -118)
 shape = SubResource("Shape_Tutorial_Block")
+
+[node name="ConditionalTerrain" type="TileMapLayer" parent="." unique_id=2053792494]
+visible = false
+position = Vector2(0, -8)
+tile_map_data = PackedByteArray("AAABABsAAAAAAAAAAAAAABsAAAAAAAAAAAAAABwAAAAAAAAAAAAAAB0AAAAAAAAAAAABABoAAAAAAAAAAAAAABoAAAAAAAAAAAACABsAAAAAAAAAAAADABwAAAAAAAAAAAAEABwAAAAAAAAAAAACABwAAAAAAAAAAAABABwAAAAAAAAAAAABAB0AAAAAAAAAAAACAB0AAAAAAAAAAAADAB0AAAAAAAAAAAAEAB0AAAAAAAAAAAAFABwAAAAAAAAAAAAGABwAAAAAAAAAAAAGAB0AAAAAAAAAAAAFAB0AAAAAAAAAAAAHAB0AAAAAAAAAAAAIAB0AAAAAAAAAAAAJAB0AAAAAAAAAAAAKAB0AAAAAAAAAAAALAB0AAAAAAAAAAAAMAB0AAAAAAAAAAAANAB0AAAAAAAAAAAAOAB0AAAAAAAAAAAAPAB0AAAAAAAAAAAAQAB0AAAAAAAAAAAARAB0AAAAAAAAAAAASAB0AAAAAAAAAAAATAB0AAAAAAAAAAAAUAB0AAAAAAAAAAAAVAB0AAAAAAAAAAAAWAB0AAAAAAAAAAAAXAB0AAAAAAAAAAAAXABwAAAAAAAAAAAAYABwAAAAAAAAAAAAYAB0AAAAAAAAAAAAZABwAAAAAAAAAAAAaABwAAAAAAAAAAAAbABwAAAAAAAAAAAAcABwAAAAAAAAAAAAdABwAAAAAAAAAAAAeABwAAAAAAAAAAAAfABwAAAAAAAAAAAAgABwAAAAAAAAAAAAhABwAAAAAAAAAAAAiABwAAAAAAAAAAAAjABwAAAAAAAAAAAAkABwAAAAAAAAAAAAlABwAAAAAAAAAAAAmABwAAAAAAAAAAAAnAB0AAAAAAAAAAAAoAB0AAAAAAAAAAAApAB0AAAAAAAAAAAAqAB0AAAAAAAAAAAArAB0AAAAAAAAAAAAsAB0AAAAAAAAAAAAtAB0AAAAAAAAAAAAuAB0AAAAAAAAAAAAvAB0AAAAAAAAAAAAwAB0AAAAAAAAAAAAxAB0AAAAAAAAAAAAyAB0AAAAAAAAAAAAzAB0AAAAAAAAAAAA0AB0AAAAAAAAAAAA1AB0AAAAAAAAAAAA2AB0AAAAAAAAAAAAnABwAAAAAAAAAAAAuABwAAAAAAAAAAAAvABwAAAAAAAAAAAAwABwAAAAAAAAAAAAxABwAAAAAAAAAAAAyABwAAAAAAAAAAAAzABwAAAAAAAAAAAA0ABwAAAAAAAAAAAA1ABwAAAAAAAAAAAA2ABwAAAAAAAAAAAA2ABsAAAAAAAAAAAA3ABsAAAAAAAAAAAA3ABoAAAAAAAAAAAA2ABoAAAAAAAAAAAA3ABkAAAAAAAAAAAA4ABkAAAAAAAAAAAA5ABkAAAAAAAAAAAA5ABgAAAAAAAAAAAA6ABgAAAAAAAAAAAA6ABcAAAAAAAAAAAA7ABcAAAAAAAAAAAA7ABYAAAAAAAAAAAA7ABUAAAAAAAAAAAA7ABQAAAAAAAAAAAA7ABMAAAAAAAAAAAA7ABIAAAAAAAAAAAA8ABIAAAAAAAAAAAA8ABEAAAAAAAAAAAA9ABEAAAAAAAAAAAA+ABEAAAAAAAAAAAA/ABEAAAAAAAAAAABAABEAAAAAAAAAAABAABAAAAAAAAAAAABAAA8AAAAAAAAAAABAAA4AAAAAAAAAAABBAA4AAAAAAAAAAABBAA0AAAAAAAAAAABBAAwAAAAAAAAAAABAAAwAAAAAAAAAAABAAA0AAAAAAAAAAABAAAsAAAAAAAAAAABBAAsAAAAAAAAAAABCAAsAAAAAAAAAAABDAAsAAAAAAAAAAABEAAsAAAAAAAAAAABFAAsAAAAAAAAAAABGAAsAAAAAAAAAAABHAAsAAAAAAAAAAABIAAsAAAAAAAAAAABJAAsAAAAAAAAAAAALABMAAAAAAAAAAAALABIAAAAAAAAAAAALABEAAAAAAAAAAAAMABEAAAAAAAAAAAAMABAAAAAAAAAAAAAMAA8AAAAAAAAAAAAMAA4AAAAAAAAAAAAMAA0AAAAAAAAAAAAMAAwAAAAAAAAAAAANAAwAAAAAAAAAAAANAAsAAAAAAAAAAAANAAoAAAAAAAAAAAANAAkAAAAAAAAAAAANAAgAAAAAAAAAAAANAAcAAAAAAAAAAAAOAAcAAAAAAAAAAAAOAAYAAAAAAAAAAAAOAAUAAAAAAAAAAAAOAAQAAAAAAAAAAAAOAAMAAAAAAAAAAAAOAAIAAAAAAAAAAAAPAAIAAAAAAAAAAAAPAAEAAAAAAAAAAAAPAAAAAAAAAAAAAAA=")
+tile_set = ExtResource("4_gxail")
+script = ExtResource("16_koie0")
+Requirement = SubResource("Resource_5als5")

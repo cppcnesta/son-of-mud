@@ -63,7 +63,6 @@ texture = ExtResource("4_0ntv4")
 centered = false
 
 [node name="Far04" type="Parallax2D" parent="Background/Far" unique_id=1868222136]
-visible = false
 z_index = -103
 z_as_relative = false
 scroll_scale = Vector2(0.15, 0.15)
