@@ -20,4 +20,9 @@ public partial class CgData : KeptResource
     /// 播完才继续往下走；不填就是静态图（Texture）。
     /// </summary>
     [Export] public PackedScene AnimatedScene { get; set; }
+    /// <summary>
+    /// CG 配乐（assets/audio/bgm/）。填了的话这张 CG 出现时地图 BGM 淡出、换成这首，[CG 无] 关掉 CG 时换回地图 BGM；
+    /// 连着的两张 CG 填同一首时接着放，不从头。要不要循环在音乐文件的导入设置里改。不填就不换曲子。
+    /// </summary>
+    [Export] public AudioStream Music { get; set; }
 }
