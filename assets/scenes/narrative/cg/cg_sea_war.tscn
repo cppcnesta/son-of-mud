@@ -1,0 +1,478 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://assets/scripts/narrative/views/AnimatedCg.cs" id="s_cg"]
+[ext_resource type="Script" path="res://assets/scripts/narrative/data/CgSubtitle.cs" id="s_sub"]
+[ext_resource type="FontFile" path="res://assets/fonts/SiyinSong-Regular.otf" id="font"]
+[ext_resource type="Shader" path="res://assets/shaders/cg_grain.gdshader" id="sh_grain"]
+[ext_resource type="Texture2D" path="res://assets/art/cg/sea_war/tex_cg_sea_war_sky0.png" id="t_sky0"]
+[ext_resource type="Texture2D" path="res://assets/art/cg/sea_war/tex_cg_sea_war_sky_r.png" id="t_sky_r"]
+[ext_resource type="Texture2D" path="res://assets/art/cg/sea_war/tex_cg_sea_war_plate_g.png" id="t_plate_g"]
+[ext_resource type="Texture2D" path="res://assets/art/cg/sea_war/tex_cg_sea_war_figure.png" id="t_figure"]
+[ext_resource type="Texture2D" path="res://assets/art/cg/sea_war/tex_cg_sea_war_sword.png" id="t_sword"]
+[ext_resource type="Texture2D" path="res://assets/art/cg/sea_war/tex_cg_sea_war_fists.png" id="t_fists"]
+[ext_resource type="Texture2D" path="res://assets/art/cg/sea_war/tex_cg_sea_war_logo.png" id="t_logo"]
+[ext_resource type="Texture2D" path="res://assets/art/cg/sea_war/tex_cg_sea_war_tamtu_bg.png" id="t_tamtu_bg"]
+[ext_resource type="Texture2D" path="res://assets/art/cg/sea_war/tex_cg_sea_war_tamtu.png" id="t_tamtu"]
+
+[sub_resource type="ShaderMaterial" id="Mat_Grain"]
+shader = ExtResource("sh_grain")
+shader_parameter/amount = 0.09
+
+[sub_resource type="CanvasItemMaterial" id="Mat_Add"]
+blend_mode = 1
+
+[sub_resource type="Gradient" id="Vignette_Grad"]
+offsets = PackedFloat32Array(0, 0.55, 1)
+colors = PackedColorArray(0.03, 0, 0, 0, 0.03, 0, 0, 0, 0.03, 0, 0, 0.5)
+
+[sub_resource type="GradientTexture2D" id="Vignette_Tex"]
+gradient = SubResource("Vignette_Grad")
+width = 256
+height = 256
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1.2, 0.5)
+
+[sub_resource type="FontVariation" id="Italic"]
+base_font = ExtResource("font")
+variation_transform = Transform2D(1, 0, 0.22, 1, 0, 0)
+
+[sub_resource type="Resource" id="Sub_0"]
+script = ExtResource("s_sub")
+Speaker = "旁白"
+Text = "他把风灌进她的嘴里，海就停了；他举起弯刃，她的海就分成了两半。"
+Start = 1.6
+End = 7.4
+
+[sub_resource type="Resource" id="Sub_1"]
+script = ExtResource("s_sub")
+Speaker = "旁白"
+Text = "他走进海里，母神的孩子们挡在她身前，一个一个倒下。"
+Start = 8
+End = 12.6
+
+[sub_resource type="Resource" id="Sub_2"]
+script = ExtResource("s_sub")
+Speaker = "旁白"
+Text = "她从很远的地方一直一直凝视着他。"
+Start = 13.2
+End = 17.4
+
+[sub_resource type="Resource" id="Sub_3"]
+script = ExtResource("s_sub")
+Speaker = "塔姆图"
+Text = "这血，很久以前，是从我身上流出去的；这泥，不久之前，是从我的地底取出来的。"
+Start = 18.2
+End = 24.6
+
+[sub_resource type="Resource" id="Sub_4"]
+script = ExtResource("s_sub")
+Speaker = "旁白"
+Text = "刀刺进的时候，原初的母神张开巨大的双臂。她抱住了他。"
+Start = 25.4
+End = 31.2
+
+[sub_resource type="Resource" id="Sub_5"]
+script = ExtResource("s_sub")
+Speaker = "塔姆图"
+Text = "你出生那夜，有一颗星落进我的水里。从那一刻起我知道了命运。"
+Start = 32
+End = 37.6
+
+[sub_resource type="Resource" id="Sub_6"]
+script = ExtResource("s_sub")
+Speaker = "旁白"
+Text = "他并未多言，只是从她的尸体的腹中挖出一块关于命运的石板。"
+Start = 38.4
+End = 44.2
+
+[sub_resource type="Animation" id="Anim_Timeline"]
+resource_name = "play"
+length = 48.4
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("CamA:scale")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 7.998, 8, 9.898, 9.9, 11.198, 11.2, 12.998, 13, 21.398, 21.4, 29.398, 29.4, 33.398, 33.4, 38.198, 38.2, 40.6, 46.6),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, -2.5, 1),
+"update": 0,
+"values": [Vector2(1, 1), Vector2(1, 1), Vector2(2.3, 2.3), Vector2(2.3, 2.3), Vector2(2.4, 2.4), Vector2(2.4, 2.4), Vector2(2.4, 2.4), Vector2(2.4, 2.4), Vector2(1, 1), Vector2(1, 1), Vector2(1.6, 1.6), Vector2(1.6, 1.6), Vector2(1, 1), Vector2(1, 1), Vector2(2.4, 2.4), Vector2(2.4, 2.4), Vector2(1.5, 1.5), Vector2(1.5, 1.5), Vector2(0.38, 0.38)]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("CamA:position")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 7.998, 8, 9.898, 9.9, 11.198, 11.2, 12.998, 13, 21.398, 21.4, 29.398, 29.4, 33.398, 33.4, 38.198, 38.2, 40.6, 46.6),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, -2.5, 1),
+"update": 0,
+"values": [Vector2(0, -187.5231), Vector2(0, -187.5231), Vector2(-589.824, -950.5451), Vector2(-589.824, -950.5451), Vector2(-695.808, -1865.3189), Vector2(-695.808, -1865.3189), Vector2(-1359.36, -2458.6858), Vector2(-1359.36, -2458.6858), Vector2(0, -187.5231), Vector2(0, -187.5231), Vector2(-327.168, -576.2807), Vector2(-327.168, -576.2807), Vector2(0, -238.6754), Vector2(0, -238.6754), Vector2(-806.4, -105.6794), Vector2(-806.4, -105.6794), Vector2(-236.16, -1722.0925), Vector2(-236.16, -1722.0925), Vector2(357.12, 0.0354)]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("FadeT/CamT:scale")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0, 15, 17.9, 17.998, 18, 21.4, 27.398, 27.4, 31.798, 31.8, 35.198, 35.2),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector2(1, 1), Vector2(1, 1), Vector2(1.12, 1.12), Vector2(1.12, 1.12), Vector2(2.6, 2.6), Vector2(2.8, 2.8), Vector2(2.8, 2.8), Vector2(1, 1), Vector2(1, 1), Vector2(2.6, 2.6), Vector2(2.6, 2.6), Vector2(3.3, 3.3)]
+}
+tracks/3/type = "value"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("FadeT/CamT:position")
+tracks/3/interp = 1
+tracks/3/loop_wrap = true
+tracks/3/keys = {
+"times": PackedFloat32Array(0, 15, 17.9, 17.998, 18, 21.4, 27.398, 27.4, 31.798, 31.8, 35.198, 35.2),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector2(0, -53.3757), Vector2(0, -53.3757), Vector2(-69.12, -98.6608), Vector2(-69.12, -98.6608), Vector2(-816.768, -481.9667), Vector2(-923.904, -543.9641), Vector2(-923.904, -543.9641), Vector2(0, -53.3757), Vector2(0, -53.3757), Vector2(-816.768, -481.9667), Vector2(-816.768, -481.9667), Vector2(-1180.3392, -669.3068)]
+}
+tracks/4/type = "value"
+tracks/4/imported = false
+tracks/4/enabled = true
+tracks/4/path = NodePath("CamA/Sky0:modulate")
+tracks/4/interp = 1
+tracks/4/loop_wrap = true
+tracks/4/keys = {
+"times": PackedFloat32Array(0, 7.998, 8, 12.998, 13, 21.398, 21.4),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [Color(1, 1, 1, 1), Color(1, 1, 1, 1), Color(1, 1, 1, 0), Color(1, 1, 1, 0), Color(1, 1, 1, 1), Color(1, 1, 1, 1), Color(1, 1, 1, 0)]
+}
+tracks/5/type = "value"
+tracks/5/imported = false
+tracks/5/enabled = true
+tracks/5/path = NodePath("CamA/SkyR:modulate")
+tracks/5/interp = 1
+tracks/5/loop_wrap = true
+tracks/5/keys = {
+"times": PackedFloat32Array(0, 13, 15.2, 21.398, 21.4),
+"transitions": PackedFloat32Array(1, -2, 1, 1, 1),
+"update": 0,
+"values": [Color(1, 1, 1, 0), Color(1, 1, 1, 0), Color(1, 1, 1, 1), Color(1, 1, 1, 1), Color(1, 1, 1, 0)]
+}
+tracks/6/type = "value"
+tracks/6/imported = false
+tracks/6/enabled = true
+tracks/6/path = NodePath("CamA/Plate:modulate")
+tracks/6/interp = 1
+tracks/6/loop_wrap = true
+tracks/6/keys = {
+"times": PackedFloat32Array(0, 7.998, 8, 12.998, 13, 21.398, 21.4),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [Color(1, 1, 1, 0), Color(1, 1, 1, 0), Color(1, 1, 1, 1), Color(1, 1, 1, 1), Color(1, 1, 1, 0), Color(1, 1, 1, 0), Color(1, 1, 1, 1)]
+}
+tracks/7/type = "value"
+tracks/7/imported = false
+tracks/7/enabled = true
+tracks/7/path = NodePath("CamA/Figure:modulate")
+tracks/7/interp = 1
+tracks/7/loop_wrap = true
+tracks/7/keys = {
+"times": PackedFloat32Array(0, 7.998, 8, 12.998, 13, 21.398, 21.4),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [Color(1, 1, 1, 0), Color(1, 1, 1, 0), Color(1, 1, 1, 1), Color(1, 1, 1, 1), Color(1, 1, 1, 0), Color(1, 1, 1, 0), Color(1, 1, 1, 1)]
+}
+tracks/8/type = "value"
+tracks/8/imported = false
+tracks/8/enabled = true
+tracks/8/path = NodePath("CamA/Sword:modulate")
+tracks/8/interp = 1
+tracks/8/loop_wrap = true
+tracks/8/keys = {
+"times": PackedFloat32Array(0, 4.498, 4.5, 7.998, 8, 25.198, 25.2),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [Color(1, 1, 1, 0), Color(1, 1, 1, 0), Color(1, 1, 1, 1), Color(1, 1, 1, 1), Color(1, 1, 1, 0), Color(1, 1, 1, 0), Color(1, 1, 1, 1)]
+}
+tracks/9/type = "value"
+tracks/9/imported = false
+tracks/9/enabled = true
+tracks/9/path = NodePath("CamA/Fists:modulate")
+tracks/9/interp = 1
+tracks/9/loop_wrap = true
+tracks/9/keys = {
+"times": PackedFloat32Array(0, 25.198, 25.2),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [Color(1, 1, 1, 0), Color(1, 1, 1, 0), Color(1, 1, 1, 1)]
+}
+tracks/10/type = "value"
+tracks/10/imported = false
+tracks/10/enabled = true
+tracks/10/path = NodePath("CamA/Logo:modulate")
+tracks/10/interp = 1
+tracks/10/loop_wrap = true
+tracks/10/keys = {
+"times": PackedFloat32Array(0, 45.4, 47.2),
+"transitions": PackedFloat32Array(1, -2, 1),
+"update": 0,
+"values": [Color(1, 1, 1, 0), Color(1, 1, 1, 0), Color(1, 1, 1, 1)]
+}
+tracks/11/type = "value"
+tracks/11/imported = false
+tracks/11/enabled = true
+tracks/11/path = NodePath("FadeT:self_modulate")
+tracks/11/interp = 1
+tracks/11/loop_wrap = true
+tracks/11/keys = {
+"times": PackedFloat32Array(0, 15, 17, 21.398, 21.4, 27.398, 27.4, 29.4, 31.7, 31.798, 31.8, 33.398, 33.4, 35.198, 35.2, 38.198, 38.2),
+"transitions": PackedFloat32Array(1, -2, 1, 1, 1, 1, 1, -2, 1, 1, 1, 1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [Color(1, 1, 1, 0), Color(1, 1, 1, 0), Color(1, 1, 1, 1), Color(1, 1, 1, 1), Color(1, 1, 1, 0), Color(1, 1, 1, 0), Color(1, 1, 1, 1), Color(1, 1, 1, 1), Color(1, 1, 1, 0), Color(1, 1, 1, 0), Color(1, 1, 1, 1), Color(1, 1, 1, 1), Color(1, 1, 1, 0), Color(1, 1, 1, 0), Color(1, 1, 1, 1), Color(1, 1, 1, 1), Color(1, 1, 1, 0)]
+}
+tracks/12/type = "value"
+tracks/12/imported = false
+tracks/12/enabled = true
+tracks/12/path = NodePath("Curtain:modulate")
+tracks/12/interp = 1
+tracks/12/loop_wrap = true
+tracks/12/keys = {
+"times": PackedFloat32Array(0, 1.5, 46.6, 48.2),
+"transitions": PackedFloat32Array(1, 1, 1, 1),
+"update": 0,
+"values": [Color(1, 1, 1, 1), Color(1, 1, 1, 0), Color(1, 1, 1, 0), Color(1, 1, 1, 1)]
+}
+
+[sub_resource type="AnimationLibrary" id="Anim_Timeline_Lib"]
+_data = {
+&"play": SubResource("Anim_Timeline")
+}
+
+[node name="CgSeaWar" type="Control" node_paths=PackedStringArray("Timeline", "Who", "Line")]
+process_mode = 3
+clip_contents = true
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("s_cg")
+Timeline = NodePath("Timeline")
+TimelineAnimation = "play"
+Subtitles = Array[ExtResource("s_sub")]([SubResource("Sub_0"), SubResource("Sub_1"), SubResource("Sub_2"), SubResource("Sub_3"), SubResource("Sub_4"), SubResource("Sub_5"), SubResource("Sub_6")])
+Who = NodePath("Subtitle/Who")
+Line = NodePath("Subtitle/Line")
+NarrationFont = SubResource("Italic")
+
+[node name="Bg" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0, 0, 0, 1)
+
+[node name="CamA" type="Control" parent="."]
+layout_mode = 0
+offset_left = 0
+offset_top = 0
+offset_right = 1152
+offset_bottom = 1705.0771
+mouse_filter = 2
+
+[node name="Sky0" type="TextureRect" parent="CamA"]
+layout_mode = 0
+offset_left = 0
+offset_top = 0
+offset_right = 1152
+offset_bottom = 1705.0771
+mouse_filter = 2
+texture = ExtResource("t_sky0")
+expand_mode = 1
+
+[node name="SkyR" type="TextureRect" parent="CamA"]
+layout_mode = 0
+offset_left = 0
+offset_top = 0
+offset_right = 1152
+offset_bottom = 1705.0771
+mouse_filter = 2
+texture = ExtResource("t_sky_r")
+expand_mode = 1
+
+[node name="Plate" type="TextureRect" parent="CamA"]
+layout_mode = 0
+offset_left = 0
+offset_top = 0
+offset_right = 1152
+offset_bottom = 1705.0771
+mouse_filter = 2
+texture = ExtResource("t_plate_g")
+expand_mode = 1
+
+[node name="Figure" type="TextureRect" parent="CamA"]
+layout_mode = 0
+offset_left = 0
+offset_top = 0
+offset_right = 1152
+offset_bottom = 1705.0771
+mouse_filter = 2
+texture = ExtResource("t_figure")
+expand_mode = 1
+
+[node name="Sword" type="TextureRect" parent="CamA"]
+layout_mode = 0
+offset_left = 414.5639
+offset_top = 0
+offset_right = 727.6816
+offset_bottom = 1705.0771
+mouse_filter = 2
+texture = ExtResource("t_sword")
+expand_mode = 1
+
+[node name="Fists" type="TextureRect" parent="CamA"]
+layout_mode = 0
+offset_left = 0
+offset_top = 1225.1583
+offset_right = 1152
+offset_bottom = 1705.0771
+mouse_filter = 2
+texture = ExtResource("t_fists")
+expand_mode = 1
+
+[node name="Logo" type="TextureRect" parent="CamA"]
+layout_mode = 0
+offset_left = 142.4149
+offset_top = 1265.1516
+offset_right = 1045.6765
+offset_bottom = 1502.1846
+mouse_filter = 2
+texture = ExtResource("t_logo")
+expand_mode = 1
+
+[node name="FadeT" type="CanvasGroup" parent="."]
+self_modulate = Color(1, 1, 1, 0)
+
+[node name="CamT" type="Control" parent="FadeT"]
+layout_mode = 0
+offset_left = 0
+offset_top = 0
+offset_right = 1152
+offset_bottom = 898.5136
+mouse_filter = 2
+
+[node name="TamtuBg" type="TextureRect" parent="FadeT/CamT"]
+layout_mode = 0
+offset_left = 0
+offset_top = 0
+offset_right = 1152
+offset_bottom = 898.5136
+mouse_filter = 2
+texture = ExtResource("t_tamtu_bg")
+expand_mode = 1
+
+[node name="Tamtu" type="TextureRect" parent="FadeT/CamT"]
+layout_mode = 0
+offset_left = 125.2931
+offset_top = 116.5921
+offset_right = 1063.2508
+offset_bottom = 886.3323
+mouse_filter = 2
+texture = ExtResource("t_tamtu")
+expand_mode = 1
+
+[node name="Vignette" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = SubResource("Vignette_Tex")
+expand_mode = 1
+
+[node name="Wash" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+modulate = Color(1, 1, 1, 0)
+color = Color(1, 1, 1, 1)
+
+[node name="Curtain" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0, 0, 0, 1)
+
+[node name="Grain" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+material = SubResource("Mat_Grain")
+color = Color(1, 1, 1, 1)
+
+[node name="Subtitle" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 69.0
+offset_top = -150.0
+offset_right = -69.0
+offset_bottom = -39.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+
+[node name="Who" type="Label" parent="Subtitle"]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_bottom = 26
+grow_horizontal = 2
+theme_override_colors/font_color = Color(0.91, 0.76, 0.48, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.85)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 17
+horizontal_alignment = 1
+
+[node name="Line" type="Label" parent="Subtitle"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = 28
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_color = Color(0.95, 0.93, 0.91, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.9)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 21
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="Timeline" type="AnimationPlayer" parent="."]
+libraries = {
+&"": SubResource("Anim_Timeline_Lib")
+}
