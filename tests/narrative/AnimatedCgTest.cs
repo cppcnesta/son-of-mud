@@ -53,6 +53,7 @@ public partial class AnimatedCgTest : NarrativeFlowBase
             await MeteorChecks();
             await CancelChecks();
             await StaleTimeoutChecks();
+            await SeaWarChecks();
         }
         finally { Unlisten(); }
     }
@@ -147,6 +148,48 @@ public partial class AnimatedCgTest : NarrativeFlowBase
     }
 
     private const double CgCommandMargin = SonOfMud.Narrative.Commands.CgCommand.TimeoutMargin + 1;
+
+    // ---------- ⑤ CG3「海中之战」 ----------
+
+    // 原剧本 t_site.orph「塔姆图」里的 5 句；第一句旁白太长，字幕按句子拆成三条（拼起来和原文一样）
+    private static readonly (string speaker, string text)[] SeaWar =
+    {
+        ("旁白", "他把风灌进她的嘴里，海就停了；他举起弯刃，她的海就分成了两半。"),
+        ("旁白", "他走进海里，母神的孩子们挡在她身前，一个一个倒下。"),
+        ("旁白", "她从很远的地方一直一直凝视着他。"),
+        ("塔姆图", "这血，很久以前，是从我身上流出去的；这泥，不久之前，是从我的地底取出来的。"),
+        ("旁白", "刀刺进的时候，原初的母神张开巨大的双臂。她抱住了他。"),
+        ("塔姆图", "你出生那夜，有一颗星落进我的水里。从那一刻起我知道了命运。"),
+        ("旁白", "他并未多言，只是从她的尸体的腹中挖出一块关于命运的石板。"),
+    };
+
+    private async Task SeaWarChecks()
+    {
+        Request("t_site", "塔姆图");
+        bool appeared = await WaitUntil(() => Narr.Cg.Animated != null, 120);
+        AnimatedCg cg = Narr.Cg.Animated;
+        Check(appeared && cg != null && Narr.Cg.CurrentId == "sea_war", "塔姆图：放出动画 CG（cg_sea_war）");
+        if (cg == null) return;
+        var seen = new List<(string speaker, string text)>();
+        bool dialogShown = false;
+        double duration = cg.Duration;
+        for (int f = 0; f < (int)((duration + 10) * 60) && IsInstanceValid(cg) && cg.Playing; f++)
+        {
+            await Frames(1);
+            if (!IsInstanceValid(cg) || !cg.Playing) break;
+            dialogShown |= Narr.Dialog.IsOpen;
+            if (cg.ShownIndex >= 0 && (seen.Count == 0 || seen[^1].text != cg.Line.Text))
+                seen.Add((cg.Who.Text == "" ? CgSubtitle.Narrator : cg.Who.Text, cg.Line.Text));
+        }
+        bool same = seen.Count == SeaWar.Length && seen.Select((s, i) => s == SeaWar[i]).All(x => x);
+        Check(same && !dialogShown && duration > 45,
+            $"CG3：{SeaWar.Length} 条字幕按顺序出现、说话人对（旁白不显示名字，塔姆图两句显示名字），对话框没出现，总长 {duration:0.0} 秒（实际 {seen.Count} 条）");
+        bool ended = await WaitUntil(() => !Narr.MainActive, 300);
+        await WaitUntil(() => !PauseService.IsPaused, 120);
+        await Frames(30);   // CG 关掉时有一小段淡出，之后才释放实例（和流星一样等 30 帧）
+        Check(ended && !Narr.Cg.IsShowing && !IsInstanceValid(cg) && !Ctx.InputLocked,
+            $"CG3 播完：CG 关掉、实例释放、剧情输入锁为 0（结束 {ended}，CG 还在显示 {Narr.Cg.IsShowing}（{Narr.Cg.CurrentId}），实例还在 {IsInstanceValid(cg)}，锁 {Ctx.InputLocked}）");
+    }
 
     // ---------- ④ 过期的超时回调不影响同一场里后面的剧情 ----------
 

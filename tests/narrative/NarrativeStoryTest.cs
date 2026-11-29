@@ -207,8 +207,11 @@ public partial class NarrativeStoryTest : NarrativeFlowBase
             $"S2_04 打倒龙蛇泥人（按 E 的占位已去掉）：龙蛇消失，四句对话，boss_dragon 成立，门打开，塔姆图雕像出现（{Show(fall)}）");
         bool tamtu = await Use("Story_Tamtu", "触碰雕像");
         List<string> sea = await Play();
-        Check(tamtu && sea.Any(l => l.StartsWith("[sea_war]塔姆图：这血")) && !Narr.Cg.IsShowing && Obj("Tablet_destiny").Visible,
-            $"S2_04 触碰塔姆图雕像：CG3「海中之战」，播完 CG 关掉，泥板「命运石板」出现（{Show(sea)}）");
+        // CG3「海中之战」是动画 CG：台词在动画字幕里（第一句旁白拆成三条，共 7 条）
+        Check(tamtu && sea.Count(l => l.StartsWith("[sea_war]")) == 7 && sea.Contains("[sea_war]旁白：她从很远的地方一直一直凝视着他。")
+              && sea.Contains("[sea_war]塔姆图：这血，很久以前，是从我身上流出去的；这泥，不久之前，是从我的地底取出来的。")
+              && !Narr.Cg.IsShowing && Obj("Tablet_destiny").Visible,
+            $"S2_04 触碰塔姆图雕像：CG3「海中之战」动画（7 条字幕），播完 CG 关掉，泥板「命运石板」出现（{Show(sea)}）");
 
         await Enter("S2_05");
         bool meteor = await Use("Story_Meteor", "触碰雕像");
