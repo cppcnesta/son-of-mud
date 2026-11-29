@@ -9,8 +9,9 @@
 [ext_resource type="Texture2D" uid="uid://b0tu5ufwb5i8n" path="res://assets/art/world/bg/s3/tex_bg_s3_03_far_04.png" id="5_13l2k"]
 [ext_resource type="Script" uid="uid://170bxbdwtr2a" path="res://assets/scripts/world/SpawnPoint.cs" id="5_q508u"]
 [ext_resource type="Script" uid="uid://8xspa70en46t" path="res://assets/scripts/save/SavePoint.cs" id="6_bdiqw"]
-[ext_resource type="Script" uid="uid://b4i1n1sxdxq8y" path="res://assets/scripts/narrative/world/NpcTalk.cs" id="n_npc"]
+[ext_resource type="Texture2D" uid="uid://cr3bbceu0m1i4" path="res://assets/art/collectible/后02.png" id="10_dq6j5"]
 [ext_resource type="Script" uid="uid://cijlj6y2mp3t0" path="res://assets/scripts/narrative/world/NpcArt.cs" id="n_art"]
+[ext_resource type="Script" uid="uid://b4i1n1sxdxq8y" path="res://assets/scripts/narrative/world/NpcTalk.cs" id="n_npc"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_dq6j5"]
 size = Vector2(96, 128)
@@ -134,12 +135,10 @@ SavePointId = &"S3_03"
 position = Vector2(0, -64)
 shape = SubResource("RectangleShape2D_dq6j5")
 
-[node name="Placeholder" type="ColorRect" parent="Objects/SavePoint" unique_id=2077954903]
-offset_left = -24.0
-offset_top = -96.0
-offset_right = 24.0
-mouse_filter = 2
-color = Color(0.85, 0.7, 0.25, 1)
+[node name="Sprite2D" type="Sprite2D" parent="Objects/SavePoint" unique_id=775394180]
+position = Vector2(-11, -129)
+scale = Vector2(0.80545455, 0.8230769)
+texture = ExtResource("10_dq6j5")
 
 [node name="Npc_Igi" type="Area2D" parent="Objects" unique_id=2038249577]
 position = Vector2(1424, 904)
@@ -150,10 +149,11 @@ FirstLabel = "伊吉"
 RepeatLabel = "肝占卜"
 
 [node name="Shape" type="CollisionShape2D" parent="Objects/Npc_Igi" unique_id=1391791335]
-position = Vector2(0, -72)
+position = Vector2(16, -64)
 shape = SubResource("Shape_Npc_Igi")
 
 [node name="Placeholder" type="ColorRect" parent="Objects/Npc_Igi" unique_id=1252103046]
+visible = false
 offset_left = -29.0
 offset_top = -115.0
 offset_right = 29.0
