@@ -38,7 +38,7 @@ variation_transform = Transform2D(1, 0, 0.22, 1, 0, 0)
 [sub_resource type="Resource" id="Sub_0"]
 script = ExtResource("s_sub")
 Speaker = "旁白"
-Text = "他的刀刺进父亲的心脏。父亲反抗了，但命运（石板）在他手里。"
+Text = "他的刀刺进父亲的心脏。父亲反抗了，但{命运|石板}已经从祂手里滑落。"
 Start = 2.6
 End = 8
 

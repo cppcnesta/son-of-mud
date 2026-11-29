@@ -112,13 +112,80 @@ public partial class AnimatedCg : Control
             if (Who != null) Who.Text = s == null || s.IsNarration ? "" : s.Speaker;
             if (Line != null)
             {
-                Line.Text = s?.Text ?? "";
+                Line.Text = s?.PlainText ?? "";
                 if (s != null && s.IsNarration && NarrationFont != null) Line.AddThemeFontOverride("font", NarrationFont);
                 else Line.RemoveThemeFontOverride("font");
+                PlaceRubies(s);
             }
         }
         if (Who != null) Who.Modulate = new Color(1, 1, 1, alpha);
         if (Line != null) Line.Modulate = new Color(1, 1, 1, alpha);
+    }
+
+    // ---------- 注音 ----------
+
+    /// <summary>注音的字号（被注的字号乘这个比例）。</summary>
+    [Export] public float RubyScale { get; set; } = 0.6f;
+
+    private readonly System.Collections.Generic.List<Label> _rubies = new();
+
+    /// <summary>现在显示的注音（测试用）：每个是注音文字和它在 Line 里的位置。</summary>
+    public System.Collections.Generic.IReadOnlyList<Label> RubyLabels => _rubies;
+
+    /// <summary>
+    /// 按 Line 的字体、字号、宽度和居中方式重新排一遍这句话，量出被注的字在哪，把注音放在它正上方。
+    /// 注音是 Line 的子节点，跟着字幕一起淡入淡出。
+    /// </summary>
+    private void PlaceRubies(CgSubtitle s)
+    {
+        foreach (Label l in _rubies) if (IsInstanceValid(l)) l.QueueFree();
+        _rubies.Clear();
+        if (s == null || Line == null) return;
+        var rubies = s.Rubies;
+        if (rubies.Count == 0) return;
+
+        Font font = Line.GetThemeFont("font");
+        int size = Line.GetThemeFontSize("font_size");
+        int rubySize = Mathf.Max(8, Mathf.RoundToInt(size * RubyScale));
+        float spacing = Line.GetThemeConstant("line_spacing");
+        var para = new TextParagraph { Width = Line.Size.X, Alignment = HorizontalAlignment.Center };
+        para.BreakFlags = TextServer.LineBreakFlag.Mandatory | TextServer.LineBreakFlag.WordBound | TextServer.LineBreakFlag.Adaptive;
+        para.AddString(Line.Text, font, size);
+        TextServer ts = TextServerManager.GetPrimaryInterface();
+        float y = 0;
+        for (int li = 0; li < para.GetLineCount(); li++)
+        {
+            Vector2I range = para.GetLineRange(li);
+            Vector2 lineSize = para.GetLineSize(li);
+            float x0 = (Line.Size.X - lineSize.X) / 2f;
+            foreach (var (start, length, ruby) in rubies)
+            {
+                int a = Mathf.Max(start, range.X), b = Mathf.Min(start + length, range.Y);
+                if (a >= b) continue;
+                Vector2[] sel = ts.ShapedTextGetSelection(para.GetLineRid(li), a, b);
+                if (sel.Length == 0) continue;
+                float left = float.MaxValue, right = float.MinValue;
+                foreach (Vector2 v in sel) { left = Mathf.Min(left, Mathf.Min(v.X, v.Y)); right = Mathf.Max(right, Mathf.Max(v.X, v.Y)); }
+                Vector2 rubyText = font.GetStringSize(ruby, HorizontalAlignment.Left, -1, rubySize);
+                float w = Mathf.Max(rubyText.X, right - left) + 4;
+                var label = new Label
+                {
+                    Text = ruby,
+                    HorizontalAlignment = HorizontalAlignment.Center,
+                    MouseFilter = Control.MouseFilterEnum.Ignore,
+                    Position = new Vector2(x0 + (left + right) / 2f - w / 2f, y - rubyText.Y + 5),
+                    Size = new Vector2(w, rubyText.Y),
+                };
+                label.AddThemeFontOverride("font", font);
+                label.AddThemeFontSizeOverride("font_size", rubySize);
+                label.AddThemeColorOverride("font_color", Line.GetThemeColor("font_color"));
+                label.AddThemeColorOverride("font_outline_color", Line.GetThemeColor("font_outline_color"));
+                label.AddThemeConstantOverride("outline_size", Mathf.Max(2, Line.GetThemeConstant("outline_size") - 2));
+                Line.AddChild(label);
+                _rubies.Add(label);
+            }
+            y += lineSize.Y + spacing;
+        }
     }
 
     public override void _ExitTree() => StopPlayback();

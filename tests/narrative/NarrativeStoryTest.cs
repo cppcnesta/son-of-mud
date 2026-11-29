@@ -321,7 +321,7 @@ public partial class NarrativeStoryTest : NarrativeFlowBase
         // CG6–8 是动画 CG：台词是动画里的字幕（5 + 5 + 3 句），一张接一张从头播到尾
         int Lines(string id) => truth.Count(l => l.StartsWith($"[{id}]"));
         Check(boss && truth.FirstOrDefault() == "穆尔图库尔：我的儿子……"
-              && truth.Contains("[patricide]旁白：他的刀刺进父亲的心脏。父亲反抗了，但命运（石板）在他手里。") && truth.Contains("[patricide]伊姆杜：我的儿子。")
+              && truth.Contains("[patricide]旁白：他的刀刺进父亲的心脏。父亲反抗了，但命运已经从祂手里滑落。") && truth.Contains("[patricide]伊姆杜：我的儿子。")
               && Lines("patricide") == 5 && Lines("third_world") == 5 && truth.Contains("[third_world]穆尔图库尔：我创造了第三个世界。")
               && Lines("slumber") == 3 && truth.Contains("[slumber]穆尔图库尔：我以为，又是他的手。") && truth.Contains("泥板「名字」") && Narr.Choice.IsOpen,
             $"S4_11 打败最终 Boss（boss_final）：接上剧情，？？？改名为穆尔图库尔，CG6–8 动画字幕（{Lines("patricide")}/{Lines("third_world")}/{Lines("slumber")} 句），泥板「名字」，停在结局选项（{Show(truth)}）");
