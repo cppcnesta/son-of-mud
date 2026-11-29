@@ -2,8 +2,8 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bnfgx2scwa68y"
-path.s3tc="res://.godot/imported/tex_cg_sea_war_logo.png-41e875a734f5683870638f9c950a90d9.s3tc.ctex"
+uid="uid://box4shmpjnnld"
+path.s3tc="res://.godot/imported/tex_cg_sea_war_plate_ext.png-26b8c60f9ae98a4829eb662ab274fda3.s3tc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc"],
 "vram_texture": true
@@ -11,12 +11,12 @@ metadata={
 
 [deps]
 
-source_file="res://assets/art/cg/sea_war/tex_cg_sea_war_logo.png"
-dest_files=["res://.godot/imported/tex_cg_sea_war_logo.png-41e875a734f5683870638f9c950a90d9.s3tc.ctex"]
+source_file="res://assets/art/cg/sea_war/tex_cg_sea_war_plate_ext.png"
+dest_files=["res://.godot/imported/tex_cg_sea_war_plate_ext.png-26b8c60f9ae98a4829eb662ab274fda3.s3tc.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=0
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

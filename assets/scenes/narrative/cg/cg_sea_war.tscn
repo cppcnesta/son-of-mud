@@ -10,7 +10,7 @@
 [ext_resource type="Texture2D" path="res://assets/art/cg/sea_war/tex_cg_sea_war_figure.png" id="t_figure"]
 [ext_resource type="Texture2D" path="res://assets/art/cg/sea_war/tex_cg_sea_war_sword.png" id="t_sword"]
 [ext_resource type="Texture2D" path="res://assets/art/cg/sea_war/tex_cg_sea_war_fists.png" id="t_fists"]
-[ext_resource type="Texture2D" path="res://assets/art/cg/sea_war/tex_cg_sea_war_logo.png" id="t_logo"]
+[ext_resource type="Texture2D" path="res://assets/art/cg/sea_war/tex_cg_sea_war_plate_ext.png" id="t_plate_ext"]
 [ext_resource type="Texture2D" path="res://assets/art/cg/sea_war/tex_cg_sea_war_tamtu_bg.png" id="t_tamtu_bg"]
 [ext_resource type="Texture2D" path="res://assets/art/cg/sea_war/tex_cg_sea_war_tamtu.png" id="t_tamtu"]
 
@@ -164,7 +164,7 @@ tracks/5/keys = {
 tracks/6/type = "value"
 tracks/6/imported = false
 tracks/6/enabled = true
-tracks/6/path = NodePath("CamA/Plate:modulate")
+tracks/6/path = NodePath("CamA/PlateExt:modulate")
 tracks/6/interp = 1
 tracks/6/loop_wrap = true
 tracks/6/keys = {
@@ -176,7 +176,7 @@ tracks/6/keys = {
 tracks/7/type = "value"
 tracks/7/imported = false
 tracks/7/enabled = true
-tracks/7/path = NodePath("CamA/Figure:modulate")
+tracks/7/path = NodePath("CamA/Plate:modulate")
 tracks/7/interp = 1
 tracks/7/loop_wrap = true
 tracks/7/keys = {
@@ -188,11 +188,11 @@ tracks/7/keys = {
 tracks/8/type = "value"
 tracks/8/imported = false
 tracks/8/enabled = true
-tracks/8/path = NodePath("CamA/Sword:modulate")
+tracks/8/path = NodePath("CamA/Figure:modulate")
 tracks/8/interp = 1
 tracks/8/loop_wrap = true
 tracks/8/keys = {
-"times": PackedFloat32Array(0, 4.498, 4.5, 7.998, 8, 25.198, 25.2),
+"times": PackedFloat32Array(0, 7.998, 8, 12.998, 13, 21.398, 21.4),
 "transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1),
 "update": 0,
 "values": [Color(1, 1, 1, 0), Color(1, 1, 1, 0), Color(1, 1, 1, 1), Color(1, 1, 1, 1), Color(1, 1, 1, 0), Color(1, 1, 1, 0), Color(1, 1, 1, 1)]
@@ -200,24 +200,24 @@ tracks/8/keys = {
 tracks/9/type = "value"
 tracks/9/imported = false
 tracks/9/enabled = true
-tracks/9/path = NodePath("CamA/Fists:modulate")
+tracks/9/path = NodePath("CamA/Sword:modulate")
 tracks/9/interp = 1
 tracks/9/loop_wrap = true
 tracks/9/keys = {
-"times": PackedFloat32Array(0, 25.198, 25.2),
-"transitions": PackedFloat32Array(1, 1, 1),
+"times": PackedFloat32Array(0, 4.498, 4.5, 7.998, 8, 25.198, 25.2),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1),
 "update": 0,
-"values": [Color(1, 1, 1, 0), Color(1, 1, 1, 0), Color(1, 1, 1, 1)]
+"values": [Color(1, 1, 1, 0), Color(1, 1, 1, 0), Color(1, 1, 1, 1), Color(1, 1, 1, 1), Color(1, 1, 1, 0), Color(1, 1, 1, 0), Color(1, 1, 1, 1)]
 }
 tracks/10/type = "value"
 tracks/10/imported = false
 tracks/10/enabled = true
-tracks/10/path = NodePath("CamA/Logo:modulate")
+tracks/10/path = NodePath("CamA/Fists:modulate")
 tracks/10/interp = 1
 tracks/10/loop_wrap = true
 tracks/10/keys = {
-"times": PackedFloat32Array(0, 45.4, 47.2),
-"transitions": PackedFloat32Array(1, -2, 1),
+"times": PackedFloat32Array(0, 25.198, 25.2),
+"transitions": PackedFloat32Array(1, 1, 1),
 "update": 0,
 "values": [Color(1, 1, 1, 0), Color(1, 1, 1, 0), Color(1, 1, 1, 1)]
 }
@@ -307,6 +307,16 @@ mouse_filter = 2
 texture = ExtResource("t_sky_r")
 expand_mode = 1
 
+[node name="PlateExt" type="TextureRect" parent="CamA"]
+layout_mode = 0
+offset_left = -975.4445
+offset_top = 0
+offset_right = 2127.4445
+offset_bottom = 1705.0771
+mouse_filter = 2
+texture = ExtResource("t_plate_ext")
+expand_mode = 1
+
 [node name="Plate" type="TextureRect" parent="CamA"]
 layout_mode = 0
 offset_left = 0
@@ -345,16 +355,6 @@ offset_right = 1152
 offset_bottom = 1705.0771
 mouse_filter = 2
 texture = ExtResource("t_fists")
-expand_mode = 1
-
-[node name="Logo" type="TextureRect" parent="CamA"]
-layout_mode = 0
-offset_left = 142.4149
-offset_top = 1265.1516
-offset_right = 1045.6765
-offset_bottom = 1502.1846
-mouse_filter = 2
-texture = ExtResource("t_logo")
 expand_mode = 1
 
 [node name="FadeT" type="CanvasGroup" parent="."]
