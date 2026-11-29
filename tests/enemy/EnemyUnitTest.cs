@@ -292,7 +292,7 @@ public partial class EnemyUnitTest : LabSuiteBase
         ("S1_05", "Keeper", "keeper"),
         ("S2_01", "Mason1", "mason"), ("S2_01", "Devout1", "devout"),
         ("S2_02", "Devout1", "devout"),
-        ("S2_03", "TempleGuard1", "temple_guard"), ("S2_03", "Mason1", "mason"), ("S2_03", "Devout1", "devout"),
+        ("S2_03", "Enemy/TempleGuard1", "temple_guard"), ("S2_03", "Enemy/Mason1", "mason"), ("S2_03", "Enemy/Devout1", "devout"),
         ("S3_01", "TempleGuard1", "temple_guard"),
         ("S3_02", "Prayer1", "prayer"), ("S3_02", "Prayer2", "prayer"),
         ("S3_02", "Prayer3", "prayer"), ("S3_02", "Prayer4", "prayer"),
@@ -307,7 +307,7 @@ public partial class EnemyUnitTest : LabSuiteBase
         RoomGrid grid = RoomGrid.Load(def, new Vector2I((int)cell.X, (int)cell.Y), out _);
         if (grid == null) return null;
         foreach (var (letter, name) in grid.Anchors)
-            if (name == node && grid.Find(letter) is { } at) return grid.TileRect(at.X, at.Y);
+            if ((name == node || name == node[(node.LastIndexOf('/') + 1)..]) && grid.Find(letter) is { } at) return grid.TileRect(at.X, at.Y);
         return null;
     }
 

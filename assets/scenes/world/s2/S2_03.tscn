@@ -31,9 +31,6 @@ size = Vector2(64, 312)
 [sub_resource type="RectangleShape2D" id="Shape_Story_Sluice"]
 size = Vector2(3456, 1944)
 
-[sub_resource type="RectangleShape2D" id="Shape_Story_SluiceOpen"]
-size = Vector2(96, 160)
-
 [sub_resource type="Resource" id="Req_Tablet_after_flood"]
 script = ExtResource("n_req")
 Flags = Array[StringName]([&"flood_done"])
@@ -148,6 +145,8 @@ SpawnId = &"From_S2_04"
 
 [node name="Objects" type="Node2D" parent="." unique_id=527736520]
 
+[node name="Enemy" type="Node2D" parent="Objects"]
+
 [node name="GateToS2_04" type="StaticBody2D" parent="Objects" unique_id=1967839826]
 position = Vector2(1696, 248)
 script = ExtResource("6_7b1fm")
@@ -157,24 +156,24 @@ Requirement = SubResource("Gate_S2_03_1")
 position = Vector2(-2, -155)
 shape = SubResource("RectangleShape2D_l1wpq")
 
-[node name="TempleGuard1" parent="Objects" unique_id=1702475776 instance=ExtResource("e_guard")]
+[node name="TempleGuard1" parent="Objects/Enemy" unique_id=1702475776 instance=ExtResource("e_guard")]
 position = Vector2(300, 888)
 InitialFacing = 1.0
 
-[node name="TempleGuard2" parent="Objects" unique_id=546144763 instance=ExtResource("e_guard")]
+[node name="TempleGuard2" parent="Objects/Enemy" unique_id=546144763 instance=ExtResource("e_guard")]
 position = Vector2(360, 902)
 InitialFacing = 1.0
 
-[node name="Mason1" parent="Objects" unique_id=296539887 instance=ExtResource("e_mason")]
+[node name="Mason1" parent="Objects/Enemy" unique_id=296539887 instance=ExtResource("e_mason")]
 position = Vector2(1307, 884)
 
-[node name="Mason2" parent="Objects" unique_id=884460796 instance=ExtResource("e_mason")]
+[node name="Mason2" parent="Objects/Enemy" unique_id=884460796 instance=ExtResource("e_mason")]
 position = Vector2(1346, 859)
 
-[node name="Devout2" parent="Objects" unique_id=1396061644 instance=ExtResource("e_devout")]
+[node name="Devout2" parent="Objects/Enemy" unique_id=1396061644 instance=ExtResource("e_devout")]
 position = Vector2(1450, 888)
 
-[node name="Devout1" parent="Objects" unique_id=1690737091 instance=ExtResource("e_devout")]
+[node name="Devout1" parent="Objects/Enemy" unique_id=1690737091 instance=ExtResource("e_devout")]
 position = Vector2(1489, 854)
 
 [node name="Story_Sluice" type="Area2D" parent="Objects" unique_id=736166475]
@@ -188,19 +187,6 @@ Once = true
 
 [node name="Shape" type="CollisionShape2D" parent="Objects/Story_Sluice" unique_id=875813355]
 shape = SubResource("Shape_Story_Sluice")
-
-[node name="Story_SluiceOpen" type="Area2D" parent="Objects" unique_id=682248234]
-position = Vector2(1606, 312)
-script = ExtResource("n_story")
-ScriptId = "t_site"
-Label = "水闸之后"
-PromptText = "钻进闸缝"
-Once = true
-HideFlag = &"flood_done"
-
-[node name="Shape" type="CollisionShape2D" parent="Objects/Story_SluiceOpen" unique_id=1604581874]
-position = Vector2(0, -80)
-shape = SubResource("Shape_Story_SluiceOpen")
 
 [node name="Tablet_after_flood" type="Area2D" parent="Objects" unique_id=1078003820]
 position = Vector2(1232, 888)
@@ -222,72 +208,72 @@ process_mode = 3
 script = ExtResource("n_flood")
 WaterSource = NodePath("../../Background/Far/Far02/Image")
 Tablet = NodePath("../Tablet_after_flood")
-Victims = Array[NodePath]([NodePath("../TempleGuard1"), NodePath("../Mason1"), NodePath("../Devout1")])
+VictimsRoot = NodePath("../Enemy")
 
-[node name="Prayer4" parent="Objects" unique_id=948115511 instance=ExtResource("19_yd4gr")]
+[node name="Prayer4" parent="Objects/Enemy" unique_id=948115511 instance=ExtResource("19_yd4gr")]
 position = Vector2(624, 895)
 InitialFacing = 1.0
 
-[node name="Prayer5" parent="Objects" unique_id=375774922 instance=ExtResource("19_yd4gr")]
+[node name="Prayer5" parent="Objects/Enemy" unique_id=375774922 instance=ExtResource("19_yd4gr")]
 position = Vector2(673, 901)
 InitialFacing = 1.0
 
-[node name="Prayer6" parent="Objects" unique_id=83158963 instance=ExtResource("19_yd4gr")]
+[node name="Prayer6" parent="Objects/Enemy" unique_id=83158963 instance=ExtResource("19_yd4gr")]
 position = Vector2(744, 882)
 InitialFacing = 1.0
 
-[node name="Prayer7" parent="Objects" unique_id=1823874628 instance=ExtResource("19_yd4gr")]
+[node name="Prayer7" parent="Objects/Enemy" unique_id=1823874628 instance=ExtResource("19_yd4gr")]
 position = Vector2(793, 888)
 InitialFacing = 1.0
 
-[node name="TempleGuard3" parent="Objects" unique_id=1458587425 instance=ExtResource("e_guard")]
+[node name="TempleGuard3" parent="Objects/Enemy" unique_id=1458587425 instance=ExtResource("e_guard")]
 position = Vector2(844, 821)
 InitialFacing = 1.0
 
-[node name="TempleGuard4" parent="Objects" unique_id=154143366 instance=ExtResource("e_guard")]
+[node name="TempleGuard4" parent="Objects/Enemy" unique_id=154143366 instance=ExtResource("e_guard")]
 position = Vector2(904, 835)
 InitialFacing = 1.0
 
-[node name="Prayer8" parent="Objects" unique_id=1780160188 instance=ExtResource("19_yd4gr")]
+[node name="Prayer8" parent="Objects/Enemy" unique_id=1780160188 instance=ExtResource("19_yd4gr")]
 position = Vector2(902, 902)
 InitialFacing = 1.0
 
-[node name="Prayer9" parent="Objects" unique_id=126256867 instance=ExtResource("19_yd4gr")]
+[node name="Prayer9" parent="Objects/Enemy" unique_id=126256867 instance=ExtResource("19_yd4gr")]
 position = Vector2(848, 897)
 InitialFacing = 1.0
 
-[node name="Mason3" parent="Objects" unique_id=1222450217 instance=ExtResource("e_mason")]
+[node name="Mason3" parent="Objects/Enemy" unique_id=1222450217 instance=ExtResource("e_mason")]
 position = Vector2(1222, 888)
 
-[node name="Mason4" parent="Objects" unique_id=1311232700 instance=ExtResource("e_mason")]
+[node name="Mason4" parent="Objects/Enemy" unique_id=1311232700 instance=ExtResource("e_mason")]
 position = Vector2(1261, 863)
 
-[node name="TempleGuard5" parent="Objects" unique_id=1722454673 instance=ExtResource("e_guard")]
+[node name="TempleGuard5" parent="Objects/Enemy" unique_id=1722454673 instance=ExtResource("e_guard")]
 position = Vector2(1554, 890)
 InitialFacing = 1.0
 
-[node name="TempleGuard6" parent="Objects" unique_id=1032237116 instance=ExtResource("e_guard")]
+[node name="TempleGuard6" parent="Objects/Enemy" unique_id=1032237116 instance=ExtResource("e_guard")]
 position = Vector2(1614, 904)
 InitialFacing = 1.0
 
-[node name="TempleGuard7" parent="Objects" unique_id=1378333870 instance=ExtResource("e_guard")]
+[node name="TempleGuard7" parent="Objects/Enemy" unique_id=1378333870 instance=ExtResource("e_guard")]
 position = Vector2(711, 828)
 InitialFacing = 1.0
 
-[node name="TempleGuard8" parent="Objects" unique_id=1797422201 instance=ExtResource("e_guard")]
+[node name="TempleGuard8" parent="Objects/Enemy" unique_id=1797422201 instance=ExtResource("e_guard")]
 position = Vector2(771, 842)
 InitialFacing = 1.0
 
-[node name="Mason5" parent="Objects" unique_id=1077125712 instance=ExtResource("e_mason")]
+[node name="Mason5" parent="Objects/Enemy" unique_id=1077125712 instance=ExtResource("e_mason")]
 position = Vector2(960, 877)
 InitialFacing = 1.0
 
-[node name="Mason6" parent="Objects" unique_id=383701667 instance=ExtResource("e_mason")]
+[node name="Mason6" parent="Objects/Enemy" unique_id=383701667 instance=ExtResource("e_mason")]
 position = Vector2(999, 852)
 InitialFacing = 1.0
 
-[node name="Prayer1" parent="Objects" unique_id=486523322 instance=ExtResource("19_yd4gr")]
+[node name="Prayer1" parent="Objects/Enemy" unique_id=486523322 instance=ExtResource("19_yd4gr")]
 position = Vector2(1177, 878)
 
-[node name="Prayer3" parent="Objects" unique_id=1430721378 instance=ExtResource("19_yd4gr")]
+[node name="Prayer3" parent="Objects/Enemy" unique_id=1430721378 instance=ExtResource("19_yd4gr")]
 position = Vector2(1129, 900)

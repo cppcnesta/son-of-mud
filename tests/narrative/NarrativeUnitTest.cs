@@ -302,9 +302,9 @@ public partial class NarrativeUnitTest : Node
             $"动画 CG 字幕的注音：{{命运|石板}} 显示「命运」、上面注「石板」（{rubyLine.PlainText}，{string.Join(" ", rubies)}）");
 
         CharacterDatabase db = _settings.Characters;
-        Check(db.Find("？？？") != null && db.Find("穆尔图库尔")?.HasPortrait == true && db.Find("伊吉")?.HasPortrait == true && db.Find("守坑人")?.HasPortrait == true &&
+        Check(db.Find("？？？") != null && db.Find("穆尔图库尔")?.HasPortrait == true && db.Find("伊吉")?.HasPortrait == true && db.Find("守坑人")?.HasPortrait == false &&
               db.Find("伊姆杜") != null && db.Find("塔姆图") != null && db.IsHiddenName("旁白") && db.Find("图库尔")?.DisplayName == "穆尔图库尔",
-            "角色表：主角、？？？、伊姆杜、塔姆图、伊吉、守坑人……；主角、伊吉、守坑人有立绘（占位）；旁白不显示名牌；别名能找到本人");
+            "角色表：主角、？？？、伊姆杜、塔姆图、伊吉、守坑人……；主角、伊吉有立绘，守坑人没有图所以不显示立绘（不放占位色块）；旁白不显示名牌；别名能找到本人");
     }
 
     private void SceneTriggerChecks()

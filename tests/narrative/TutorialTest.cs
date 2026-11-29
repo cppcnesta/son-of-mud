@@ -84,7 +84,7 @@ public partial class TutorialTest : NarrativeFlowBase
         ("闪避", "Q", "dodge"), ("闪避", "Esc", "menu"), ("闪避", "M", "map"),
         ("攻击", "J", "attack"), ("攻击", "S", "move_down"),
         ("格挡", "K", "block"), ("格挡", "Q", "dodge"),
-        ("收集页", "Tab", "collection"),
+        ("收集页", "Tab", "collection"), ("切换形态", "Shift", "switch_form"),
         ("泥肝", "R", "throw_item"),
         ("泥瓶", "Tab", "collection"), ("泥瓶", "E", "interact"),
     };

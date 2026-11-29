@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using Godot;
 using SonOfMud.Camera;
+using SonOfMud.Combat;
 using SonOfMud.Core;
 using SonOfMud.Narrative.Runtime;
 using SonOfMud.Player;
@@ -9,7 +10,11 @@ using SonOfMud.Player;
 namespace SonOfMud.Narrative.World;
 
 /// <summary>
-/// S2_03 水闸的放水演出，同时是舞台效果 <c>[效果 水闸 开闸]</c> / <c>[效果 水闸 退水]</c>（剧本 t_site.orph「水闸之后」）。
+/// S2_03 水闸的放水演出，同时是舞台效果 <c>[效果 水闸 劈开]</c> / <c>[效果 水闸 开闸]</c> / <c>[效果 水闸 退水]</c>（剧本 t_site.orph「水闸之后」）。
+/// 怎么打开：主角切成水形态（Shift）朝闸门劈一刀 → 播剧本「水闸之后」（<see cref="StrikeScript"/> / <see cref="StrikeLabel"/>）；
+///   泥形态劈上去打不开，提示条说一句 <see cref="WrongFormText"/>。闸门的受击框在运行时按闸门位置建（不存进场景）。
+/// 劈开（播完剧本才继续）：主角原地不动，闸门被劈得抖两下后抬起，后面和开闸一样放水、淹泥人。
+/// 会被淹的泥人：<see cref="VictimsRoot"/> 下面所有的节点（S2_03 是 Objects/Enemy），加上 <see cref="Victims"/> 里单独列的。
 /// 开闸（播完剧本才继续）：主角切换成水形态 → 塌成一滩水 → 滑到闸边、从闸门下面的缝钻进去 → 闸门被顶得抖两下后抬起（镜头轻震、拉远到全房间）
 ///   → 水沿平台流到左端翻下去，落点有水花 → 主角被第一股水冲出来、落回平台长回水形态 → 水位从下往上涨到 <see cref="SurfaceY"/>，水面一直轻轻起伏
 ///   → 泥人被淹，泡软、塌下去、散成土沉到地上。
@@ -24,6 +29,7 @@ namespace SonOfMud.Narrative.World;
 public partial class FloodSluice : Node2D, IStageEffect, IBlockingStageEffect, IHidesDialogEffect
 {
     public const string OpenAction = "开闸";
+    public const string SlashAction = "劈开";
     public const string RecedeAction = "退水";
     private const string PlayerArtDirectory = "res://assets/art/player";
 
@@ -42,6 +48,15 @@ public partial class FloodSluice : Node2D, IStageEffect, IBlockingStageEffect, I
     [Export] public NodePath Tablet { get; set; } = "";
     /// <summary>会被淹的泥人。</summary>
     [Export] public Godot.Collections.Array<NodePath> Victims { get; set; } = new();
+    /// <summary>这个节点下面的所有泥人（敌人）都会被淹（S2_03：Objects/Enemy，往里加敌人就行）。</summary>
+    [Export] public NodePath VictimsRoot { get; set; } = "";
+
+    [ExportGroup("劈开闸门")]
+    /// <summary>水形态劈中闸门时播的剧本和标签。</summary>
+    [Export] public string StrikeScript { get; set; } = "t_site";
+    [Export] public string StrikeLabel { get; set; } = "水闸之后";
+    /// <summary>泥形态劈中闸门时提示条说的话。</summary>
+    [Export] public string WrongFormText { get; set; } = "泥劈不开闸门。按 Shift 换成水形态再劈。";
 
     [ExportGroup("闸门")]
     [Export] public float GateLeft { get; set; } = 1482f;
@@ -223,6 +238,7 @@ public partial class FloodSluice : Node2D, IStageEffect, IBlockingStageEffect, I
             BuildWater();
         }
         _tablet = GetNodeOrNull<Node2D>(Tablet);
+        BuildStrikeBox();
         if (GameSession.Progress.Flag(DoneFlag))
         {
             _phase = Phase.Done;
@@ -231,6 +247,49 @@ public partial class FloodSluice : Node2D, IStageEffect, IBlockingStageEffect, I
             CallDeferred(MethodName.SettleVictims);
         }
         else CallDeferred(MethodName.CollectVictims);
+    }
+
+    // ---------- 劈开闸门 ----------
+
+    /// <summary>闸门的受击框（玩家的攻击打得到）；开过闸以后不再受击。</summary>
+    public HurtBox StrikeBox { get; private set; }
+    /// <summary>劈中闸门的次数（测试读）。</summary>
+    public int Strikes { get; private set; }
+    private double _lastWrongForm = -10.0;
+
+    private void BuildStrikeBox()
+    {
+        StrikeBox = new HurtBox { Name = "GateHurtBox", EntityRoot = this, CollisionLayer = Layers.EnemyHurt, CollisionMask = 0 };
+        float w = GateRight - GateLeft, h = GateBottom - GateTop;
+        StrikeBox.AddChild(new CollisionShape2D { Shape = new RectangleShape2D { Size = new Vector2(w + 16f, h) }, Position = new Vector2((GateLeft + GateRight) * 0.5f, GateTop + h * 0.5f) });
+        StrikeBox.Damaged += OnStruck;
+        AddChild(StrikeBox);
+        RefreshStrikeBox();
+    }
+
+    private void RefreshStrikeBox()
+    {
+        if (StrikeBox == null) return;
+        bool open = _phase == Phase.Idle && !GameSession.Progress.Flag(DoneFlag);
+        StrikeBox.Receiving = open;
+        StrikeBox.CollisionLayer = open ? Layers.EnemyHurt : 0u;
+    }
+
+    private void OnStruck(Hit hit, int dealt)
+    {
+        if (_phase != Phase.Idle || GameSession.Progress.Flag(DoneFlag)) return;
+        Strikes++;
+        var player = (hit?.Source as PlayerCharacter) ?? GetTree().GetFirstNodeInGroup("player") as PlayerCharacter;
+        if (player?.Forms == null || player.Forms.Form != FormController.Water)
+        {
+            // 泥形态：提示换水形态（别连着刷）
+            double now = Time.GetTicksMsec() / 1000.0;
+            if (now - _lastWrongForm > 1.5) Events.Instance?.EmitSignal(Events.SignalName.MessageRequested, WrongFormText);
+            _lastWrongForm = now;
+            return;
+        }
+        if (!string.IsNullOrEmpty(StrikeScript) && !string.IsNullOrEmpty(StrikeLabel))
+            Events.Instance?.EmitSignal(Events.SignalName.StoryRequested, StrikeScript, StrikeLabel);
     }
 
     private FloodDrawLayer AddLayer(string name, int z, Action<FloodDrawLayer> painter)
@@ -267,9 +326,14 @@ public partial class FloodSluice : Node2D, IStageEffect, IBlockingStageEffect, I
     private void CollectVictims()
     {
         _victims.Clear();
+        var nodes = new List<Node2D>();
+        if (!VictimsRoot.IsEmpty && GetNodeOrNull(VictimsRoot) is { } root)
+            foreach (Node child in root.GetChildren())
+                if (child is Node2D n) nodes.Add(n);
         foreach (NodePath path in Victims)
+            if (GetNodeOrNull<Node2D>(path) is { } n && !nodes.Contains(n)) nodes.Add(n);
+        foreach (Node2D node in nodes)
         {
-            if (GetNodeOrNull<Node2D>(path) is not { } node) continue;
             Vector2 size = new(48f, 116f);
             if (node.GetNodeOrNull<CollisionShape2D>("CollisionShape2D")?.Shape is RectangleShape2D rect) size = rect.Size;
             _victims.Add(new Victim { Node = node, Feet = ToLocal(node.GlobalPosition), Size = size, BaseScale = node.Scale });
@@ -315,20 +379,27 @@ public partial class FloodSluice : Node2D, IStageEffect, IBlockingStageEffect, I
         {
             case OpenAction:
             case "open":
-                StartOpen(done);
+                StartOpen(done, false);
+                return;
+            case SlashAction:
+            case "slash":
+                StartOpen(done, true);
                 return;
             case RecedeAction:
             case "recede":
                 StartRecede(done);
                 return;
             default:
-                NarrativeLog.Warn($"[剧情] 舞台效果「{EffectId}」不认识动作「{action}」（可用：{OpenAction}、{RecedeAction}）。");
+                NarrativeLog.Warn($"[剧情] 舞台效果「{EffectId}」不认识动作「{action}」（可用：{SlashAction}、{OpenAction}、{RecedeAction}）。");
                 done?.Invoke();
                 return;
         }
     }
 
-    private void StartOpen(Action done)
+    /// <summary>劈开的：主角原地站着（不化水、不钻缝、不被冲出来），只演闸门抬起和放水。</summary>
+    private bool _slash;
+
+    private void StartOpen(Action done, bool slash)
     {
         if (_phase is Phase.Flooded or Phase.Done)
         {
@@ -336,10 +407,29 @@ public partial class FloodSluice : Node2D, IStageEffect, IBlockingStageEffect, I
             return;
         }
         _done = done;
+        _slash = slash;
         _phase = Phase.Opening;
         _t = 0f;
+        RefreshStrikeBox();
         BindPlayer();
         BeginCamera();
+        if (slash)
+        {
+            _startedAsWater = _player != null && _player.Forms != null && _player.Forms.Form == FormController.Water;
+            _sw1 = _melt0 = _melt1 = _slide1 = _under1 = 0f;
+            _jolt0 = 0.05f;
+            _jolt1 = _jolt0 + 0.35f;
+            _gate0 = _jolt1;
+            _gate1 = _gate0 + 1f;
+            _jet0 = _gate0 + 0.5f;
+            _eject0 = _eject1 = _reform1 = -1f;   // 没有被冲出来这一段
+            _playerMoved = true;
+            _rise0 = _jet0 + 1f;
+            _rise1 = _rise0 + RiseSeconds;
+            _jetStop = _rise1 - 0.3f;
+            _openEnd = _rise1 + 0.4f;
+            return;
+        }
 
         _startedAsWater = _player != null && _player.Forms != null && _player.Forms.Form == FormController.Water;
         float sw = _startedAsWater ? 0f : 0.5f;
@@ -412,8 +502,9 @@ public partial class FloodSluice : Node2D, IStageEffect, IBlockingStageEffect, I
         Level = SurfaceY;
         GateOpen01 = 1f;
         _phase = Phase.Flooded;
+        bool moved = _playerMoved;
         _playerMoved = true;
-        if (_player != null) PlacePlayer();
+        if (_player != null && !_slash && !moved) PlacePlayer();
     }
 
     private void FinishOpen()
@@ -663,6 +754,7 @@ public partial class FloodSluice : Node2D, IStageEffect, IBlockingStageEffect, I
         _baseScale = new Vector2(Mathf.Abs(gs.X), Mathf.Abs(gs.Y));
         _playerMoved = false;
         _startFlip = _playerSprite.FlipH;
+        if (_slash) return;   // 劈开：真主角一直露着，不需要替身
 
         Texture2D mudTex = _playerSprite.SpriteFrames?.GetFrameTexture(_playerSprite.Animation, _playerSprite.Frame);
         Texture2D waterTex = SpriteStrip.Find(PlayerArtDirectory, "spr_player_water_block", "主角美术图", out int cols, out int rows);

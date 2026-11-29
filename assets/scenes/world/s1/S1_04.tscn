@@ -216,6 +216,7 @@ tile_map_data = PackedByteArray("AAALABMAAAACAAAAAAALABIAAAACAAAAAAALABEAAAACAAA
 tile_set = ExtResource("4_gxail")
 script = ExtResource("16_koie0")
 Requirement = SubResource("Resource_5als5")
+ShowTiles = false
 
 [node name="ShowAfterKeeper" type="Node" parent="." unique_id=706560368]
 script = ExtResource("w_condvis")

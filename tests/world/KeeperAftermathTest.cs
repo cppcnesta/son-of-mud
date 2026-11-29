@@ -57,10 +57,16 @@ public partial class KeeperAftermathTest : EnemyFlowBase
         GameSession.Progress.SetVar("boss_keeper", true);
         await Frames(4);
         Check(Art("Background/Far/Far01") is { Visible: true } && TerrainSolidButHidden() && Terrain.PlayerOverlaps() == false,
-            $"boss_keeper 之后：Far01 显示，条件地形马上出现（碰得到），瓦片本身看不见；主角原来站在它里面（{insideBefore}）就被抬到上面");
+            $"boss_keeper 之后：Far01 显示，条件地形马上出现（碰得到），瓦片本身看不见（主角站在它里面 {insideBefore} 的话会被抬到上面）");
         await Frames(30);
-        Check(Player.IsOnFloor() && !Terrain.PlayerOverlaps(), "抬上去以后主角站稳在新地面上");
-        Check(TutorialHints.PendingLabels().Contains("新路"), "boss_keeper 之后：新手引导排上「新路」提示（回供桌那里往上爬）");
+        Check(Player.IsOnFloor() && !Terrain.PlayerOverlaps(), "主角站稳，没有卡在条件地形里");
+        var toast = GetTree().Root.FindChild("Toast", true, false) as Label;
+        GetViewport().GetTexture().GetImage()?.SavePng(ProjectSettings.GlobalizePath("res://tests/output/toast_unlock.png"));
+        Check(toast is { Visible: true } && toast.Text == FormUnlockRule.UnlockText && toast.Modulate.A > 0.9f,
+            $"boss_keeper 之后：提示条显示「{FormUnlockRule.UnlockText}」（实际「{toast?.Text}」，截图 tests/output/toast_unlock.png）");
+        var pending = TutorialHints.PendingLabels();
+        Check(pending.Contains("切换形态") && pending.Contains("新路") && pending.IndexOf("切换形态") < pending.IndexOf("新路"),
+            "boss_keeper 之后：新手引导排上「切换形态」（按 Shift）和「新路」（回供桌那里往上爬）两条字幕提示，先说切换形态");
 
         // ③ 老人
         NpcTalk npc = Npc;
@@ -87,18 +93,22 @@ public partial class KeeperAftermathTest : EnemyFlowBase
         Check(talked && done && death && GameSession.Progress.Flag("talked.keeper") && !npc.Present && !npc.Visible,
             $"按 E 和老人说话：说完播祈祷泥人的死亡动画（{death}），然后消失、不能再交谈");
 
-        // 打赢以后从 S1_04 再进来：出生点在新地面上，不会卡在条件地形里
+        // 打赢以后从 S1_04 再进来：地面没有抬高，出生点、老人、小泥偶都在原来的地面上
         await Teleport("S1_04", "From_S1_05");
         await Teleport("S1_05", "From_S1_04");
         await Frames(20);
-        Check(Terrain is { IsShown: true } && !Terrain.PlayerOverlaps() && Player.IsOnFloor(), "打赢以后从 S1_04 进 S1_05：出生点在新地面上，没有卡在条件地形里");
+        Check(Terrain is { IsShown: true } && !Terrain.PlayerOverlaps() && Player.IsOnFloor(), "打赢以后从 S1_04 进 S1_05：站在原来的地面上，没有卡在条件地形里");
         var fig = Room.GetNodeOrNull<Node2D>("Objects/Collectible_clay_figurine");
         Check(fig != null && fig.Visible && !Terrain.GetUsedCells().Any(c => Terrain.ToGlobal(Terrain.MapToLocal(c)).DistanceTo(fig.GlobalPosition + new Vector2(0, -16)) < 16f),
-            "小泥偶摆在新地面上，没有埋进条件地形");
+            "小泥偶没有埋进条件地形");
+        var spawnIn = Room.GetNodeOrNull<Node2D>("Spawns/From_S1_04");
+        Check(spawnIn != null && Mathf.IsEqualApprox(spawnIn.Position.Y, 951f) && fig != null && Mathf.IsEqualApprox(fig.Position.Y, 952f) && Npc != null && Mathf.IsEqualApprox(Npc.Position.Y, 952f),
+            $"S1_05 地面没有抬高：出生点、老人、小泥偶都在原来的地面上（{spawnIn?.Position.Y:0} / {Npc?.Position.Y:0} / {fig?.Position.Y:0}）");
 
         // ④ S1_04
         await Teleport("S1_04", "From_S1_05");
-        Check(Art("Background/Front/Front02") is { Visible: true } && TerrainSolidButHidden(),
+        // S1_04 的条件地形用的瓦片种类由场景决定（不一定是整块实心砖），这里只看它出现了、有碰撞、不画出来
+        Check(Art("Background/Front/Front02") is { Visible: true } && Terrain is { IsShown: true, Visible: false, CollisionEnabled: true },
             "回到 S1_04：Front02 显示，条件地形出现（能往上爬到 S1_08），瓦片本身看不见");
 
         // ⑤ 血

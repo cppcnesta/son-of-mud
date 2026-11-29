@@ -109,6 +109,22 @@ public partial class NarrativeStoryTest : NarrativeFlowBase
     }
 
     private Node2D Obj(string name) => World.CurrentRoom.GetNodeOrNull<Node2D>("Objects/" + name);
+    /// <summary>S2_03 的泥人都放在 Objects/Enemy 下面。</summary>
+    private int EnemiesLeft() => World.CurrentRoom.GetNodeOrNull("Objects/Enemy")?.GetChildren().Count(n => !n.IsQueuedForDeletion()) ?? -1;
+
+    /// <summary>站到闸门右边、面朝闸门，砍一刀。</summary>
+    private async Task StrikeGate(SonOfMud.Narrative.World.FloodSluice flood)
+    {
+        ReleaseInputs();
+        BodyFeet.PlaceFeetAt(Player, flood.ToGlobal(new Vector2(flood.GateRight + 40f, flood.GateBottom - 2f)));
+        Player.Velocity = Vector2.Zero;
+        Player.Facing = -1f;
+        await Frames(10);
+        await Tap(PlayerActions.Left);
+        await Frames(4);
+        await Tap(PlayerActions.Attack);
+        await Frames(30);
+    }
 
     /// <summary>走到物件旁边出现 prompt 提示，按 E，等剧情或泥板开始。走过头（超过物件 64 像素）就停，不会走出房间。</summary>
     private async Task<bool> Use(string node, string prompt)
@@ -160,20 +176,35 @@ public partial class NarrativeStoryTest : NarrativeFlowBase
         await WaitUntil(() => !Narr.Bark.IsPlaying && !Narr.Subtitle.IsShowing, 400);
         Check(!GateOpen("S2_04") && !Obj("Tablet_after_flood").Visible, "S2_03 水闸没开：通往 S2_04 的门关着，泥板「洪水之后」还没出现");
         var flood = Obj("FloodSluice") as SonOfMud.Narrative.World.FloodSluice;
-        Check(flood != null && flood.State == "Idle" && flood.VictimsStanding == 3 && Obj("TempleGuard1") != null,
-            $"S2_03 水闸演出就位：还没开闸，三个泥人都在（{flood?.State}，{flood?.VictimsStanding}）");
+        int enemies = EnemiesLeft();
+        Check(flood != null && flood.State == "Idle" && enemies > 3 && flood.VictimsStanding == enemies && Obj("Story_SluiceOpen") == null,
+            $"S2_03 水闸演出就位：还没开闸，Objects/Enemy 下面的 {enemies} 个泥人都算会被淹（{flood?.State}，{flood?.VictimsStanding}），没有按 E 钻闸缝的点");
         // 水闸在右上平台：从 S2_04 那边的出生点过去
         await Teleport("S2_03", "From_S2_04");
         FreezeEnemies(World.CurrentRoom);
         flood = Obj("FloodSluice") as SonOfMud.Narrative.World.FloodSluice;
-        bool sluice = await Use("Story_SluiceOpen", "钻进闸缝");
+        // 切形态要先学会（打赢守坑人）；这里直接给上
+        GameSession.Progress.Unlock(FormUnlockRule.Ability);
+        if (Player.Forms.Form != SonOfMud.Player.FormController.Mud) { await Tap(PlayerActions.SwitchForm); await Frames(10); }
+        int toasts = 0;
+        void OnToast(string text) { if (text == flood?.WrongFormText) toasts++; }
+        Events.Instance.MessageRequested += OnToast;
+        await StrikeGate(flood);
+        Check(flood != null && flood.Strikes >= 1 && toasts == 1 && flood.State == "Idle" && !Narr.MainActive,
+            $"S2_03 泥形态砍闸门：砍中了（{flood?.Strikes} 次）但打不开，提示条提醒换水形态（{toasts} 次）");
+        await Tap(PlayerActions.SwitchForm);
+        await Frames(20);
+        bool water = Player.Forms.Form == SonOfMud.Player.FormController.Water;
+        await StrikeGate(flood);
+        Events.Instance.MessageRequested -= OnToast;
+        bool sluice = water && Narr.MainActive && Narr.MainLabel == "水闸之后";
         bool playing = sluice && flood != null && await WaitUntil(() => flood.Playing, 30);
-        bool hidden = playing && Player.Animator?.Sprite?.Visible == false;
+        bool visible = playing && Player.Animator?.Sprite?.Visible == true;
         bool flooded = playing && await WaitUntil(() => flood.State == "Flooded", 1200);
         float level = flood?.Level ?? 0f;
-        bool drowned = flooded && flood.VictimsStanding == 0 && await WaitUntil(() => Obj("TempleGuard1") == null && Obj("Mason1") == null && Obj("Devout1") == null, 10);
-        Check(flooded && hidden && Mathf.Abs(level - flood.SurfaceY) < 1f && drowned && !Flag("flood_done"),
-            $"S2_03 按 E「钻进闸缝」：主角换成替身，开闸放水，水涨到 {flood?.SurfaceY}（实际 {level}），三个泥人都散成土、不在了，还没设 flood_done");
+        bool drowned = flooded && flood.VictimsStanding == 0 && await WaitUntil(() => EnemiesLeft() == 0, 10);
+        Check(flooded && visible && Mathf.Abs(level - flood.SurfaceY) < 1f && drowned && !Flag("flood_done"),
+            $"S2_03 按 Shift 换水形态再砍闸门：闸门抬起放水，主角原地不动（没换替身），水涨到 {flood?.SurfaceY}（实际 {level}），{enemies} 个泥人都散成土、不在了，还没设 flood_done");
         List<string> quiet = new();
         bool receding = flood != null && await AdvanceUntil(() => flood.State == "Receding", 30, () => { string s = Snap(); if (quiet.LastOrDefault() != s) quiet.Add(s); });
         bool boxHidden = receding && !Narr.Dialog.IsOpen && !Narr.Dialog.PortraitVisible;
@@ -188,8 +219,8 @@ public partial class NarrativeStoryTest : NarrativeFlowBase
         await Frames(3);
         var again = Obj("FloodSluice") as SonOfMud.Narrative.World.FloodSluice;
         Check(again != null && again.State == "Done" && again.GateOpen01 >= 1f && again.DoorOpen01 >= 1f && again.Level >= again.LowY - 1f
-              && Obj("TempleGuard1") == null && Obj("Mason1") == null && Obj("Devout1") == null && !Obj("Story_SluiceOpen").Visible && GateOpen("S2_04"),
-            $"S2_03 再进房间：直接是退水后的样子（闸开着、没有水、泥人不在、按 E 的点不见了、门开着）（{again?.State}）");
+              && EnemiesLeft() == 0 && again.StrikeBox?.Receiving == false && GateOpen("S2_04"),
+            $"S2_03 再进房间：直接是退水后的样子（闸开着、没有水、泥人不在、闸门不再受击、门开着）（{again?.State}）");
 
         await Enter("S2_04");
         Check(!Obj("Story_Tamtu").Visible && !GateOpen("S2_06"), "S2_04 龙蛇倒下之前：塔姆图雕像还没出现，通往 S2_06 的门关着");
