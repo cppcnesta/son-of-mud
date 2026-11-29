@@ -14,10 +14,10 @@
 [ext_resource type="PackedScene" path="res://assets/scenes/enemy/devout.tscn" id="e_devout"]
 [ext_resource type="PackedScene" path="res://assets/scenes/enemy/temple_guard.tscn" id="e_guard"]
 [ext_resource type="PackedScene" path="res://assets/scenes/enemy/mason.tscn" id="e_mason"]
+[ext_resource type="Script" uid="uid://bsud82dm1a24e" path="res://assets/scripts/narrative/world/FloodSluice.cs" id="n_flood"]
 [ext_resource type="Script" uid="uid://bkv2lvag413ju" path="res://assets/scripts/core/GateRequirement.cs" id="n_req"]
 [ext_resource type="Script" uid="uid://gcj5me3gasqr" path="res://assets/scripts/narrative/world/StoryTrigger.cs" id="n_story"]
 [ext_resource type="Script" uid="uid://bo6j7mpht131e" path="res://assets/scripts/narrative/world/TabletPickup.cs" id="n_tablet"]
-[ext_resource type="Script" uid="uid://bsud82dm1a24e" path="res://assets/scripts/narrative/world/FloodSluice.cs" id="n_flood"]
 
 [sub_resource type="Resource" id="Gate_S2_03_1"]
 script = ExtResource("n_req")
@@ -98,7 +98,6 @@ texture = ExtResource("5_h2dfw")
 centered = false
 
 [node name="Far05" type="Parallax2D" parent="Background/Far" unique_id=701423855]
-visible = false
 z_index = -104
 z_as_relative = false
 scroll_scale = Vector2(0.15, 0.15)
@@ -207,7 +206,8 @@ scale = Vector2(0.121212, 0.121212)
 texture = ExtResource("art_tablet_temple")
 offset = Vector2(0, -198)
 
-[node name="FloodSluice" type="Node2D" parent="Objects"]
+[node name="FloodSluice" type="Node2D" parent="Objects" unique_id=177244381]
+process_mode = 3
 script = ExtResource("n_flood")
 WaterSource = NodePath("../../Background/Far/Far02/Image")
 Tablet = NodePath("../Tablet_after_flood")

@@ -67,7 +67,7 @@ public partial class EnemyLabTest : LabSuiteBase
     {
         RealKeys.ReleaseAll();
         await LoadLab(LabScene);
-        // 这些检查要真实按 Q 切形态：直接给切换形态（开局没有，打赢守坑人才学会，见 combo_feel）
+        // 这些检查要真实按 Shift 切形态：直接给切换形态（开局没有，打赢守坑人才学会，见 combo_feel）
         GameSession.Progress.Unlock("switch_form");
         _mason = Lab.GetNode<EnemyBody>("Mason");
         _prayer = Lab.GetNode<EnemyBody>("Prayer");
@@ -323,7 +323,7 @@ public partial class EnemyLabTest : LabSuiteBase
         await Frames(1);
         RealKeys.Up(RealKeys.SwitchForm);
         await Frames(3);
-        Check(Player.Forms.Form == FormController.Mud && !Player.Timers.Bonus.Ready, "祈祷泥人（泥）：真实按 Q 切到泥形态，没有泥增伤");
+        Check(Player.Forms.Form == FormController.Mud && !Player.Timers.Bonus.Ready, "祈祷泥人（泥）：真实按 Shift 切到泥形态，没有泥增伤");
         _prayer.SetSeeds(FindSeed(r => r.Randf() >= 0.5f), FindSeed(r => r.Randf() >= 0.3f));
         var states = TrackStates(_prayer);
         int hp = Player.Stats.Health;

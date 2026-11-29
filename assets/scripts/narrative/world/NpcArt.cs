@@ -16,6 +16,7 @@ namespace SonOfMud.Narrative.World;
 /// - <c>出示泥肝</c>（show_liver）：转向主角，播一次出示动画，播完回到待机；不等它播完，台词照常往下走。
 /// - <c>跟上</c>（follow）：转向主角，走到主角身边（隔 <see cref="FollowGap"/> 像素，最多走 <see cref="MaxFollow"/> 像素）再待机；走完台词才继续。
 /// - <c>待机</c>（idle）：回到待机；<c>看向</c>（face）：转向主角；<c>吟唱</c>（chant）：循环播吟唱（没有吟唱图时用待机代替）。
+/// - <c>死亡</c>（death）：播一次死亡动画，播完停在最后一帧、台词才继续（之后由 NpcTalk.GoneWhen 把 NPC 藏起来）。
 /// 这个 NPC 正跟着主角走的时候（<see cref="Companion.Claims"/>），舞台效果归跟随的那个，房间里这个不登记。
 /// 「跟上」走路时不受暂停影响（对话时游戏是暂停的，不然走不动、台词卡住）。
 /// </summary>
@@ -29,10 +30,11 @@ public partial class NpcArt : Node2D, IStageEffect, IBlockingStageEffect
 	public const string Walk = "walk";
 	public const string ShowLiver = "show_liver";
 	public const string Chant = "chant";
+	public const string Death = "death";
 	public const float BaseFps = 12f;
 
 	/// <summary>动画名 → 是否循环。</summary>
-	private static readonly (string name, bool loop)[] Actions = { (Idle, true), (Walk, true), (ShowLiver, false), (Chant, true) };
+	private static readonly (string name, bool loop)[] Actions = { (Idle, true), (Walk, true), (ShowLiver, false), (Chant, true), (Death, false) };
 
 	/// <summary>同一个 NPC 的帧只切一次（进出房间不重复切图）。</summary>
 	private static readonly Dictionary<string, SpriteFrames> FramesCache = new();
@@ -40,6 +42,11 @@ public partial class NpcArt : Node2D, IStageEffect, IBlockingStageEffect
 
 	/// <summary>图名里的 NPC 名，也是舞台效果的名字（<c>[效果 igi 出示泥肝]</c>）。</summary>
 	[Export] public string ArtId { get; set; } = "";
+	/// <summary>
+	/// 借别的图时填图名前缀（不带动作），比如守坑人老人借祈祷泥人的图填 <c>res://assets/art/enemy/spr_enemy_prayer</c>，
+	/// 就找 spr_enemy_prayer_idle_*、spr_enemy_prayer_death_* 等。留空时用 <c>res://assets/art/npc/spr_npc_&lt;ArtId&gt;</c>。
+	/// </summary>
+	[Export] public string ArtPrefix { get; set; } = "";
 	/// <summary>一开始朝左（美术图朝右画，朝左时水平翻转）。</summary>
 	[Export] public bool FaceLeft { get; set; }
 	/// <summary>走路速度（像素 / 秒）。</summary>
@@ -75,6 +82,7 @@ public partial class NpcArt : Node2D, IStageEffect, IBlockingStageEffect
 	{
 		if (Engine.IsEditorHint()) return;
 		FinishWalk();
+		FinishDeath();
 		if (!AutoRegister || string.IsNullOrEmpty(ArtId)) return;
 		if (Events.Instance != null) Events.Instance.VariableChanged -= OnVariableChanged;
 		VNRegistry.Unregister((IStageEffect)this);
@@ -91,7 +99,7 @@ public partial class NpcArt : Node2D, IStageEffect, IBlockingStageEffect
 
 	public override void _Ready()
 	{
-		SpriteFrames frames = FramesFor(ArtId, out _ground);
+		SpriteFrames frames = string.IsNullOrEmpty(ArtPrefix) ? FramesFor(ArtId, out _ground) : FramesForPrefix(ArtPrefix, out _ground);
 		if (frames == null || !frames.HasAnimation(Idle)) return;
 		if (GetParent()?.GetNodeOrNull<CanvasItem>("Placeholder") is { } placeholder) placeholder.Visible = false;
 		// 编辑器里重新加载脚本时 _Ready 会再跑一次：先去掉上一次加的动画节点
@@ -106,7 +114,16 @@ public partial class NpcArt : Node2D, IStageEffect, IBlockingStageEffect
 	public static SpriteFrames FramesFor(string id, out Dictionary<string, float> ground)
 	{
 		ground = null;
-		if (string.IsNullOrEmpty(id)) return null;
+		return string.IsNullOrEmpty(id) ? null : FramesForPrefix($"{ArtDirectory}/spr_npc_{id}", out ground);
+	}
+
+	/// <summary>按图名前缀（目录 + 不带动作的图名）切动画，比如 res://assets/art/enemy/spr_enemy_prayer。</summary>
+	public static SpriteFrames FramesForPrefix(string prefix, out Dictionary<string, float> ground)
+	{
+		ground = null;
+		if (string.IsNullOrEmpty(prefix)) return null;
+		string dir = prefix.GetBaseDir(), stem = prefix.GetFile();
+		string id = prefix;
 		if (FramesCache.TryGetValue(id, out SpriteFrames cached))
 		{
 			ground = GroundCache[id];
@@ -117,7 +134,7 @@ public partial class NpcArt : Node2D, IStageEffect, IBlockingStageEffect
 		ground = new Dictionary<string, float>();
 		foreach (var (name, loop) in Actions)
 		{
-			Texture2D art = SpriteStrip.Find(ArtDirectory, $"spr_npc_{id}_{name}", "NPC 美术图", out int cols, out int rows);
+			Texture2D art = SpriteStrip.Find(dir, $"{stem}_{name}", "NPC 美术图", out int cols, out int rows);
 			if (art == null || cols <= 0 || rows <= 0) continue;
 			if (!SpriteStrip.AddEvenGrid(frames, name, art, cols, rows, loop, BaseFps)) continue;
 			ground[name] = EnemyAnimator.ContentBottom(frames, name);
@@ -140,6 +157,34 @@ public partial class NpcArt : Node2D, IStageEffect, IBlockingStageEffect
 	private void OnAnimationFinished()
 	{
 		if (Current == ShowLiver) PlayAnim(Walking ? Walk : Idle);
+		else if (Current == Death) FinishDeath();
+	}
+
+	private Action _deathDone;
+	private ProcessModeEnum? _modeBeforeDeath;
+
+	/// <summary>播死亡动画（对话时游戏是暂停的，播的时候改成 Always），播完停在最后一帧，再接着剧本。没有死亡图时直接继续。</summary>
+	private bool StartDeath(Action done)
+	{
+		if (Sprite == null || !Sprite.SpriteFrames.HasAnimation(Death)) return false;
+		FacePlayer();
+		_deathDone = done;
+		_modeBeforeDeath = ProcessMode;
+		ProcessMode = ProcessModeEnum.Always;
+		PlayAnim(Death);
+		return true;
+	}
+
+	private void FinishDeath()
+	{
+		if (_modeBeforeDeath is ProcessModeEnum mode)
+		{
+			_modeBeforeDeath = null;
+			ProcessMode = mode;
+		}
+		Action done = _deathDone;
+		_deathDone = null;
+		done?.Invoke();
 	}
 
 	private Node2D Player => GetTree()?.GetFirstNodeInGroup("player") as Node2D;
@@ -195,8 +240,12 @@ public partial class NpcArt : Node2D, IStageEffect, IBlockingStageEffect
 				FacePlayer();
 				PlayAnim(Chant);
 				break;
+			case "死亡":
+			case Death:
+				if (StartDeath(done)) return;
+				break;
 			default:
-				NarrativeLog.Warn($"[剧情] 舞台效果「{ArtId}」不认识动作「{action}」（可用：出示泥肝、跟上、看向、待机、吟唱）。");
+				NarrativeLog.Warn($"[剧情] 舞台效果「{ArtId}」不认识动作「{action}」（可用：出示泥肝、跟上、看向、待机、吟唱、死亡）。");
 				break;
 		}
 		done?.Invoke();

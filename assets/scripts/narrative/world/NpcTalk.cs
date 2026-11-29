@@ -4,7 +4,8 @@ using SonOfMud.Core;
 namespace SonOfMud.Narrative.World;
 
 /// <summary>
-/// 可以对话的 NPC（交互层，按 E）。VisibleWhen 不满足时隐藏且不能交互（比如守坑人老人在 boss_keeper 之后才出现）。
+/// 可以对话的 NPC（交互层，按 E）。VisibleWhen 不满足时隐藏且不能交互（比如守坑人老人在 boss_keeper 之后才出现）；
+/// GoneWhen 满足后也隐藏（守坑人老人说完话就没了）。
 /// 第一次对话播 FirstLabel；变量 talked.&lt;NpcId&gt; 为 true 之后播 RepeatLabel（为空时仍播 FirstLabel）。
 /// talked 变量由剧本在第一次对话结尾写（[设置 talked.keeper 是]），这个节点只读。
 /// 同名的 <see cref="Companion"/> 正跟着主角时（伊吉：talked.igi 之后、districts_done 之前）也藏起。
@@ -18,6 +19,8 @@ public partial class NpcTalk : Area2D, IInteractable
 	[Export] public string RepeatLabel { get; set; } = "";
 	[Export] public string PromptText { get; set; } = "交谈";
 	[Export] public GateRequirement VisibleWhen { get; set; }
+	/// <summary>满足时藏起来、不能再交谈（比如守坑人老人说完话、播完死亡动画后：talked.keeper）。不填就一直在。</summary>
+	[Export] public GateRequirement GoneWhen { get; set; }
 
 	public string TalkedKey => $"talked.{NpcId}";
 	public string Prompt => PromptText;
@@ -50,7 +53,8 @@ public partial class NpcTalk : Area2D, IInteractable
 	public void Refresh()
 	{
 		// 正跟着主角走的时候（同名的跟随同伴接替了它），房间里这个藏起来
-		Present = GameSession.Progress.Meets(VisibleWhen, out _) && !Companion.Claims(NpcId);
+		Present = GameSession.Progress.Meets(VisibleWhen, out _) && !Companion.Claims(NpcId)
+		          && (GoneWhen == null || !GameSession.Progress.Meets(GoneWhen, out _));
 		Visible = Present;
 	}
 

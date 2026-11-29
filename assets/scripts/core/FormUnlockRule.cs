@@ -12,8 +12,8 @@ public static class FormUnlockRule
 {
     public static readonly StringName Ability = "switch_form";
     public static readonly StringName Flag = "boss_keeper";
-    /// <summary>学会水形态时的提示（占位，UI 美术出来再改；Q 是切换形态的按键）。</summary>
-    public const string UnlockText = "学会了水形态。按 Q 在水和泥之间切换。";
+    /// <summary>学会水形态时的提示（占位，UI 美术出来再改；Shift 是切换形态的按键）。</summary>
+    public const string UnlockText = "学会了水形态。按 Shift 在水和泥之间切换。";
 
     /// <summary>按 boss_keeper 核对切换形态能力。返回改了几处（0 或 1）。</summary>
     public static int Reconcile(ProgressStore progress)

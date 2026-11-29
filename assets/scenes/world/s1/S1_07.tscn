@@ -10,9 +10,20 @@
 [ext_resource type="Texture2D" uid="uid://b7qmrhkostidk" path="res://assets/art/world/bg/s1/tex_bg_s1_07_front.png" id="5_v63au"]
 [ext_resource type="PackedScene" path="res://assets/scenes/enemy/prayer.tscn" id="10_gpw72"]
 [ext_resource type="Script" uid="uid://gcj5me3gasqr" path="res://assets/scripts/narrative/world/StoryTrigger.cs" id="n_story"]
+[ext_resource type="Shader" path="res://assets/shaders/blood_flow.gdshader" id="sh_blood"]
 
 [sub_resource type="RectangleShape2D" id="Shape_Story_Song"]
 size = Vector2(145, 168)
+
+[sub_resource type="ShaderMaterial" id="Mat_BloodFlow"]
+shader = ExtResource("sh_blood")
+shader_parameter/flow_dir = Vector2(-0.93, 0.37)
+
+[sub_resource type="ShaderMaterial" id="Mat_BloodFront"]
+shader = ExtResource("sh_blood")
+shader_parameter/flow_dir = Vector2(-0.93, 0.37)
+shader_parameter/blood_only = true
+shader_parameter/clip_above_y = 516.0
 
 [node name="S1_07" type="Node2D" unique_id=910528071]
 script = ExtResource("1_bx4pe")
@@ -75,7 +86,17 @@ z_as_relative = false
 scroll_scale = Vector2(0.8, 0.8)
 
 [node name="Image" type="Sprite2D" parent="Background/Front" unique_id=1165425948]
-position = Vector2(-203, -53)
+material = SubResource("Mat_BloodFlow")
+position = Vector2(-200, -26)
+scale = Vector2(0.5724771, 0.5724771)
+texture = ExtResource("5_v63au")
+centered = false
+
+[node name="BloodFront" type="Sprite2D" parent="Background/Front"]
+z_index = 5
+z_as_relative = false
+material = SubResource("Mat_BloodFront")
+position = Vector2(-200, -26)
 scale = Vector2(0.5724771, 0.5724771)
 texture = ExtResource("5_v63au")
 centered = false

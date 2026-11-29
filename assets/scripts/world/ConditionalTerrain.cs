@@ -6,7 +6,7 @@ namespace SonOfMud.World;
 
 /// <summary>
 /// 条件地形（文字图里的 R，关卡几何计划 v3 第 4.1 节）：一层瓦片，条件（GameSession.Progress.Meets）成立时才显示并启用碰撞。
-/// 出现后外观和 # 一样，可攀爬。
+/// 出现后外观和 # 一样，可攀爬；ShowTiles 关掉时只有碰撞、看不见（新路由背景里的条件图片来画）。
 /// - 收到 VariableChanged / AbilityUnlocked 时重新判断（和 GateBarrier 一样）；
 /// - 条件成立时，如果玩家的身体和任一瓦片重叠，先不出现，每个物理帧检查一次，等玩家离开再出现（不把人卡在地形里）；
 /// - 进房间、读档时（_Ready）条件已经成立就直接出现（生成工具保证出生点不和 R 重叠）。
@@ -18,6 +18,17 @@ public partial class ConditionalTerrain : TileMapLayer
     public const string NodeName = "ConditionalTerrain";
 
     [Export] public GateRequirement Requirement { get; set; }
+    /// <summary>
+    /// 出现后瓦片画不画出来。关掉时只有碰撞（能踩、能爬），画面上看不见：新路由背景里的条件图片（ConditionalVisibility）来画。
+    /// </summary>
+    [Export] public bool ShowTiles { get; set; } = true;
+    /// <summary>
+    /// 条件成立时玩家正站在瓦片里：打开时直接把玩家往上抬到瓦片上面、马上出现（S1_05 打赢守坑人后整片地面抬高两格，
+    /// 玩家多半正站在里面，不能等他走开）；关着时照旧等玩家离开再出现。
+    /// </summary>
+    [Export] public bool LiftPlayer { get; set; }
+    /// <summary>最多往上抬多少像素（超过就还是等玩家离开）。</summary>
+    public const float MaxLift = 160f;
 
     /// <summary>已经出现（可见、有碰撞）。</summary>
     public bool IsShown { get; private set; }
@@ -74,7 +85,7 @@ public partial class ConditionalTerrain : TileMapLayer
             return;
         }
         if (IsShown) return;
-        if (!entering && PlayerOverlaps())
+        if (!entering && PlayerOverlaps() && !(LiftPlayer && TryLiftPlayer()))
         {
             IsWaiting = true;
             SetPhysicsProcess(true);
@@ -101,9 +112,25 @@ public partial class ConditionalTerrain : TileMapLayer
     private void Apply(bool shown)
     {
         IsShown = shown;
-        Visible = shown;
+        Visible = shown && ShowTiles;
         CollisionEnabled = shown;
         if (IsInsideTree()) UpdateInternals();
+    }
+
+    /// <summary>把玩家一像素一像素往上挪，直到不和任何瓦片重叠（最多 <see cref="MaxLift"/>）。抬成功返回 true。</summary>
+    public bool TryLiftPlayer()
+    {
+        if (PlayerRegistry.Current is not CharacterBody2D player) return false;
+        Vector2 start = player.GlobalPosition;
+        for (int dy = 1; dy <= MaxLift; dy++)
+        {
+            player.GlobalPosition = start - new Vector2(0f, dy);
+            if (PlayerOverlaps()) continue;
+            player.Velocity = new Vector2(player.Velocity.X, 0f);
+            return true;
+        }
+        player.GlobalPosition = start;
+        return false;
     }
 
     /// <summary>

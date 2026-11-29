@@ -126,6 +126,13 @@ public partial class NarrativeMap1Test : NarrativeFlowBase
         await Frames(2);
         Check(inS105, "S1_04 → S1_05：跳过地上的砖，走过房间边缘");
         GameSession.Progress.SetVar("boss_keeper", true);
+        // 打赢以后 S1_05 的地面按 Far01 抬高、有高有低（要跳），这个测试只会往右走：直接站到老人左边再走过去
+        if (World.CurrentRoom.GetNodeOrNull<Node2D>("Objects/Npc_Keeper") is { } keeperNpc)
+        {
+            BodyFeet.PlaceFeetAt(Player, keeperNpc.GlobalPosition + new Vector2(-120f, -2f));
+            Player.Velocity = Vector2.Zero;
+            await Frames(10);
+        }
         bool atKeeper = await WalkToPrompt("交谈", PlayerActions.Right);
         await KeyTap(Key.E);
         await WaitUntil(() => Narr.MainActive, 10);

@@ -12,12 +12,22 @@
 [ext_resource type="Texture2D" uid="uid://dyxx3cysof1o1" path="res://assets/art/collectible/spr_collectible_tablet_pit_1x1.png" id="art_tablet_pit"]
 [ext_resource type="Script" uid="uid://gcj5me3gasqr" path="res://assets/scripts/narrative/world/StoryTrigger.cs" id="n_story"]
 [ext_resource type="Script" uid="uid://bo6j7mpht131e" path="res://assets/scripts/narrative/world/TabletPickup.cs" id="n_tablet"]
+[ext_resource type="Shader" path="res://assets/shaders/blood_flow.gdshader" id="sh_blood"]
 
 [sub_resource type="RectangleShape2D" id="Shape_Tablet_nameless_day"]
 size = Vector2(80, 96)
 
 [sub_resource type="RectangleShape2D" id="Shape_Story_Reflection"]
 size = Vector2(63.25, 63.5)
+
+[sub_resource type="ShaderMaterial" id="Mat_BloodFlow"]
+shader = ExtResource("sh_blood")
+shader_parameter/flow_dir = Vector2(-1, 0)
+
+[sub_resource type="ShaderMaterial" id="Mat_BloodFront"]
+shader = ExtResource("sh_blood")
+shader_parameter/flow_dir = Vector2(-1, 0)
+shader_parameter/blood_only = true
 
 [node name="S1_02" type="Node2D" unique_id=452894404]
 script = ExtResource("1_x7lis")
@@ -36,6 +46,16 @@ z_as_relative = false
 metadata/bg_piece = "far_01"
 
 [node name="Image" type="Sprite2D" parent="Background/Far/Far01" unique_id=1289948335]
+material = SubResource("Mat_BloodFlow")
+position = Vector2(11, 302)
+scale = Vector2(0.4291963, 0.5164479)
+texture = ExtResource("2_5dvdi")
+centered = false
+
+[node name="BloodFront" type="Sprite2D" parent="Background/Far/Far01"]
+z_index = 5
+z_as_relative = false
+material = SubResource("Mat_BloodFront")
 position = Vector2(11, 302)
 scale = Vector2(0.4291963, 0.5164479)
 texture = ExtResource("2_5dvdi")

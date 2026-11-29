@@ -398,7 +398,7 @@ public partial class ComboFeelTest : LabSuiteBase
             await Reset(new Vector2(400, FloorY), Mud);
             Player.Forms.SetForm(Mud);
             await Tap(PlayerActions.SwitchForm);
-            Check(Player.Forms.Form == Mud, "按 Q 切不了");
+            Check(Player.Forms.Form == Mud, "按 Shift 切不了");
             // 打赢守坑人
             GameSession.Progress.SetVar(FormUnlockRule.Flag, true);
             await Frames(1);
@@ -406,7 +406,7 @@ public partial class ComboFeelTest : LabSuiteBase
                 $"boss_keeper 变成 true：学会切换形态，提示条一次「{FormUnlockRule.UnlockText}」（{messages.Count} 条）");
             await Frames(12);
             await Tap(PlayerActions.SwitchForm);
-            Check(Player.Forms.Form == Water, "学会以后按 Q 能切到水");
+            Check(Player.Forms.Form == Water, "学会以后按 Shift 能切到水");
             GameSession.Progress.SetVar(FormUnlockRule.Flag, false);
             GameSession.Progress.SetVar(FormUnlockRule.Flag, true);
             Check(messages.Count == 1, "已经学会了：再写一次 boss_keeper 不重复提示");

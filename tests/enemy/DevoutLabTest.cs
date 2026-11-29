@@ -14,7 +14,7 @@ using IdleState = SonOfMud.Player.States.IdleState;
 /// 虔诚泥人（远程，投掷物）验收：devout_lab.tscn 里用真实玩家、真实按键、正式 .tres，测试里不改伤害和血量。
 /// ① 看不见玩家时在出生点左右巡逻；② 看见玩家主动上前，走到约 300 像素停下，前摇 0.6 秒后抛出泥肝（抛物线）；
 /// ③ 站着不动被泥肝打中掉 15 血，同一个泥肝只结算一次，结算后消失；④ 真实按 K 格挡能挡住；
-/// ⑤ 真实按住方向键 + Shift 闪避能躲开，泥肝落地就碎；⑥ 隔着墙扔，泥肝撞墙就碎，打不到墙后的玩家；
+/// ⑤ 真实按住方向键 + Q 闪避能躲开，泥肝落地就碎；⑥ 隔着墙扔，泥肝撞墙就碎，打不到墙后的玩家；
 /// ⑦ 真实攻击打死它：EnemyKilled 一次，固定掉落种子 → 掉泥肝。
 /// </summary>
 public partial class DevoutLabTest : LabSuiteBase
@@ -296,7 +296,7 @@ public partial class DevoutLabTest : LabSuiteBase
         RealKeys.Up(RealKeys.Dodge);
         RealKeys.Up(RealKeys.Left);
         Check(p != null && pressed && dodged && flight.End == ProjectileEnd.World && flight.Outcome == null && Player.Stats.Health == hp && _playerDamaged == 0 && flight.Freed,
-            $"泥肝：真实按住 A + Shift 闪避躲开，泥肝落地就碎（结束原因 {flight.End}，落点 {flight.EndPosition.X:F0},{flight.EndPosition.Y:F0}），玩家不掉血");
+            $"泥肝：真实按住 A + Q 闪避躲开，泥肝落地就碎（结束原因 {flight.End}，落点 {flight.EndPosition.X:F0},{flight.EndPosition.Y:F0}），玩家不掉血");
         Check(p != null && flight.EndPosition.Y >= 600f - radius - 2f, $"泥肝：碎在地面上（落点 y {flight.EndPosition.Y:F0}，地面 600）");
     }
 

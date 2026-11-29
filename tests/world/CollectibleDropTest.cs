@@ -11,7 +11,7 @@ using SonOfMud.World;
 /// <summary>
 /// 收集品掉落（计划 v2）验收：正式入口开新游戏，真实玩家、真实按键。
 /// ① 祈祷泥人：真实攻击打死 → 掉祈祷泥片，落在地面上（同时泥瓶照常按掉落表掉）；再打死一只 → 地上两份；
-///    按 E 捡其中一份 → 对话框依次显示「拾取：祈祷泥片」和说明，翻完后暂停、输入锁解除，玩家能动；变量记上；
+///    按 E 捡其中一份 → 对话框显示说明（拾取剧本 11-25 起不再写「拾取：xxx」那一行），翻完后暂停、输入锁解除，玩家能动；变量记上；
 ///    另一份马上隐藏、没有提示，按 E 没反应，说明只出现一次；之后再打死祈祷泥人不再掉。
 /// ② 虔诚泥人：打死 → 掉虔诚泥片；没捡就离开房间 → 回来地上没有了，再打死一只 → 又掉。
 /// ③ 塔庙泥匠、塔庙泥卫：打死各掉一块石头，两块分开记录。
@@ -69,6 +69,11 @@ public partial class CollectibleDropTest : EnemyFlowBase
     {
         if (enemy == null) return null;
         Vector2 at = enemy.GlobalPosition;
+        // 先站到它旁边同一块地面上再打：这个测试只会左右走、不会跳，房间改过地形（比如 S1_03 出生点和泥人之间多了台阶）就会一直顶着台阶走不过去
+        RealKeys.ReleaseAll();
+        BodyFeet.PlaceFeetAt(Player, at + new Vector2(at.X >= Player.GlobalPosition.X ? -60f : 60f, -2f));
+        Player.Velocity = Vector2.Zero;
+        await Frames(6);
         for (int i = 0; i < 10 && !enemy.IsDead; i++)
         {
             await Strike(enemy);
@@ -140,8 +145,8 @@ public partial class CollectibleDropTest : EnemyFlowBase
         Check(Interactor.CurrentPrompt == "拾取祈祷泥片", $"站在泥片上出现提示「拾取祈祷泥片」（实际「{Interactor.CurrentPrompt}」）");
         int starts = _mainStarts.Count(s => s == "pickups:prayer_shard");
         List<string> seen = await PickUpAndRead();
-        Check(seen.SequenceEqual(new[] { "拾取：祈祷泥片\n这块土，来自塔姆图的祈祷之子。" }),
-            $"按 E：对话框显示「拾取：祈祷泥片」，接着「这块土，来自塔姆图的祈祷之子。」（同一页）（{string.Join(" / ", seen)}）");
+        Check(seen.SequenceEqual(new[] { "这块土，来自塔姆图的祈祷之子。" }),
+            $"按 E：对话框显示「这块土，来自塔姆图的祈祷之子。」（{string.Join(" / ", seen)}）");
         Check(NoPauseOrLock() && PlayerFree, "对话框关掉后：暂停、输入锁都解除，玩家能动");
         Check(Collected("prayer_shard") && !IsInstanceValid(take), "变量 collected.prayer_shard 记上，捡起的那块消失");
         var others = drops.Skip(1).ToList();
@@ -188,7 +193,7 @@ public partial class CollectibleDropTest : EnemyFlowBase
         if (drops.Count == 0) return;
         await StandAt(drops[0].GlobalPosition);
         List<string> seen = await PickUpAndRead();
-        Check(Collected("devout_shard") && seen.FirstOrDefault() == "拾取：虔诚泥片\n这块土，来自塔姆图的虔诚之子。",$"捡起虔诚泥片（{string.Join(" / ", seen)}）");
+        Check(Collected("devout_shard") && seen.FirstOrDefault() == "这块土，来自塔姆图的虔诚之子。",$"捡起虔诚泥片（{string.Join(" / ", seen)}）");
     }
 
     // ---------- ③ 石头 ----------
@@ -209,7 +214,7 @@ public partial class CollectibleDropTest : EnemyFlowBase
             if (drops.Count == 0) continue;
             await StandAt(drops[0].GlobalPosition);
             List<string> seen = await PickUpAndRead();
-            Check(Collected(id) && seen.Count == 1 && seen[0].StartsWith("拾取：石头\n工人们挖地基时挖出来的石头"),$"捡起石头，记成 {id}（{string.Join(" / ", seen)}）");
+            Check(Collected(id) && seen.Count == 1 && seen[0].StartsWith("工人们挖地基时挖出来的石头"),$"捡起石头，记成 {id}（{string.Join(" / ", seen)}）");
         }
         Check(Collected("stone_mason") && Collected("stone_guard"), "两块石头分开记录");
     }
@@ -225,7 +230,7 @@ public partial class CollectibleDropTest : EnemyFlowBase
         await Frames(10);
         fig = Pickups("clay_figurine").FirstOrDefault();
         Vector2 local = fig == null ? Vector2.Zero : fig.GlobalPosition - World.CurrentRoom.GlobalPosition;
-        Check(fig != null && fig.Visible && local == new Vector2(1904f, 952f), $"boss_keeper 为真：小泥偶出现在场地中间的地面上（{local}）");
+        Check(fig != null && fig.Visible && local == new Vector2(1696f, 888f), $"boss_keeper 为真：小泥偶出现在场地里抬高后的地面上（{local}）");
         await Teleport("S1_04", "From_S1_05");
         await Teleport("S1_05", SpawnPoint.DefaultId);
         fig = Pickups("clay_figurine").FirstOrDefault();
@@ -236,11 +241,10 @@ public partial class CollectibleDropTest : EnemyFlowBase
         List<string> seen = await PickUpAndRead();
         string[] expected =
         {
-            "拾取：小泥偶",
             "一个小小的泥偶。头上带着角冠，耳垂有两枚金耳环，手里握着弯刃。被许多手指摸得很光滑。泥坑边有成百上千个，全都朝着坑底。",
             "？？？：母神的土偶！打碎它！",
         };
-        Check(seen.SequenceEqual(expected), $"捡起：对话框依次是拾取、说明，翻页后同一个对话框里「？？？：母神的土偶！打碎它！」（{string.Join(" / ", seen)}）");
+        Check(seen.SequenceEqual(expected), $"捡起：对话框先是说明，翻页后同一个对话框里「？？？：母神的土偶！打碎它！」（{string.Join(" / ", seen)}）");
         Check(NoPauseOrLock() && PlayerFree && Collected("clay_figurine"), "关掉后暂停、输入锁解除，玩家能动；collected.clay_figurine 记上");
         await Teleport("S1_04", "From_S1_05");
         await Teleport("S1_05", SpawnPoint.DefaultId);

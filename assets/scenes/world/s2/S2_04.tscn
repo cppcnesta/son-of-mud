@@ -11,12 +11,12 @@
 [ext_resource type="Script" uid="uid://bnmfp8jkabjx3" path="res://assets/scripts/world/GateBarrier.cs" id="6_a0s1y"]
 [ext_resource type="Texture2D" uid="uid://cl51r6uanpkik" path="res://assets/art/world/bg/s2/tex_bg_s2_04_mid_01.png" id="6_xxcjl"]
 [ext_resource type="Texture2D" uid="uid://bikp1bmk7du8s" path="res://assets/art/collectible/spr_collectible_tablet_of_destiny_1x1.png" id="art_tablet_of_destiny"]
+[ext_resource type="PackedScene" path="res://assets/scenes/enemy/dragon.tscn" id="e_dragon"]
+[ext_resource type="Script" uid="uid://b541qn8838bqs" path="res://assets/scripts/world/ArenaLock.cs" id="e_lock"]
 [ext_resource type="Script" uid="uid://bkv2lvag413ju" path="res://assets/scripts/core/GateRequirement.cs" id="n_req"]
 [ext_resource type="Script" uid="uid://gcj5me3gasqr" path="res://assets/scripts/narrative/world/StoryTrigger.cs" id="n_story"]
 [ext_resource type="Script" uid="uid://bo6j7mpht131e" path="res://assets/scripts/narrative/world/TabletPickup.cs" id="n_tablet"]
 [ext_resource type="Texture2D" uid="uid://bnbu7xtcj7axw" path="res://assets/art/collectible/spr_collectible_prayer_statue_1x1.png" id="statue_art"]
-[ext_resource type="PackedScene" path="res://assets/scenes/enemy/dragon.tscn" id="e_dragon"]
-[ext_resource type="Script" uid="uid://b541qn8838bqs" path="res://assets/scripts/world/ArenaLock.cs" id="e_lock"]
 
 [sub_resource type="Resource" id="Gate_S2_04_1"]
 script = ExtResource("n_req")
@@ -25,9 +25,6 @@ LockedText = "龙蛇泥人还挡着路。"
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_carjh"]
 size = Vector2(64, 312)
-
-[sub_resource type="RectangleShape2D" id="Shape_ArenaLock"]
-size = Vector2(64, 256)
 
 [sub_resource type="Resource" id="Req_Story_Tamtu"]
 script = ExtResource("n_req")
@@ -42,6 +39,9 @@ Flags = Array[StringName]([&"seen.t_site.塔姆图"])
 
 [sub_resource type="RectangleShape2D" id="Shape_Tablet_destiny"]
 size = Vector2(80, 96)
+
+[sub_resource type="RectangleShape2D" id="Shape_ArenaLock"]
+size = Vector2(64, 256)
 
 [node name="S2_04" type="Node2D" unique_id=1200259855]
 script = ExtResource("1_tck23")
@@ -90,7 +90,6 @@ texture = ExtResource("4_eonyh")
 centered = false
 
 [node name="Far04" type="Parallax2D" parent="Background/Far" unique_id=1085994859]
-visible = false
 z_index = -103
 z_as_relative = false
 scroll_scale = Vector2(0.15, 0.15)
@@ -207,15 +206,15 @@ scale = Vector2(0.0897196, 0.0897196)
 texture = ExtResource("art_tablet_of_destiny")
 offset = Vector2(0, -267.5)
 
-[node name="Dragon" parent="Objects" instance=ExtResource("e_dragon")]
+[node name="Dragon" parent="Objects" unique_id=66225584 instance=ExtResource("e_dragon")]
 position = Vector2(1852, 1220)
 Arena = Rect2(400, -28, 2416, 1260)
 
-[node name="ArenaLock" type="StaticBody2D" parent="Objects"]
+[node name="ArenaLock" type="StaticBody2D" parent="Objects" unique_id=521132117]
 position = Vector2(32, 1220)
 script = ExtResource("e_lock")
 BossId = &"dragon"
 
-[node name="Shape" type="CollisionShape2D" parent="Objects/ArenaLock"]
+[node name="Shape" type="CollisionShape2D" parent="Objects/ArenaLock" unique_id=1991728676]
 position = Vector2(0, -128)
 shape = SubResource("Shape_ArenaLock")

@@ -53,6 +53,6 @@ public partial class PlayerDebugHud : CanvasLayer
         StateAnim = machine?.Current?.AnimName ?? "";
         PlayingAnimation = sprite?.Animation.ToString() ?? "";
         Status.Text = $"{(Form == 1 ? "泥" : "水")}形态　{StateName}　动画 {PlayingAnimation}　生命 {Health}/{MaxHealth}\n" +
-            "A/D 移动　空格跳　W+方向 攀墙　Q 形态　Shift 闪避　J 攻击　S+J 下劈/下砸　K 格挡　F 调试飞行";
+            "A/D 移动　空格跳　W+方向 攀墙　Shift 形态　Q 闪避　J 攻击　S+J 下劈/下砸　K 格挡　F 调试飞行";
     }
 }
