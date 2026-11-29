@@ -10,7 +10,7 @@ using SonOfMud.World;
 
 /// <summary>
 /// 动画 CG（CG4「流星」，走真实播放时间，不用自动推进）：
-/// ① 在 S3_03 的雕像存档点第一次按 E（存档后接着播 CG4）：放出动画场景，对话框不出现；播放中执行器一直停在 CG 指令上（ActiveSegment 是这次播放）；
+/// ① 从 S2_05 碰雕像触发：放出动画场景，对话框不出现；播放中执行器一直停在 CG 指令上（ActiveSegment 是这次播放）；
 ///    按推进键不会跳；11 句字幕按顺序出现，文字和说话人对得上原剧本（最后两段仍是旁白）；BGM 一直在放。
 /// ② 结束：总时间轴播完（不早于最后一句结束）才继续，剧情结束后剧情输入锁为 0、玩家能动、CG 实例已释放。
 /// ③ 中途停止：实例马上释放、锁清零；等过原来的总时长，旧播放没有推进任何东西；再播一次从第 1 句开始、正常播完。
@@ -62,17 +62,17 @@ public partial class AnimatedCgTest : NarrativeFlowBase
 
     private async Task MeteorChecks()
     {
-        await Teleport("S3_03", SpawnPoint.SaveId);
+        await Teleport("S2_05", SpawnPoint.DefaultId);
         await Frames(30);
-        var trigger = World.CurrentRoom.GetNodeOrNull<Node2D>("Objects/SavePoint");
-        Check(trigger is SonOfMud.Save.SavePoint { StoryLabel: "流星" }, "S3_03 的雕像存档点接着 CG4「流星」");
+        var trigger = World.CurrentRoom.FindChild("Story_Meteor", true, false) as Node2D;
+        Check(trigger != null, "S2_05 有流星雕像");
         if (trigger == null) return;
         Player.GlobalPosition = trigger.GlobalPosition;
         await Frames(10);
         await KeyTap(Key.E);
         bool appeared = await WaitUntil(() => Narr.Cg.Animated != null, 120);
         AnimatedCg cg = Narr.Cg.Animated;
-        Check(appeared && cg != null && Narr.MainActive && Narr.Cg.CurrentId == "meteor", "在 S3_03 存档点按 E：存档后放出动画 CG4（cg_meteor）");
+        Check(appeared && cg != null && Narr.MainActive && Narr.Cg.CurrentId == "meteor", "碰流星雕像：放出动画 CG（cg_meteor）");
         if (cg == null) return;
 
         var seen = new List<(string speaker, string text, float at)>();
@@ -117,9 +117,6 @@ public partial class AnimatedCgTest : NarrativeFlowBase
         await Frames(30);
         Check(ended && !Ctx.InputLocked && Ctx.ActiveSegment == null && !IsInstanceValid(cg) && Narr.Cg.Animated == null && NoPauseOrLock(),
             "剧情结束：剧情输入锁为 0，没有残留的播放，CG 实例已释放，玩家能动");
-        await KeyTap(Key.E);
-        await Frames(40);
-        Check(!Narr.MainActive && Narr.Cg.Animated == null, "再在 S3_03 存档点按 E：只存档，不再播 CG4");
     }
 
     // ---------- ③ 中途停止再重播 ----------

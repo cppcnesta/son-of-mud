@@ -130,8 +130,6 @@ SpawnId = &"Save"
 position = Vector2(1344, 904)
 script = ExtResource("6_bdiqw")
 SavePointId = &"S3_03"
-StoryScript = "t_site"
-StoryLabel = "流星"
 
 [node name="Shape" type="CollisionShape2D" parent="Objects/SavePoint" unique_id=676116612]
 position = Vector2(0, -64)
