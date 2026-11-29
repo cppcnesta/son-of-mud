@@ -483,9 +483,16 @@ public partial class CompanionTest : NarrativeFlowBase
 	{
 		GameSession.Progress.SetVar("talked.igi", true);
 		GameSession.Progress.SetVar("districts_done", true);
+		int encounters = 0;
+		void OnEncounter(StringName id, string name, int hp) => encounters++;
+		Events.Instance.BossEncounterStarted += OnEncounter;
 		await Enter("S4_11");
 		await Frames(10);
-		Check(!Igi.Shown, "进终末之室：开战前伊吉不出现");
+		Events.Instance.BossEncounterStarted -= OnEncounter;
+		// 终末之室现在有真的最终 Boss：主角一进竞技场塔姆图就登场开战，所以这里可能已经开打了。
+		// 没开打 → 伊吉不出现；已经开打 → 伊吉来助阵。下面再用一场测试 Boss 单独验证吟唱回血。
+		Check(encounters == 0 ? !Igi.Shown : Igi.Shown,
+			$"进终末之室：Boss 开战前伊吉不出现，开战后才出现（开战 {encounters} 次，伊吉{(Igi.Shown ? "在" : "不在")}）");
 		Igi.HealInterval = 1f;
 		Igi.ChantTime = 0.5f;
 		var stats = Player.GetNode<SonOfMud.Combat.Stats>("Stats");
