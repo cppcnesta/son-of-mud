@@ -18,6 +18,17 @@ public partial class SubtitleBar : Control, ILineSurface
     public bool IsTyping { get; private set; }
     public bool Rushing { get; private set; }
     public bool IsShowing => _bar != null && _bar.Visible;
+    public bool HasShownFirstSentence
+    {
+        get
+        {
+            if (!IsShowing) return false;
+            if (!IsTyping) return true;
+            int end = _label.GetParsedText().IndexOf('。');
+            return end >= 0 && _label.VisibleCharacters > end;
+        }
+    }
+
     public string CurrentName { get; private set; } = "";
     public string CurrentText { get; private set; } = "";
     public int LineCount { get; private set; }

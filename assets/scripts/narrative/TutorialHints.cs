@@ -11,7 +11,7 @@ namespace SonOfMud.Narrative;
 /// - 条件：引导区（TutorialZone）写的 tutorial.due.&lt;标签&gt;，或者现成的进度变量（捡到过泥板 tablet.*、obtained.泥肝、obtained.泥瓶、打赢守坑人 boss_keeper）。
 ///   这些都在进度里，跟着存档走。
 /// - 要播的提示 = 条件成立 且 还没看过（seen.tutorial.&lt;标签&gt;，字幕正常播完时剧情层写）。每次都从进度重新算，不另存队列，
-///   所以换房间、存读档以后结果一样；播到一半被主剧情打断、被别的字幕顶掉都不算看过，空下来后重播（收集页提示例外：开始播就算看过，只出现一次）。
+///   所以换房间、存读档以后结果一样；播到一半被主剧情打断、被别的字幕顶掉都不算看过，空下来后重播。闪避提示的第一句显示全就算看过，收集页提示开始播就算看过。
 /// - 什么时候播：没有主剧情（也没有排队的）、字幕条空着、游戏没暂停、没有输入锁，并且这样空闲了 <see cref="Gap"/> 秒，
 ///   按 <see cref="Hints"/> 的顺序拿第一条。
 /// 本节点由 NarrativeDirector 建在自己下面，ProcessMode 跟着剧情层（Always），自己检查暂停。
@@ -108,6 +108,10 @@ public partial class TutorialHints : Node
         if (Director == null) return;
         if (Playing != "" && !(Director.Bark.IsPlaying && Director.BarkScript == ScriptId && Director.BarkLabel == Playing)) Playing = "";
         if (!Enabled) return;
+
+        // 闪避提示紧挨着坑底剧情。第一句真正显示出来后，被倒影或泥板打断也不必再从头播。
+        if (Playing == "闪避" && !Seen(Playing) && Director.Subtitle.HasShownFirstSentence)
+            GameSession.Progress.SetVar(SeenKey(Playing), true);
 
         if (!Idle())
         {

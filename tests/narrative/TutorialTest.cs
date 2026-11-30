@@ -37,6 +37,7 @@ public partial class TutorialTest : NarrativeFlowBase
     private void OnHint(string label)
     {
         _hints.Add(label);
+        if (label == "闪避" && Seen(label)) _violations.Add("闪避提示刚开始、文字还没显示就被记为已看");
         if (Narr != null && Narr.MainActive) _violations.Add($"{label}：主剧情 {Narr.MainLabel} 还在播");
     }
 
@@ -63,7 +64,7 @@ public partial class TutorialTest : NarrativeFlowBase
             await BlockAndLiver();
             await BottleSaveLoad();
 
-            Check(_violations.Count == 0, "全程：主剧情进行中从不开始播提示" + (_violations.Count > 0 ? "：" + string.Join(" | ", _violations) : ""));
+            Check(_violations.Count == 0, "全程：主剧情期间不播提示，闪避提示不会提前记为看过" + (_violations.Count > 0 ? "：" + string.Join(" | ", _violations) : ""));
             Check(Errors.Count == errorBase && NarrativeLog.ErrorCount == narrativeErrors,
                 "全程零报错" + (Errors.Count > errorBase ? "：" + string.Join(" | ", Errors.Snapshot().Skip(errorBase).Take(5)) : ""));
             Check(NoPauseOrLock() && !Narr.MainActive, "最后没有剧情在播，没有暂停和输入锁残留" + Diag());
@@ -155,7 +156,7 @@ public partial class TutorialTest : NarrativeFlowBase
         bool due = await HoldUntil(PlayerActions.Right, () => P.Flag(TutorialHints.DueKey("闪避")), 300);
         Check(due, "S1_01：往右走到出泥坑前，记下闪避提示该播了");
         bool inS102 = await HoldUntil(PlayerActions.Right, () => World.CurrentRoomDef?.Id == "S1_02", 300);
-        Check(inS102 && _hints.Contains("闪避"), $"S1_01 → S1_02：闪避提示开始播（{string.Join(",", _hints)}）");
+        Check(inS102 && Count("闪避") == 1 && Seen("闪避"), $"S1_01 → S1_02：闪避提示第一句显示后记为看过（{string.Join(",", _hints)}）");
 
         // S1_02：走进坑里自动播“倒影”，再拾取泥板
         bool reflected = await HoldUntil(PlayerActions.Right, () => Narr.MainActive, 600);
@@ -170,7 +171,7 @@ public partial class TutorialTest : NarrativeFlowBase
         Check(await FinishDialog(5), "2：按 E 收起泥板，剧情结束");
         bool tab = await WaitUntil(() => _hints.Contains("收集页"), 1800);
         Check(tab, $"2：关掉阅读界面以后出现 Tab 提示（{string.Join(",", _hints)}）");
-        Check(await WaitUntil(() => Seen("收集页") && Seen("闪避"), 1800), "2：Tab 提示、闪避提示都正常播完（闪避被“倒影”打断的话会重播）");
+        Check(await WaitUntil(() => Seen("收集页"), 1800) && Count("闪避") == 1, "2：倒影和拾取剧情结束后，Tab 提示播完，闪避提示仍只出现过一次");
         Check(Count("移动") == 1, "看过的移动提示没有再出现");
     }
 
@@ -277,7 +278,7 @@ public partial class TutorialTest : NarrativeFlowBase
         P.SetVar(ItemCounts.Key(ItemObtainedRule.Liver), 2);
         await Frames(180);
         Check(_hints.Count == before, "7：第二次得到泥肝不再提示");
-        string[] replayed = _hints.Where(h => h != "泥瓶").GroupBy(h => h).Where(g => g.Key != "攻击" && g.Key != "闪避" && g.Count() > 1).Select(g => g.Key).ToArray();
+        string[] replayed = _hints.Where(h => h != "泥瓶").GroupBy(h => h).Where(g => g.Key != "攻击" && g.Count() > 1).Select(g => g.Key).ToArray();
         Check(replayed.Length == 0, $"7：看过的提示读档后没有再出现（重复的 {string.Join(",", replayed)}）");
     }
 
