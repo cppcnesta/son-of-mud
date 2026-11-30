@@ -1,3 +1,4 @@
+using Godot;
 using SonOfMud.Combat;
 using SonOfMud.Core;
 
@@ -15,8 +16,8 @@ public partial class TailStrikeState : KeeperState
     private bool _countered;
 
     public override string DisplayName => Striking ? "蝎尾判定" : "蝎尾出手";
-    public override string AnimName => "tail_strike";
-    public override float AnimDuration => D.TailDelay + D.TailActive;
+    /// <summary>美术图播待机（背上的尾巴被藏掉），长尾巴砸下去由 KeeperBoss.PoseTail 画。</summary>
+    public override string AnimName => "dormant";
 
     public override void Enter(StateMsg msg)
     {
@@ -45,11 +46,20 @@ public partial class TailStrikeState : KeeperState
             return;
         }
         Remaining -= dt;
+        // 长尾巴：出手过渡期间从头顶加速砸到锁定处的地面
+        float lockedLocal = K.ToLocalX(K.LockedTailX);
+        if (!Striking)
+        {
+            float t = D.TailDelay > 0f ? Mathf.Clamp(1f - Remaining / D.TailDelay, 0f, 1f) : 1f;
+            K.PoseTail(new Vector2(lockedLocal, -D.TailHover * (1f - t * t)));
+        }
         if (Remaining > 0.000001f) return;
         if (!Striking)
         {
             Striking = true;
             Remaining += D.TailActive;
+            K.PoseTail(new Vector2(lockedLocal, 0f));
+            K.SlamGround(K.LockedTailX);
             K.PlaceTailBand();
             K.OpenAttack(K.TailHitBox, D.TailSpec, "tail");
             if (_countered) Machine.TransitionTo<StaggeredState>();

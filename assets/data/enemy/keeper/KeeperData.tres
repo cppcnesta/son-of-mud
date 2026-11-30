@@ -9,6 +9,7 @@
 script = ExtResource("1")
 Anchored = true
 FaceGuarded = true
+TailTutorialFlag = "tutorial.due.格挡"
 StopDistance = 360.0
 RoamPauseMin = 0.4
 RoamPauseMax = 0.9

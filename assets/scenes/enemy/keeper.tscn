@@ -20,6 +20,14 @@
 [ext_resource type="Script" path="res://assets/scripts/enemy/bosses/keeper/states/GoneState.cs" id="18"]
 [ext_resource type="Script" path="res://assets/scripts/enemy/EnemySprite.cs" id="enemy_sprite"]
 
+[sub_resource type="Curve" id="tail_width"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(0.7, 0.75), 0.0, 0.0, 0, 0, Vector2(1, 0.4), 0.0, 0.0, 0, 0]
+point_count = 3
+
+[sub_resource type="Gradient" id="tail_shade"]
+offsets = PackedFloat32Array(0, 0.5, 1)
+colors = PackedColorArray(0.2, 0.2, 0.21, 1, 0.15, 0.15, 0.16, 1, 0.08, 0.08, 0.09, 1)
+
 [sub_resource type="RectangleShape2D" id="body"]
 size = Vector2(600, 80)
 
@@ -48,6 +56,9 @@ uniform vec4 frame_rect = vec4(0.0);
 // 宝石：美术里额头的红宝石平时调成 gem_unlit 的颜色（保留明暗），gem_lit = 1（反制僵直）时恢复红色
 uniform float gem_lit : hint_range(0.0, 1.0) = 0.0;
 uniform vec3 gem_unlit : source_color = vec3(0.32, 0.36, 0.5);
+// 藏尾巴：蝎尾出招时（tail_hide = 1）把 tail_rect 里不是蓝色的像素藏掉，换成长尾巴；tail_rect 是压平前的贴图像素坐标（帧中心为 x = 0、地面为 y = 0，朝向和画面一致）x, y, 宽, 高
+uniform float tail_hide : hint_range(0.0, 1.0) = 0.0;
+uniform vec4 tail_rect = vec4(-380.0, -525.0, 310.0, 233.0);
 varying vec2 v_local;
 varying vec4 v_color;
 void vertex() {
@@ -65,6 +76,8 @@ void fragment() {
 		vec2 src = vec2(p.x, p.y < 0.0 ? p.y / k : p.y);
 		vec2 per = vec2(dFdx(UV.x) / dFdx(p.x), dFdy(UV.y) / dFdy(p.y));
 		c = src.y < frame_rect.y ? vec4(0.0) : texture(TEXTURE, UV + (src - p) * per);
+		bool in_tail = src.x >= tail_rect.x && src.x <= tail_rect.x + tail_rect.z && src.y >= tail_rect.y && src.y <= tail_rect.y + tail_rect.w;
+		if (tail_hide > 0.5 && in_tail && c.b <= c.r + 0.15) c = vec4(0.0);
 	}
 	float red = step(0.59, c.r) * step(c.g, 0.27) * step(c.b, 0.27);
 	float lum = dot(c.rgb, vec3(0.299, 0.587, 0.114));
@@ -85,6 +98,8 @@ shader_parameter/arc_power = 2.0
 shader_parameter/frame_rect = Vector4(0, 0, 0, 0)
 shader_parameter/gem_lit = 0.0
 shader_parameter/gem_unlit = Color(0.32, 0.36, 0.5, 1)
+shader_parameter/tail_hide = 0.0
+shader_parameter/tail_rect = Vector4(-380, -525, 310, 233)
 
 [node name="Keeper" type="CharacterBody2D"]
 collision_layer = 4
@@ -114,6 +129,63 @@ polygon = PackedVector2Array(0, -40, 30, 0, 0, 40, -30, 0)
 [node name="Stone" type="Polygon2D" parent="Gem"]
 color = Color(0.95, 0.08, 0.08, 1)
 polygon = PackedVector2Array(0, -18, 13, 0, 0, 18, -13, 0)
+
+[node name="TailRoot" type="Marker2D" parent="."]
+position = Vector2(-363, -345)
+
+[node name="TailReach" type="Line2D" parent="."]
+visible = false
+z_index = 1
+width = 78.0
+width_curve = SubResource("tail_width")
+gradient = SubResource("tail_shade")
+joint_mode = 2
+begin_cap_mode = 2
+end_cap_mode = 2
+antialiased = true
+
+[node name="Stinger" type="Polygon2D" parent="TailReach"]
+color = Color(0.07, 0.07, 0.08, 1)
+polygon = PackedVector2Array(-10, -26, 30, -22, 62, -4, 78, 22, 52, 8, 22, 18, -10, 24)
+
+[node name="TailCrack" type="Node2D" parent="."]
+visible = false
+top_level = true
+z_index = 1
+
+[node name="Line1" type="Line2D" parent="TailCrack"]
+points = PackedVector2Array(0, 0, -34, -4, -58, 3, -96, -2, -122, 5)
+width = 6.0
+default_color = Color(0.22, 0.15, 0.1, 0.9)
+
+[node name="Line2" type="Line2D" parent="TailCrack"]
+points = PackedVector2Array(0, 0, 30, 3, 52, -3, 90, 2, 128, -3)
+width = 6.0
+default_color = Color(0.22, 0.15, 0.1, 0.9)
+
+[node name="Line3" type="Line2D" parent="TailCrack"]
+points = PackedVector2Array(0, 0, -18, 10, -42, 14, -66, 24)
+width = 5.0
+default_color = Color(0.22, 0.15, 0.1, 0.9)
+
+[node name="Line4" type="Line2D" parent="TailCrack"]
+points = PackedVector2Array(0, 0, 22, 12, 40, 14, 70, 26)
+width = 5.0
+default_color = Color(0.22, 0.15, 0.1, 0.9)
+
+[node name="Line5" type="Line2D" parent="TailCrack"]
+points = PackedVector2Array(-58, 3, -70, -14, -92, -20)
+width = 4.0
+default_color = Color(0.22, 0.15, 0.1, 0.9)
+
+[node name="Line6" type="Line2D" parent="TailCrack"]
+points = PackedVector2Array(52, -3, 66, -16, 84, -18)
+width = 4.0
+default_color = Color(0.22, 0.15, 0.1, 0.9)
+
+[node name="Dust" type="Polygon2D" parent="TailCrack"]
+color = Color(0.55, 0.47, 0.36, 0.45)
+polygon = PackedVector2Array(-70, 0, -40, -26, 0, -36, 42, -24, 72, 0)
 
 [node name="Stats" type="Node" parent="."]
 script = ExtResource("3")

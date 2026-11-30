@@ -130,8 +130,9 @@ public partial class EnemyArtTest : LabSuiteBase
         {
             (Of<DormantState>(keeper), "dormant", 0f), (Of<ApproachState>(keeper), k.Anchored ? "dormant" : "approach", 0f),
             (Of<SweepWindupState>(keeper), "sweep_windup", k.SweepWindup), (Of<SweepStrikeState>(keeper), "sweep_strike", k.SweepActive),
-            (Of<SweepRecoverState>(keeper), "sweep_recover", k.SweepRecover), (Of<TailAimState>(keeper), "tail_aim", 0f),
-            (Of<TailStrikeState>(keeper), "tail_strike", k.TailDelay + k.TailActive), (Of<TailRecoverState>(keeper), "tail_recover", k.TailRecover),
+            (Of<SweepRecoverState>(keeper), "sweep_recover", k.SweepRecover),
+            // 蝎尾三段播待机图（背上的尾巴被着色器藏掉），长尾巴是场景里的 TailReach 线
+            (Of<TailAimState>(keeper), "dormant", 0f), (Of<TailStrikeState>(keeper), "dormant", 0f), (Of<TailRecoverState>(keeper), "dormant", 0f),
             (Of<StaggeredState>(keeper), "staggered", 0f), (Of<TransformState>(keeper), "transform", k.TransformFlash), (Of<GoneState>(keeper), "", 0f),
         };
         var wrong = normal.Concat(boss).Where(e => e.state.AnimName != e.name || !Mathf.IsEqualApprox(e.state.AnimDuration, e.seconds))
@@ -480,8 +481,8 @@ public partial class EnemyArtTest : LabSuiteBase
         // 蝎尾瞄准：有图 → 不画预警竖带
         keeper.Machine.TransitionTo<TailAimState>();
         await ProcessFrames(1);
-        Check(keeper.Aiming && anim.CurrentAnimation == "tail_aim" && anim.CurrentIsArt && sprite.SpriteFrames.GetAnimationLoop("tail_aim") && !keeper.DrawsPlaceholder,
-            "蝎尾瞄准：有图时循环播瞄准动作，不画预警竖带");
+        Check(keeper.Aiming && anim.CurrentAnimation == "dormant" && anim.CurrentIsArt && keeper.TailShown && !keeper.DrawsPlaceholder,
+            "蝎尾瞄准：有图时播待机图、长尾巴伸出来（TailReach），不画预警竖带");
 
         // 横扫前摇：3 帧按 SweepWindup 拉伸，偏黄
         keeper.Machine.TransitionTo<SweepWindupState>();

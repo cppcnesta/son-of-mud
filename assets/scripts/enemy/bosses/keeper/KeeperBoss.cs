@@ -118,6 +118,9 @@ public partial class KeeperBoss : BossBody
             if (child is HitBox box && child.Name == "TailHitBox") TailHitBox = box;
             if (child is StaggerWindow window) Stagger = window;
             if (child is Node2D gem && child.Name == "Gem") Gem = gem;
+            if (child is Line2D reach && child.Name == "TailReach") TailReach = reach;
+            if (child is Node2D root && child.Name == "TailRoot") TailRoot = root;
+            if (child is Node2D crack && child.Name == "TailCrack") TailCrack = crack;
         }
         if (Stagger != null && data.Stagger != null) Stagger.Config = data.Stagger;
         Sweep = new SkillCooldown(data.SweepCooldown, true);
@@ -126,6 +129,7 @@ public partial class KeeperBoss : BossBody
         if (TailHitBox != null) RegisterAttackHitBox(TailHitBox, flip: false);
         if (Stagger != null) Stagger.Stats ??= Stats;
         SetGemLit(false);
+        HideTail();
         SetRoamSeed(Seed == 0 ? 0 : Seed + 104729);
     }
 
@@ -180,9 +184,93 @@ public partial class KeeperBoss : BossBody
     public override void _Process(double delta)
     {
         base._Process(delta);
+        if (TailCrack != null && TailCrack.Visible)
+        {
+            _crackLeft -= (float)delta;
+            float total = Mathf.Max(0.01f, Keeper.TailCrackSeconds);
+            TailCrack.Modulate = new Color(1f, 1f, 1f, Mathf.Clamp(_crackLeft / (total * 0.5f), 0f, 1f));
+            if (_crackLeft <= 0f) TailCrack.Visible = false;
+        }
         if (Gem == null || !GemLit) return;
         float pulse = 1f + 0.18f * Mathf.Sin((float)Time.GetTicksMsec() * 0.012f);
         Gem.Scale = new Vector2(pulse, pulse);
+    }
+
+    // ---------- 长尾巴（场景里的 TailRoot / TailReach / TailCrack） ----------
+    // 蝎尾出招时把美术图里背上的尾巴藏掉（着色器 tail_hide），换成 TailReach 这条线：从 TailRoot 拱成一道弧伸到尾巴尖。
+    // 线的粗细、颜色、尾刺（TailReach/Stinger）、裂痕（TailCrack 下的线）都在场景里改；这里只算点。
+
+    public Line2D TailReach { get; private set; }
+    public Node2D TailRoot { get; private set; }
+    public Node2D TailCrack { get; private set; }
+    /// <summary>尾巴尖现在的位置（本地坐标，地面 y = 0）。</summary>
+    public Vector2 TailTip { get; private set; }
+    public bool TailShown => TailReach is { Visible: true };
+    private float _crackLeft;
+    private const int TailSamples = 20;
+    /// <summary>尾刺多边形从原点到尖的长度（和场景里 Stinger 的形状对应）。</summary>
+    private const float StingerLength = 70f;
+
+    private Vector2 TailRootLocal => TailRoot?.Position ?? new Vector2(-360f, -340f);
+
+    /// <summary>尾巴收在背上时尖端的位置（伸出 / 缩回的起止点）。</summary>
+    public Vector2 TailRestTip => TailRootLocal + new Vector2(60f, -120f);
+
+    /// <summary>把全局 X 换成本地 X。</summary>
+    public float ToLocalX(float globalX) => globalX - GlobalPosition.X;
+
+    /// <summary>摆尾巴：尖端到 tip（本地坐标），中段拱起 TailArc。第一次摆时显示长尾巴并藏掉美术里的尾巴。</summary>
+    public void PoseTail(Vector2 tip)
+    {
+        TailTip = tip;
+        if (TailReach == null) return;
+        if (!TailReach.Visible)
+        {
+            TailReach.Visible = true;
+            SetArtTailHidden(true);
+        }
+        Vector2 root = TailRootLocal;
+        float top = Mathf.Min(root.Y, tip.Y) - Keeper.TailArc;
+        Vector2 c1 = new(root.X - 40f, top), c2 = new(tip.X, top);
+        var points = new Vector2[TailSamples + 1];
+        for (int i = 0; i <= TailSamples; i++)
+        {
+            float t = i / (float)TailSamples, u = 1f - t;
+            points[i] = u * u * u * root + 3f * u * u * t * c1 + 3f * u * t * t * c2 + t * t * t * tip;
+        }
+        TailReach.Points = points;
+        if (TailReach.GetNodeOrNull<Node2D>("Stinger") is { } stinger)
+        {
+            // 尾刺的尖（多边形最远点约在 +78）正好落在 tip 上，不扎进地面
+            Vector2 dir = (points[TailSamples] - points[TailSamples - 2]).Normalized();
+            stinger.Position = tip - dir * StingerLength;
+            stinger.Rotation = dir.Angle();
+        }
+    }
+
+    /// <summary>收起长尾巴，美术里的尾巴重新显示。</summary>
+    public void HideTail()
+    {
+        if (TailReach != null) TailReach.Visible = false;
+        SetArtTailHidden(false);
+    }
+
+    private void SetArtTailHidden(bool hidden)
+    {
+        if (Animator?.Sprite?.Material is ShaderMaterial material) material.SetShaderParameter("tail_hide", hidden ? 1f : 0f);
+    }
+
+    /// <summary>砸地：在全局 X 处留下裂痕、震屏。</summary>
+    public void SlamGround(float globalX)
+    {
+        if (TailCrack != null)
+        {
+            TailCrack.GlobalPosition = new Vector2(globalX, GlobalPosition.Y);
+            TailCrack.Visible = true;
+            TailCrack.Modulate = Colors.White;
+            _crackLeft = Keeper.TailCrackSeconds;
+        }
+        Events.Instance?.EmitSignal(Events.SignalName.CameraShakeRequested, Keeper.TailSlamShake, Keeper.TailSlamShakeSeconds);
     }
 
     /// <summary>变身第 ① 步：关掉所有判定和受击、清掉计时和易伤。</summary>
@@ -197,6 +285,7 @@ public partial class KeeperBoss : BossBody
         }
         Stagger?.End();
         SetGemLit(false);
+        HideTail();
         Stats.SetIncomingMultiplier(SweepVulnerableSource, 1f);
         Aiming = false;
         TailLocked = false;

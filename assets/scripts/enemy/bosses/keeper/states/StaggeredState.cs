@@ -1,3 +1,4 @@
+using Godot;
 using SonOfMud.Core;
 
 namespace SonOfMud.Enemy.Bosses.Keeper.States;
@@ -16,18 +17,32 @@ public partial class StaggeredState : KeeperState
         K.Stop();
         K.Stagger.Begin();
         K.SetGemLit(true); // 宝石变红：只有这时脸才能挨打
+        _tailFrom = K.TailTip;
+        _tailLeft = K.TailShown ? TailRetract : 0f;
     }
+
+    /// <summary>被挡住的长尾巴弹回背上用的时间（秒）。</summary>
+    private const float TailRetract = 0.3f;
+    private Vector2 _tailFrom;
+    private float _tailLeft;
 
     public override void Exit()
     {
         K.Stagger.End();
         K.SetGemLit(false);
+        K.HideTail();
     }
 
     public override void PhysicsUpdate(double delta)
     {
         K.Stop();
         K.ApplyGravity((float)delta);
+        if (_tailLeft > 0f)
+        {
+            _tailLeft -= (float)delta;
+            if (_tailLeft <= 0f) K.HideTail();
+            else K.PoseTail(_tailFrom.Lerp(K.TailRestTip, 1f - _tailLeft / TailRetract));
+        }
         if (K.Stagger.Active) return;
         K.Tail.EndCast();
         K.RestartAttackGap(); // 出招间隔从这里重新计满

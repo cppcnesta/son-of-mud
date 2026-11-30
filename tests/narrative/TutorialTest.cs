@@ -237,13 +237,15 @@ public partial class TutorialTest : NarrativeFlowBase
     {
         await WaitAllQuiet();
         Narr.Request(Fixture, "占用");
+        // 格挡提示现在由守坑人第一次抬蝎尾时记下（KeeperData.TailTutorialFlag），这里直接记下
         await Teleport("S1_04", "From_S1_03");
-        bool due = await HoldUntil(PlayerActions.Right, () => P.Flag(TutorialHints.DueKey("格挡")), 300);
+        TutorialHints.MarkDue("格挡");
+        bool due = P.Flag(TutorialHints.DueKey("格挡"));
         P.SetVar(ItemCounts.Key(ItemObtainedRule.Liver), 1);
         await Teleport("S1_01", "Default");
         int before = _hints.Count;
         Check(due && P.Flag(ItemObtainedRule.Key(ItemObtainedRule.Liver)) && Narr.Bark.IsPlaying && Narr.BarkLabel == "占用",
-            "4：S1_04 记下格挡提示，同时得到泥肝；这时字幕条被别的字幕占着");
+            "4：记下格挡提示，同时得到泥肝；这时字幕条被别的字幕占着");
         await Frames(30);
         Check(_hints.Count == before, "4：字幕条占着时两条都不播");
         bool done = await WaitUntil(() => Seen("格挡") && Seen("泥肝"), 2400);

@@ -67,6 +67,22 @@ public partial class KeeperData : EnemyData
     [Export] public float TailHeight { get; set; } = 2400f;
     /// <summary>没被挡住时的收招（Q6）。</summary>
     [Export] public float TailRecover { get; set; } = 0.5f;
+    /// <summary>长尾巴：瞄准时尾巴尖悬在主角头顶这么高（离地面，像素）。</summary>
+    [Export] public float TailHover { get; set; } = 380f;
+    /// <summary>长尾巴：尾巴中段比两头再拱起这么高（像素），越大弧越高。</summary>
+    [Export] public float TailArc { get; set; } = 320f;
+    /// <summary>长尾巴：瞄准开始时尾巴从背上伸出去要多久（秒）。</summary>
+    [Export] public float TailGrow { get; set; } = 0.35f;
+    /// <summary>砸地裂痕留多久（秒，最后一半时间慢慢淡出）。</summary>
+    [Export] public float TailCrackSeconds { get; set; } = 2.5f;
+    /// <summary>砸地震屏：强度、时长（秒）。</summary>
+    [Export] public float TailSlamShake { get; set; } = 10f;
+    [Export] public float TailSlamShakeSeconds { get; set; } = 0.25f;
+    /// <summary>
+    /// 第一次蝎尾瞄准时把这个进度变量设为真（新手提示「该播」的标记：tutorial.due.&lt;tutorial.orph 里的标签&gt;）；留空不提示。
+    /// 敌人代码只依赖 Core，所以这里直接写变量名，不调用剧情层。
+    /// </summary>
+    [Export] public string TailTutorialFlag { get; set; } = "";
     /// <summary>被格挡后的反制僵直：5 秒、2 倍、每受一次伤减 1 秒。</summary>
     [Export] public StaggerConfig Stagger { get; set; }
 
